@@ -1,9 +1,93 @@
-import 'package:anisere/main.dart';
+import 'package:anisere/app.dart';
+import 'package:anisere/core/network/api_exception.dart';
+import 'package:anisere/features/media/application/media_providers.dart';
+import 'package:anisere/features/media/domain/media_model.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+MediaModel _sample(String title, MediaType type) {
+  return MediaModel(
+    source: type == MediaType.anime ? MetadataSource.anilist : MetadataSource.tmdb,
+    type: type,
+    sourceId: 1,
+    title: title,
+    rating: 8.1,
+    year: 2024,
+  );
+}
+
+void _useTallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1800);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 void main() {
-  testWidgets('shows app name', (tester) async {
-    await tester.pumpWidget(const AniSereApp());
-    expect(find.text('AniSere'), findsOneWidget);
+  testWidgets('home shows the three carousels and the bottom navigation', (
+    WidgetTester tester,
+  ) async {
+    _useTallScreen(tester);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (int retryCount, Object error) => null,
+        overrides: [
+          trendingAnimeProvider.overrideWith(
+            (ref) async => <MediaModel>[_sample('Sample Anime', MediaType.anime)],
+          ),
+          trendingMoviesProvider.overrideWith(
+            (ref) async => <MediaModel>[_sample('Sample Movie', MediaType.movie)],
+          ),
+          popularSeriesProvider.overrideWith(
+            (ref) async => <MediaModel>[_sample('Sample Series', MediaType.series)],
+          ),
+        ],
+        child: const AniSereApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Trending Anime'), findsOneWidget);
+    expect(find.text('Trending Movies'), findsOneWidget);
+    expect(find.text('Popular Series'), findsOneWidget);
+    expect(find.text('Sample Anime'), findsOneWidget);
+    expect(find.text('Sample Movie'), findsOneWidget);
+    expect(find.text('Sample Series'), findsOneWidget);
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Search'), findsWidgets);
+  });
+
+  testWidgets('a failing section shows its error message and a retry button', (
+    WidgetTester tester,
+  ) async {
+    _useTallScreen(tester);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (int retryCount, Object error) => null,
+        overrides: [
+          trendingAnimeProvider.overrideWith(
+            (ref) async => <MediaModel>[_sample('Sample Anime', MediaType.anime)],
+          ),
+          trendingMoviesProvider.overrideWith(
+            (ref) async => throw const ApiException('boom'),
+          ),
+          popularSeriesProvider.overrideWith(
+            (ref) async => <MediaModel>[_sample('Sample Series', MediaType.series)],
+          ),
+        ],
+        child: const AniSereApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('boom'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Sample Anime'), findsOneWidget);
+    expect(find.text('Sample Series'), findsOneWidget);
   });
 }

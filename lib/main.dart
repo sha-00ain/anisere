@@ -1,33 +1,13 @@
+import 'package:anisere/app.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-void main() => runApp(const AniSereApp());
-
-class AniSereApp extends StatelessWidget {
-  const AniSereApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'AniSere',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF0F0F1E),
-        colorScheme: const ColorScheme.dark(primary: Color(0xFFFF3366)),
-      ),
-      home: const Scaffold(
-        body: Center(
-          child: Text(
-            'AniSere',
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFFFF3366),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+void main() {
+  runApp(
+    ProviderScope(
+      // Riverpod 3 retries failed providers by default. Show the error immediately instead.
+      retry: (int retryCount, Object error) => null,
+      child: const AniSereApp(),
+    ),
+  );
 }

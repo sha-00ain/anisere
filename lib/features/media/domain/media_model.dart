@@ -1,0 +1,154 @@
+/// Which metadata API a [MediaModel] came from.
+enum MetadataSource { tmdb, anilist }
+
+enum MediaType {
+  movie('Movie'),
+  series('TV Series'),
+  anime('Anime');
+
+  const MediaType(this.label);
+
+  final String label;
+}
+
+/// Identifies one title on one metadata API (value equality, usable as a provider key).
+typedef MediaRef = ({MetadataSource source, MediaType type, int id});
+
+const String _tmdbPosterBase = 'https://image.tmdb.org/t/p/w342';
+const String _tmdbBackdropBase = 'https://image.tmdb.org/t/p/w780';
+
+/// Unified model for movies, TV series and anime, parsed from TMDB or AniList.
+class MediaModel {
+  const MediaModel({
+    required this.source,
+    required this.type,
+    required this.sourceId,
+    required this.title,
+    this.originalTitle,
+    this.overview = '',
+    this.posterUrl,
+    this.backdropUrl,
+    this.rating = 0,
+    this.genres = const <String>[],
+    this.year,
+    this.episodeCount,
+    this.status,
+  });
+
+  factory MediaModel.fromTmdb(Map<String, dynamic> json, MediaType type) {
+    final bool isMovie = type == MediaType.movie;
+    final String title =
+        (isMovie ? json['title'] : json['name']) as String? ?? 'Untitled';
+    final String? originalTitle =
+        (isMovie ? json['original_title'] : json['original_name']) as String?;
+    final String? date =
+        (isMovie ? json['release_date'] : json['first_air_date']) as String?;
+    final int? year =
+        (date != null && date.length >= 4) ? int.tryParse(date.substring(0, 4)) : null;
+
+    final List<dynamic> genreList = json['genres'] as List<dynamic>? ?? const <dynamic>[];
+    final List<String> genres = genreList
+        .map((dynamic g) => (g as Map<String, dynamic>)['name'] as String)
+        .toList();
+
+    final String? poster = json['poster_path'] as String?;
+    final String? backdrop = json['backdrop_path'] as String?;
+
+    return MediaModel(
+      source: MetadataSource.tmdb,
+      type: type,
+      sourceId: json['id'] as int,
+      title: title,
+      originalTitle: originalTitle,
+      overview: (json['overview'] as String?) ?? '',
+      posterUrl: poster == null ? null : '$_tmdbPosterBase$poster',
+      backdropUrl: backdrop == null ? null : '$_tmdbBackdropBase$backdrop',
+      rating: (json['vote_average'] as num?)?.toDouble() ?? 0,
+      genres: genres,
+      year: year,
+      episodeCount: json['number_of_episodes'] as int?,
+      status: json['status'] as String?,
+    );
+  }
+
+  factory MediaModel.fromAniList(Map<String, dynamic> json) {
+    final Map<String, dynamic> titles =
+        json['title'] as Map<String, dynamic>? ?? const <String, dynamic>{};
+    final String title =
+        _firstNonEmpty(<Object?>[titles['english'], titles['romaji'], titles['native']]) ??
+            'Untitled';
+
+    final Map<String, dynamic>? cover = json['coverImage'] as Map<String, dynamic>?;
+    final String? poster = (cover?['large'] ?? cover?['extraLarge']) as String?;
+
+    final Map<String, dynamic>? start = json['startDate'] as Map<String, dynamic>?;
+    final int? year = (json['seasonYear'] as int?) ?? (start?['year'] as int?);
+
+    final List<dynamic> genreList = json['genres'] as List<dynamic>? ?? const <dynamic>[];
+    final List<String> genres = genreList.map((dynamic g) => g.toString()).toList();
+
+    return MediaModel(
+      source: MetadataSource.anilist,
+      type: MediaType.anime,
+      sourceId: json['id'] as int,
+      title: title,
+      originalTitle: titles['native'] as String?,
+      overview: _stripHtml(json['description'] as String?),
+      posterUrl: poster,
+      backdropUrl: json['bannerImage'] as String?,
+      rating: ((json['averageScore'] as num?) ?? 0) / 10,
+      genres: genres,
+      year: year,
+      episodeCount: json['episodes'] as int?,
+      status: _prettyStatus(json['status'] as String?),
+    );
+  }
+
+  final MetadataSource source;
+  final MediaType type;
+  final int sourceId;
+  final String title;
+  final String? originalTitle;
+  final String overview;
+  final String? posterUrl;
+  final String? backdropUrl;
+
+  /// Score on a 0-10 scale (0 when unknown).
+  final double rating;
+  final List<String> genres;
+  final int? year;
+  final int? episodeCount;
+  final String? status;
+
+  /// Unique across metadata sources, e.g. `tmdb:movie:603`.
+  String get uid => '${source.name}:${type.name}:$sourceId';
+
+  MediaRef get ref => (source: source, type: type, id: sourceId);
+}
+
+String? _firstNonEmpty(List<Object?> values) {
+  for (final Object? value in values) {
+    if (value is String && value.isNotEmpty) {
+      return value;
+    }
+  }
+  return null;
+}
+
+String _stripHtml(String? input) {
+  if (input == null) {
+    return '';
+  }
+  return input
+      .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+      .replaceAll(RegExp(r'<[^>]*>'), '')
+      .trim();
+}
+
+String? _prettyStatus(String? raw) {
+  if (raw == null || raw.isEmpty) {
+    return null;
+  }
+  final String lower = raw.toLowerCase().replaceAll('_', ' ');
+  return '${lower[0].toUpperCase()}${lower.substring(1)}';
+}

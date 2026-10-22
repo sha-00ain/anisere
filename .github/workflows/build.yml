@@ -77,7 +77,12 @@ jobs:
           fi
 
       - run: chmod +x android/gradlew
-      - run: flutter build apk --release --split-per-abi
+
+      - name: Build APK
+        shell: bash
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: flutter build apk --release --split-per-abi --dart-define=TMDB_API_KEY="$TMDB_API_KEY"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -95,7 +100,11 @@ jobs:
         with:
           platform: windows
           flutter-version: ${{ env.FLUTTER_VERSION }}
-      - run: flutter build windows --release
+      - name: Build Windows
+        shell: bash
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: flutter build windows --release --dart-define=TMDB_API_KEY="$TMDB_API_KEY"
       - name: Zip release folder
         shell: pwsh
         run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath anisere-windows.zip
@@ -116,7 +125,11 @@ jobs:
         with:
           platform: ios
           flutter-version: ${{ env.FLUTTER_VERSION }}
-      - run: flutter build ios --release --no-codesign
+      - name: Build iOS
+        shell: bash
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: flutter build ios --release --no-codesign --dart-define=TMDB_API_KEY="$TMDB_API_KEY"
       - name: Package unsigned IPA
         run: |
           mkdir -p Payload

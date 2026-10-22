@@ -12,6 +12,28 @@ import sys
 
 
 def patch_android() -> None:
+    _patch_android_signing()
+    _patch_android_manifest()
+
+
+def _patch_android_manifest() -> None:
+    """Release builds need the INTERNET permission (flutter create only adds it for debug)."""
+    path = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+    if not path.exists():
+        sys.exit("ERROR: AndroidManifest.xml not found")
+    text = path.read_text(encoding="utf-8")
+    if "android.permission.INTERNET" in text:
+        print("android: INTERNET permission already present")
+        return
+    if "<application" not in text:
+        sys.exit("ERROR: android manifest patch failed, <application not found")
+    permission = '<uses-permission android:name="android.permission.INTERNET" />\n    '
+    text = text.replace("<application", permission + "<application", 1)
+    path.write_text(text, encoding="utf-8")
+    print("android: INTERNET permission added")
+
+
+def _patch_android_signing() -> None:
     path = pathlib.Path("android/app/build.gradle.kts")
     if not path.exists():
         sys.exit("ERROR: android/app/build.gradle.kts not found")
