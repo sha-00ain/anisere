@@ -1,0 +1,23 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# IDE
+.idea/
+*.iml
+*.swp
+.DS_Store
+
+# Signing material (never commit)
+key.properties
+*.jks
+*.keystore
+
+# Project zips you receive
+*.zip
