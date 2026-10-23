@@ -72,8 +72,10 @@ jobs:
               "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$RUNNER_TEMP/release.jks" \
               > android/key.properties
             echo "Release signing enabled."
+            echo "Signing: release keystore" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::warning::No keystore secrets found. APK will be debug-signed."
+            echo "Signing: DEBUG key (no keystore secrets), updates over an older install will fail" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - run: chmod +x android/gradlew
@@ -83,6 +85,23 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: flutter build apk --release --split-per-abi --dart-define=TMDB_API_KEY="$TMDB_API_KEY"
+
+      - name: Show APK info (signer, version, ABIs)
+        continue-on-error: true
+        shell: bash
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          {
+            echo "### APK info"
+            for apk in build/app/outputs/flutter-apk/*.apk; do
+              echo ""
+              echo "**$(basename "$apk")**"
+              echo '```'
+              "$BT/apksigner" verify --print-certs "$apk" 2>&1 | grep -E "Signer #1 certificate SHA-256|DOES NOT" || true
+              "$BT/aapt2" dump badging "$apk" 2>&1 | grep -E "^package:|^sdkVersion|^targetSdkVersion|^native-code" || true
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:

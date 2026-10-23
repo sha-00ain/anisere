@@ -8,6 +8,7 @@ Every patch checks whether it was already applied, so it is safe to run repeated
 Fails loudly when an expected pattern is missing, so template changes are never silent.
 """
 import pathlib
+import re
 import sys
 
 
@@ -79,8 +80,39 @@ def _patch_android_signing() -> None:
     print("android: signing patched")
 
 
+MIN_IOS = 13  # media_kit_libs_video needs iOS 13 or newer
+
+
 def patch_ios() -> None:
-    print("ios: nothing to patch yet")
+    podfile = pathlib.Path("ios/Podfile")
+    if podfile.exists():
+        text = podfile.read_text(encoding="utf-8")
+        match = re.search(r"^(#\s*)?platform :ios, '([0-9.]+)'", text, flags=re.MULTILINE)
+        if match is None:
+            print("ios: no platform line in Podfile, leaving it")
+        elif match.group(1) or int(match.group(2).split(".")[0]) < MIN_IOS:
+            text = text.replace(match.group(0), "platform :ios, '%d.0'" % MIN_IOS, 1)
+            podfile.write_text(text, encoding="utf-8")
+            print("ios: Podfile platform set to %d.0" % MIN_IOS)
+        else:
+            print("ios: Podfile platform already ok")
+
+    project = pathlib.Path("ios/Runner.xcodeproj/project.pbxproj")
+    if project.exists():
+        text = project.read_text(encoding="utf-8")
+
+        def raise_target(found):
+            major = int(found.group(1).split(".")[0])
+            if major >= MIN_IOS:
+                return found.group(0)
+            return "IPHONEOS_DEPLOYMENT_TARGET = %d.0;" % MIN_IOS
+
+        patched = re.sub(r"IPHONEOS_DEPLOYMENT_TARGET = ([0-9.]+);", raise_target, text)
+        if patched != text:
+            project.write_text(patched, encoding="utf-8")
+            print("ios: deployment target raised to %d.0" % MIN_IOS)
+        else:
+            print("ios: deployment target already ok")
 
 
 def patch_windows() -> None:

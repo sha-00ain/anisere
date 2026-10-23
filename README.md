@@ -17,3 +17,14 @@ All builds run on GitHub Actions. Nothing is built locally.
    themoviedb.org -> Settings -> API -> copy the "API Key" (v3 auth) and save it as the repository
    secret `TMDB_API_KEY`. It is passed to the app at build time with `--dart-define`.
 3. iOS builds run only on `v*` tags or when started manually with "Also build iOS" ticked.
+
+## Player (Phase 3)
+- Video playback uses media_kit (libmpv). The native libraries come with `media_kit_libs_video`.
+- Details -> "Online stream" lets you paste a direct .m3u8/.mp4 link (optional Referer / User-Agent)
+  or play a public test stream. Real provider search arrives in a later phase.
+- Keyboard on Windows: Space = play/pause, Left/Right = seek 5 s.
+
+## Android install problems
+Every APK build must be signed with the same keystore (secrets above). If the phone still has an
+APK that was signed with a different key (for example the debug key of an early build), the phone
+shows only "App not installed". Uninstall the old app once, then install.

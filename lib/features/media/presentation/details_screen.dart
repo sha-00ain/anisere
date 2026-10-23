@@ -3,6 +3,7 @@ import 'package:anisere/core/theme/app_theme.dart';
 import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/media/presentation/widgets/network_poster.dart';
+import 'package:anisere/features/player/presentation/stream_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -107,7 +108,7 @@ class DetailsScreen extends ConsumerWidget {
                     runSpacing: 8,
                     children: <Widget>[
                       FilledButton.icon(
-                        onPressed: () => _comingSoon(context, 'Online streaming', 3),
+                        onPressed: () => showStreamPicker(context, shown),
                         icon: const Icon(Icons.play_arrow),
                         label: const Text('Online stream'),
                       ),
