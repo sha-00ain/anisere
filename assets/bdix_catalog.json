@@ -1,0 +1,3105 @@
+[
+  {
+    "number": 1,
+    "name": "BUSINESS NETWORK (FTPBD) FTP SERVER",
+    "links": [
+      "http://www.bnet-bd.com",
+      "http://ftpbd.net",
+      "http://103.58.73.6",
+      "http://103.58.73.7",
+      "http://103.58.73.8",
+      "http://103.58.73.9",
+      "http://103.58.73.10",
+      "http://103.58.73.10:8096",
+      "http://server1.ftpbd.net",
+      "http://server1.ftpbd.net/FTP-1",
+      "http://server2.ftpbd.net",
+      "http://server2.ftpbd.net/FTP-2",
+      "http://server3.ftpbd.net",
+      "http://server3.ftpbd.net/FTP-3",
+      "http://server4.ftpbd.net",
+      "http://server4.ftpbd.net/FTP-4",
+      "http://server5.ftpbd.net",
+      "http://server5.ftpbd.net/FTP-5",
+      "http://media.ftpbd.net:8096"
+    ]
+  },
+  {
+    "number": 2,
+    "name": "CIRCLE NETWORK FTP SERVER",
+    "links": [
+      "https://circlenetworkbd.net",
+      "http://103.170.204.84",
+      "http://new.circleftp.net",
+      "http://circleftp.net",
+      "http://15.1.1.4",
+      "http://ftp4.circleftp.net",
+      "http://15.1.1.5",
+      "http://old.circleftp.net",
+      "http://emby.circleftp.net:8096"
+    ]
+  },
+  {
+    "number": 3,
+    "name": "SAM ONLINE FTP SERVER",
+    "links": [
+      "https://sambd.com",
+      "http://172.16.50.4",
+      "http://172.16.50.7",
+      "http://movie.sambd.net:8096",
+      "https://samftp.com"
+    ]
+  },
+  {
+    "number": 4,
+    "name": "COGENT BROADBAND (KHULNAFLIX) FTP SERVER",
+    "links": [
+      "https://www.cogentbroadband.net",
+      "http://khulnaflix.net",
+      "http://103.153.175.254/NAS1",
+      "http://bokasoka.net",
+      "http://bokasoka.net/NAS1",
+      "http://file.khulnaflix.net"
+    ]
+  },
+  {
+    "number": 5,
+    "name": "DISCOVERY INTERNET FTP SERVER",
+    "links": [
+      "https://www.discoverynetbd.com",
+      "http://103.120.165.196",
+      "http://discoveryftp.net",
+      "http://dflix.discoveryftp.net",
+      "http://cds1.discoveryftp.net",
+      "http://cds2.discoveryftp.net",
+      "http://cds3.discoveryftp.net"
+    ]
+  },
+  {
+    "number": 6,
+    "name": "ONE NET COMMUNICATIONS LIMITED (SHOWTIME) FTP SERVER",
+    "links": [
+      "http://www.onesky.com.bd",
+      "https://www.1netbd.com",
+      "http://10.100.100.10",
+      "http://103.77.252.113",
+      "http://www.showtimebd.com",
+      "http://10.100.100.12",
+      "http://10.100.100.13"
+    ]
+  },
+  {
+    "number": 7,
+    "name": "DIGITAL DOT NET (CTGMOVIES) FTP SERVER",
+    "links": [
+      "https://ddnbd.com",
+      "http://www.ddnbd.fun",
+      "http://ctgmovies.com",
+      "http://crazyctg.com",
+      "http://media.ctgfun.com"
+    ]
+  },
+  {
+    "number": 8,
+    "name": "EXORD ONLINE (E-BOX LIVE) FTP SERVER",
+    "links": [
+      "http://www.exordonline.com",
+      "http://fs.ebox.live",
+      "http://103.49.168.107",
+      "http://fileserver.ebox.live",
+      "http://play.ebox.live"
+    ]
+  },
+  {
+    "number": 9,
+    "name": "ICC COMMUNICATION LIMITED FTP SERVER",
+    "links": [
+      "https://icc.com.bd",
+      "https://iccfios.net",
+      "https://icctalk.com",
+      "http://10.16.100.244",
+      "http://10.16.100.202/ftps10",
+      "http://10.16.100.206/ftps3",
+      "https://pastebin.com/VpXpmMjQ"
+    ]
+  },
+  {
+    "number": 10,
+    "name": "ANTARANGA DOT COM LIMITED (DHAKAMOVIE) FTP SERVER",
+    "links": [
+      "https://www.antbd.com",
+      "http://www.antbd.net",
+      "http://103.237.37.181",
+      "http://dhakamovie.com"
+    ]
+  },
+  {
+    "number": 11,
+    "name": "X-PRESS TECHNOLOGIES LIMITED (NATURALBD) FTP SERVER",
+    "links": [
+      "http://xpress.ltd",
+      "http://103.43.148.68",
+      "http://www.naturalbd.com"
+    ]
+  },
+  {
+    "number": 12,
+    "name": "SKYVIEW ONLINE LIMITED (TIMEPASSBD) FTP SERVER",
+    "links": [
+      "http://skyviewonlineltd.com",
+      "http://103.200.36.250",
+      "http://www.timepassbd.live",
+      "http://ftp.timepassbd.live"
+    ]
+  },
+  {
+    "number": 13,
+    "name": "CITYCOM NETWORK (CITYCLOUD) FTP SERVER",
+    "links": [
+      "https://www.citycomnetwork.com.bd",
+      "http://11.11.11.11",
+      "http://103.204.244.70",
+      "http://103.204.244.70/Data/Data"
+    ]
+  },
+  {
+    "number": 14,
+    "name": "CARNIVAL INTERNET (NAGORDOLA) FTP SERVER",
+    "links": [
+      "https://carnival.com.bd",
+      "http://103.106.238.74:80/Data",
+      "http://103.106.238.74:80/Data4",
+      "http://www.nagordola.com.bd"
+    ]
+  },
+  {
+    "number": 15,
+    "name": "TRIANGLE SERVICES LIMITED (ELAACH) FTP SERVER",
+    "links": [
+      "http://www.triangle.com.bd",
+      "http://www.elaach.com"
+    ]
+  },
+  {
+    "number": 16,
+    "name": "UNIQUE INTERNET FTP SERVER",
+    "links": [
+      "https://uniquenetbd.com",
+      "http://103.91.144.230",
+      "http://103.91.144.230/ftpdata",
+      "http://www.uniquedownloadbd.com"
+    ]
+  },
+  {
+    "number": 17,
+    "name": "SUN ONLINE (SURZOMAMA) FTP SERVER",
+    "links": [
+      "https://sunonlinebd.com",
+      "http://103.85.235.254",
+      "http://103.85.235.254/storage"
+    ]
+  },
+  {
+    "number": 18,
+    "name": "MOJALOSS FTP SERVER",
+    "links": [
+      "https://www.mojaloss.stream"
+    ]
+  },
+  {
+    "number": 19,
+    "name": "FNFONLINE FTP SERVER",
+    "links": [
+      "http://www.fnfonlinebd.com",
+      "https://fnfonline.wixsite.com/fnfonline",
+      "http://103.82.8.194",
+      "http://103.82.8.194/Data",
+      "http://movies.fnfonlinebd.com"
+    ]
+  },
+  {
+    "number": 20,
+    "name": "DESHNET BROADBAND FTP SERVER",
+    "links": [
+      "https://deshnetbd.com",
+      "http://103.152.18.18",
+      "http://103.152.18.18/Data"
+    ]
+  },
+  {
+    "number": 21,
+    "name": "INSPIRE BROADBAND (IHUB) FTP SERVER",
+    "links": [
+      "https://inspirebroadband.net",
+      "http://ihub.live",
+      "http://sg-cdn.ihub.live:8787/download/games"
+    ]
+  },
+  {
+    "number": 22,
+    "name": "CHITTAGONG ONLINE LIMITED FTP SERVER",
+    "links": [
+      "http://www.colbd.com",
+      "https://fiber.colbd.com",
+      "http://www.smartflix.digital",
+      "http://www.smartstudio.digital",
+      "http://metromedia.digital"
+    ]
+  },
+  {
+    "number": 23,
+    "name": "CLOUDONE INTERNET FTP SERVER",
+    "links": [
+      "http://cloudone.com.bd",
+      "http://www.c1movies.com",
+      "http://bdmovies.net"
+    ]
+  },
+  {
+    "number": 24,
+    "name": "LINK TECHNOLOGIES FTP SERVER",
+    "links": [
+      "https://linktech.net.bd",
+      "http://play.linkftp.com",
+      "http://cdn.linkftp.com"
+    ]
+  },
+  {
+    "number": 25,
+    "name": "TAJPATA FTP SERVER",
+    "links": [
+      "http://103.14.129.246",
+      "http://tajpata.com",
+      "http://103.14.129.246/data",
+      "http://file.tajpata.com"
+    ]
+  },
+  {
+    "number": 26,
+    "name": "KS NETWORK LIMITED (WOW MOVIE ZONE) FTP SERVER",
+    "links": [
+      "https://ksnetworkbd.com",
+      "http://172.27.27.83",
+      "http://172.27.27.84",
+      "http://172.27.27.26//2TB4",
+      "http://172.27.27.124/s1d1",
+      "http://172.27.27.244/2TB1",
+      "http://172.27.27.245/2TB1",
+      "http://172.27.27.248/2TB1",
+      "http://172.27.27.250/2TB1",
+      "http://172.27.27.251/2TB2",
+      "http://172.27.27.252/2TB2"
+    ]
+  },
+  {
+    "number": 27,
+    "name": "MAZEDA NETWORK FTP SERVER",
+    "links": [
+      "https://www.mazedanetworks.net",
+      "http://172.22.22.100",
+      "http://172.22.22.101",
+      "http://ftpweb.mazedanetworks.net",
+      "http://172.22.22.105:8096"
+    ]
+  },
+  {
+    "number": 28,
+    "name": "VISION TECHNOLOGIES LIMITED (SUNPLEX) FTP SERVER",
+    "links": [
+      "https://visiontechnologiesltd.com",
+      "https://sunplex.net",
+      "https://storage.sunplex.net"
+    ]
+  },
+  {
+    "number": 29,
+    "name": "FUTURE.NET (MOVIEMELA) FTP SERVER",
+    "links": [
+      "http://fn-bd.com",
+      "http://www.moviemela.live"
+    ]
+  },
+  {
+    "number": 30,
+    "name": "AMARNET SYSTEM (DHAKAFTP) FTP SERVER",
+    "links": [
+      "http://amarnetsystem.com",
+      "http://103.205.233.70",
+      "http://103.205.233.70/Data",
+      "http://dhakaftp.com",
+      "http://dhakaftp.com/Data"
+    ]
+  },
+  {
+    "number": 31,
+    "name": "FREEDOWNLOADBD FTP SERVER",
+    "links": [
+      "http://172.17.172.242",
+      "http://www.freedownloadbd.com"
+    ]
+  },
+  {
+    "number": 32,
+    "name": "DHAKA FIBER NET FTP SERVER",
+    "links": [
+      "https://www.dfnbd.net",
+      "http://media.dfnbd.net"
+    ]
+  },
+  {
+    "number": 33,
+    "name": "MC BROADBAND FTP SERVER",
+    "links": [
+      "http://mcbroadbandbd.com",
+      "http://172.17.254.2"
+    ]
+  },
+  {
+    "number": 34,
+    "name": "PLANET 3 COMMUNICATION (CANDYBD) FTP SERVER",
+    "links": [
+      "https://planet3communication.com",
+      "http://www.candybd.net",
+      "http://candybd.net/upload/source/movies"
+    ]
+  },
+  {
+    "number": 35,
+    "name": "MILLENNIUM COMPUTERS & NETWORK FTP SERVER",
+    "links": [
+      "https://www.mcnbd.com",
+      "http://ftp.mcnbd.com",
+      "http://fun.mcnbd.com",
+      "https://sites.google.com/view/mcnbdix"
+    ]
+  },
+  {
+    "number": 36,
+    "name": "POLLYFLIX & AMRBD FTP SERVER",
+    "links": [
+      "http://12.1.1.2",
+      "http://12.1.1.3/flix",
+      "http://pollyflix.com",
+      "http://fs.amrbd.com",
+      "http://fs2.amrbd.com"
+    ]
+  },
+  {
+    "number": 37,
+    "name": "SPEED TECH ONLINE (TIMENAI) FTP SERVER",
+    "links": [
+      "http://come2speed.com",
+      "http://103.199.155.150",
+      "http://103.199.155.150/ftpdata",
+      "http://timenai.com"
+    ]
+  },
+  {
+    "number": 38,
+    "name": "DNETBD FTP SERVER",
+    "links": [
+      "https://dnetbd.com",
+      "http://103.76.196.90",
+      "https://dnetdrive.com"
+    ]
+  },
+  {
+    "number": 39,
+    "name": "RANGDHANU LIVE FTP SERVER",
+    "links": [
+      "https://www.rangdhanu.live",
+      "http://fs.rangdhanu.live",
+      "http://emby.rangdhanu.live"
+    ]
+  },
+  {
+    "number": 40,
+    "name": "RACE ONLINE LIMITED (MOVIEDOM & MOVIEHAAT) FTP SERVER",
+    "links": [
+      "https://www.race.net.bd",
+      "http://moviedom.live",
+      "http://movie.moviedom.live",
+      "http://movie.moviedom.live/Data",
+      "http://59.152.101.198",
+      "http://moviehaat.net",
+      "http://cdn2.moviehaat.net:8080/Upload"
+    ]
+  },
+  {
+    "number": 41,
+    "name": "DOT INTERNET FTP SERVER",
+    "links": [
+      "http://www.dotinternetbd.com",
+      "http://dflix.live",
+      "http://fs1.dflix.live"
+    ]
+  },
+  {
+    "number": 42,
+    "name": "SKYINFO ONLINE (MOVIEMAJA) FTP SERVER",
+    "links": [
+      "http://www.skyinfoonline.net",
+      "http://103.132.187.18",
+      "http://103.132.187.18/Data",
+      "http://moviemaja.net",
+      "http://moviemaja.net/Data"
+    ]
+  },
+  {
+    "number": 43,
+    "name": "SEBA IT FTP SERVER",
+    "links": [
+      "http://103.195.1.50",
+      "http://103.195.1.50/Data"
+    ]
+  },
+  {
+    "number": 44,
+    "name": "BOT-TOLA CYBER (FTPMEDIA.NET) NET FTP SERVER",
+    "links": [
+      "http://10.1.1.1",
+      "http://10.1.1.1/Data"
+    ]
+  },
+  {
+    "number": 45,
+    "name": "CITY ONLINE LIMITED (IBDPLEX) FTP SERVER",
+    "links": [
+      "https://www.cityonlinebd.net",
+      "http://moviebazar.net",
+      "https://ibdplex.net"
+    ]
+  },
+  {
+    "number": 46,
+    "name": "GLOBAL COMMUNICATION FTP SERVER",
+    "links": [
+      "http://globalcommunicationbd.com",
+      "http://103.113.16.46",
+      "http://103.113.16.46/Data"
+    ]
+  },
+  {
+    "number": 47,
+    "name": "RADISSON TECHNOLOGIES (FLIXHUB) FTP SERVER",
+    "links": [
+      "https://www.radisson-bd.net",
+      "http://45.123.41.54",
+      "http://45.123.41.54/Data",
+      "http://flixhub.net",
+      "http://flixhub.net/Data"
+    ]
+  },
+  {
+    "number": 48,
+    "name": "EMPOWERING NET (ABCMOVIES) FTP SERVER",
+    "links": [
+      "https://epnetbd.com",
+      "http://103.103.239.66",
+      "http://abcmoviesbd.com",
+      "http://abcflixbd.com"
+    ]
+  },
+  {
+    "number": 49,
+    "name": "ZEROONE ONLINE (CTGOZ) FTP SERVER",
+    "links": [
+      "http://www.zerooneonline.net",
+      "http://ctgoz.com"
+    ]
+  },
+  {
+    "number": 50,
+    "name": "BRISK SYSTEMS INTERNET FTP SERVER",
+    "links": [
+      "https://www.briskinternet.com",
+      "http://smiledotnet.xyz",
+      "http://blurays2u.smiledotnet.xyz"
+    ]
+  },
+  {
+    "number": 51,
+    "name": "ALPHAMEDIAZONE FTP SERVER",
+    "links": [
+      "http://www.alphabroadway.com",
+      "http://ftp.alphamediazone.com"
+    ]
+  },
+  {
+    "number": 52,
+    "name": "ASIAN COMMUNICATION FTP SERVER",
+    "links": [
+      "http://asiancommunicationbd.com",
+      "http://asianftp.com"
+    ]
+  },
+  {
+    "number": 53,
+    "name": "AFTAB NAGAR ONLINE SERVICE FTP SERVER",
+    "links": [
+      "https://www.anosbd.com",
+      "https://www.anosbd.com/ftp"
+    ]
+  },
+  {
+    "number": 54,
+    "name": "ASIAN NETWORK FTP SERVER",
+    "links": [
+      "https://asiannetworkbd.net",
+      "https://allserver.yolasite.com"
+    ]
+  },
+  {
+    "number": 55,
+    "name": "ALIFANET FTP SERVER",
+    "links": [
+      "https://alifanet.com"
+    ]
+  },
+  {
+    "number": 56,
+    "name": "ARAF NET FTP SERVER",
+    "links": [
+      "http://www.arafnetbd.com"
+    ]
+  },
+  {
+    "number": 57,
+    "name": "APPLENET BROADBAND FTP SERVER",
+    "links": [
+      "https://www.applenetbd.com"
+    ]
+  },
+  {
+    "number": 58,
+    "name": "ACTIVE MULTIMEDIA FTP SERVER",
+    "links": [
+      "https://activembd.com",
+      "https://activembd.com/internet/ftp-server"
+    ]
+  },
+  {
+    "number": 59,
+    "name": "AG COMMUNICATION FTP SERVER",
+    "links": [
+      "http://www.agcommunication.net"
+    ]
+  },
+  {
+    "number": 60,
+    "name": "AMBERIT FTP SERVER",
+    "links": [
+      "https://sites.google.com/view/amberitservers",
+      "http://202.4.96.121",
+      "http://www.binodonmela.net",
+      "http://118.179.223.51",
+      "http://content2.binodonmela.net"
+    ]
+  },
+  {
+    "number": 61,
+    "name": "A1CYBERLINK FTP SERVER",
+    "links": [
+      "http://www.a1cyberlinkbd.com"
+    ]
+  },
+  {
+    "number": 62,
+    "name": "ARISHA NET FTP SERVER",
+    "links": [
+      "http://arishabd.net"
+    ]
+  },
+  {
+    "number": 63,
+    "name": "ACHIEVER BROADBAND INTERNET FTP SERVER",
+    "links": [
+      "https://abibd.com"
+    ]
+  },
+  {
+    "number": 64,
+    "name": "AVABD NETWORK FTP SERVER",
+    "links": [
+      "http://www.avabdnet.com"
+    ]
+  },
+  {
+    "number": 65,
+    "name": "APPLELINK INTERNET FTP SERVER",
+    "links": [
+      "https://applelinkbd.net"
+    ]
+  },
+  {
+    "number": 66,
+    "name": "AUTOMATION SYSTEM INTERNET FTP SERVER",
+    "links": [
+      "http://www.as-bd.net"
+    ]
+  },
+  {
+    "number": 67,
+    "name": "ALIBABA NETWORK FTP SERVER",
+    "links": [
+      "https://www.alibabanetwork.net"
+    ]
+  },
+  {
+    "number": 68,
+    "name": "AKKADUKKA FTP SERVER",
+    "links": [
+      "https://sites.google.com/view/niloynetcommunication",
+      "http://akkadukka.com",
+      "http://akkadukka.com:8096"
+    ]
+  },
+  {
+    "number": 69,
+    "name": "ABN INTERNET FTP SERVER",
+    "links": [
+      "https://www.abnctg.net"
+    ]
+  },
+  {
+    "number": 70,
+    "name": "ASB LINK INTERNET FTP SERVER",
+    "links": [
+      "http://www.asblink.net"
+    ]
+  },
+  {
+    "number": 71,
+    "name": "ASMA BROADBAND NETWORK FTP SERVER",
+    "links": [
+      "http://asmabroadbandnetwork.com",
+      "http://220.152.114.214"
+    ]
+  },
+  {
+    "number": 72,
+    "name": "ADDA NETWORK FTP SERVER",
+    "links": [
+      "https://addanetwork.net"
+    ]
+  },
+  {
+    "number": 73,
+    "name": "AKNETWORKS FTP SERVER",
+    "links": [
+      "http://aknetworksbd.com",
+      "http://aktube.live"
+    ]
+  },
+  {
+    "number": 74,
+    "name": "AMADER NET ADD COMMUNICATION FTP SERVER",
+    "links": [
+      "http://amaderftp.net"
+    ]
+  },
+  {
+    "number": 75,
+    "name": "ACTIVE NETWORK FTP SERVER",
+    "links": [
+      "http://www.activenetworkbd.com"
+    ]
+  },
+  {
+    "number": 76,
+    "name": "BOSSBD FTP SERVER",
+    "links": [
+      "http://www.bossbd.net",
+      "http://bossbd.live",
+      "http://cdn.bossbd.net",
+      "http://cdn1.bossbd.net",
+      "http://cdn2.bossbd.net"
+    ]
+  },
+  {
+    "number": 77,
+    "name": "BDLAN FTP SERVER",
+    "links": [
+      "http://www.bdlan.net"
+    ]
+  },
+  {
+    "number": 78,
+    "name": "BIT NET BROADBAND FTP SERVER",
+    "links": [
+      "http://www.bitnetbd.com"
+    ]
+  },
+  {
+    "number": 80,
+    "name": "BOLMOVIES FTP SERVER",
+    "links": [
+      "http://www.bolmovies.com"
+    ]
+  },
+  {
+    "number": 81,
+    "name": "BARNALINET FTP SERVER",
+    "links": [
+      "http://103.112.63.21"
+    ]
+  },
+  {
+    "number": 83,
+    "name": "BONSAIHD FTP SERVER",
+    "links": [
+      "https://bonsaihd.live"
+    ]
+  },
+  {
+    "number": 84,
+    "name": "BAS NETWORK FTP SERVER",
+    "links": [
+      "https://basnetbd.com",
+      "http://103.87.212.46",
+      "http://10.20.30.40",
+      "http://movie.basnetbd.com"
+    ]
+  },
+  {
+    "number": 85,
+    "name": "BAIZID ONLINE FTP SERVER",
+    "links": [
+      "http://www.bolbd.net",
+      "http://mars.bolbd.net"
+    ]
+  },
+  {
+    "number": 86,
+    "name": "BOGRA ONLINE FTP SERVER",
+    "links": [
+      "http://www.bograonlinebd.com"
+    ]
+  },
+  {
+    "number": 87,
+    "name": "BEEFLIX FTP SERVER",
+    "links": [
+      "http://www.beeflix.biz"
+    ]
+  },
+  {
+    "number": 88,
+    "name": "BM NETWORK FTP SERVER",
+    "links": [
+      "https://www.bmnetworkbd.tk"
+    ]
+  },
+  {
+    "number": 89,
+    "name": "BONDHUIT NET FTP SERVER",
+    "links": [
+      "https://bondhuitbd.com"
+    ]
+  },
+  {
+    "number": 90,
+    "name": "BMIT FTP SERVER",
+    "links": [
+      "http://bmitbd.com"
+    ]
+  },
+  {
+    "number": 91,
+    "name": "BHUIYAN TELECOM FTP SERVER",
+    "links": [
+      "http://www.bhuiyan-online.com"
+    ]
+  },
+  {
+    "number": 92,
+    "name": "BDPLEX FTP SERVER",
+    "links": [
+      "http://bdplex.net"
+    ]
+  },
+  {
+    "number": 93,
+    "name": "BUSINESS ZONE LIMITED FTP SERVER",
+    "links": [
+      "https://www.businesszone.com.bd",
+      "http://103.117.229.242",
+      "http://103.117.229.242/Data",
+      "http://bdcineplex.com"
+    ]
+  },
+  {
+    "number": 94,
+    "name": "BDFLIX LIVE FTP SERVER",
+    "links": [
+      "https://bdflixlive.com"
+    ]
+  },
+  {
+    "number": 95,
+    "name": "BHALUKA BROADBAND INTERNET FTP SERVER",
+    "links": [
+      "https://bhalukabroadband.com"
+    ]
+  },
+  {
+    "number": 96,
+    "name": "BINIMOY NET FTP SERVER",
+    "links": [
+      "https://binimoynet.com"
+    ]
+  },
+  {
+    "number": 97,
+    "name": "BEACONLINK FTP SERVER",
+    "links": [
+      "http://www.beaconlink.net"
+    ]
+  },
+  {
+    "number": 98,
+    "name": "BDM INTERNET FTP SERVER",
+    "links": [
+      "http://www.bdminternet.com"
+    ]
+  },
+  {
+    "number": 99,
+    "name": "CHITTAGONG MULTI CHANNEL LIMITED FTP SERVER",
+    "links": [
+      "https://www.cmclbd.com",
+      "http://tokis.xyz"
+    ]
+  },
+  {
+    "number": 100,
+    "name": "SK TRADERS (CINEMABAZER) FTP SERVER",
+    "links": [
+      "http://www.sktraders.net",
+      "http://103.81.104.98",
+      "http://103.81.104.98/DATA/NAS1",
+      "http://cinemabazar.net",
+      "http://cinemabazar.net/DATA/NAS1"
+    ]
+  },
+  {
+    "number": 101,
+    "name": "CINEBIOSCOPE FTP SERVER",
+    "links": [
+      "http://www.cinebioscope.com"
+    ]
+  },
+  {
+    "number": 102,
+    "name": "CYBER NET FTP SERVER",
+    "links": [
+      "https://www.cybernetbd.com"
+    ]
+  },
+  {
+    "number": 103,
+    "name": "CNETWORK FTP SERVER",
+    "links": [
+      "https://cnetworkbd.net"
+    ]
+  },
+  {
+    "number": 104,
+    "name": "CYBERNEST NETWORK FTP SERVER",
+    "links": [
+      "http://www.mycybernest.com"
+    ]
+  },
+  {
+    "number": 105,
+    "name": "CUECLUB TECHNOLOGY FTP SERVER",
+    "links": [
+      "https://cueclub.com.bd"
+    ]
+  },
+  {
+    "number": 106,
+    "name": "CRAZYNET FTP SERVER",
+    "links": [
+      "https://crazynetbd.com"
+    ]
+  },
+  {
+    "number": 107,
+    "name": "CITYNET FTP SERVER",
+    "links": [
+      "http://citynetbd.com"
+    ]
+  },
+  {
+    "number": 108,
+    "name": "CITYNET INTERNET FTP SERVER",
+    "links": [
+      "https://www.citynet.live"
+    ]
+  },
+  {
+    "number": 109,
+    "name": "CTGTEL FTP SERVER",
+    "links": [
+      "http://www.ctgtel.net"
+    ]
+  },
+  {
+    "number": 110,
+    "name": "C&C COMMUNICATION FTP SERVER",
+    "links": [
+      "http://cnc.net.bd"
+    ]
+  },
+  {
+    "number": 111,
+    "name": "CLICK ONLINE FTP SERVER",
+    "links": [
+      "https://clickonlinebd.com"
+    ]
+  },
+  {
+    "number": 112,
+    "name": "CYBER NET COMMUNICATIONS FTP SERVER",
+    "links": [
+      "http://www.cybernetcommunications.net"
+    ]
+  },
+  {
+    "number": 113,
+    "name": "CHOMOK CABLE NETWORK FTP SERVER",
+    "links": [
+      "https://ccn5050.wixsite.com/5050"
+    ]
+  },
+  {
+    "number": 114,
+    "name": "CREATIVAIT NET FTP SERVER",
+    "links": [
+      "http://creativait.net",
+      "http://10.10.10.10"
+    ]
+  },
+  {
+    "number": 115,
+    "name": "CHOCOLATE BROADBAND FTP SERVER",
+    "links": [
+      "http://cineflixbd.xyz"
+    ]
+  },
+  {
+    "number": 116,
+    "name": "CYGNUS.NET FTP SERVER",
+    "links": [
+      "https://www.cygnusall.com"
+    ]
+  },
+  {
+    "number": 117,
+    "name": "CRESCENT NETWORK SERVICE FTP SERVER",
+    "links": [
+      "http://cns.net.bd"
+    ]
+  },
+  {
+    "number": 118,
+    "name": "DAULATPUR ONLINE (KHULNAPLEX) FTP SERVER",
+    "links": [
+      "https://www.daulatpuronline.com",
+      "http://khulnaplex.net",
+      "http://khulnaplex.net/Data"
+    ]
+  },
+  {
+    "number": 119,
+    "name": "DREAMNET FTP SERVER",
+    "links": [
+      "https://dreamnetbd.com",
+      "http://bddreamnet.blogspot.com"
+    ]
+  },
+  {
+    "number": 120,
+    "name": "DESHONLINEBD FTP SERVER",
+    "links": [
+      "http://deshonlinebd.com"
+    ]
+  },
+  {
+    "number": 121,
+    "name": "DHAKA DOWNLOAD FTP SERVER",
+    "links": [
+      "http://www.dhakadownload.com",
+      "http://dhakaiptv.com"
+    ]
+  },
+  {
+    "number": 122,
+    "name": "DIGITAL COMMUNCATION FTP SERVER",
+    "links": [
+      "https://digitalbroadband.com.bd"
+    ]
+  },
+  {
+    "number": 123,
+    "name": "XPLORE CYBER & NET (DHAKA MOVIE ZONE) FTP SERVER",
+    "links": [
+      "http://103.96.104.14",
+      "http://103.96.104.14/d_drive"
+    ]
+  },
+  {
+    "number": 124,
+    "name": "DIGINET INTERNET FTP SERVER",
+    "links": [
+      "http://diginetbd.net"
+    ]
+  },
+  {
+    "number": 125,
+    "name": "DIT NET FTP SERVER",
+    "links": [
+      "https://ditbd.net",
+      "http://172.27.100.3"
+    ]
+  },
+  {
+    "number": 127,
+    "name": "DOLY IT CORNER FTP SERVER",
+    "links": [
+      "https://www.dolyitcorner.net",
+      "http://172.17.17.17"
+    ]
+  },
+  {
+    "number": 128,
+    "name": "DURANTO BROADBAND NETWORK FTP SERVER",
+    "links": [
+      "http://www.durantonetworkbd.com"
+    ]
+  },
+  {
+    "number": 129,
+    "name": "DIDAR IT FTP SERVER",
+    "links": [
+      "https://www.didarit.com"
+    ]
+  },
+  {
+    "number": 130,
+    "name": "DEKHO FTP SERVER",
+    "links": [
+      "https://dekhobd.com"
+    ]
+  },
+  {
+    "number": 131,
+    "name": "DL NETWORK SERVICES FTP SERVER",
+    "links": [
+      "http://dlnsbd.net"
+    ]
+  },
+  {
+    "number": 132,
+    "name": "EVOLUTION FTP SERVER",
+    "links": [
+      "http://evolutionnet.info",
+      "http://www.evonetbd.com",
+      "http://103.25.120.118",
+      "http://fs.evonetbd.com"
+    ]
+  },
+  {
+    "number": 133,
+    "name": "EASYIT FTP SERVER",
+    "links": [
+      "https://easyitbd.com"
+    ]
+  },
+  {
+    "number": 134,
+    "name": "EXPLORE ONLINE FTP SERVER",
+    "links": [
+      "http://exploreonlinebd.net",
+      "http://103.222.20.150",
+      "http://103.222.20.150/ftpdata"
+    ]
+  },
+  {
+    "number": 135,
+    "name": "EMPOWERING NET FTP SERVER",
+    "links": [
+      "https://epnetbd.com"
+    ]
+  },
+  {
+    "number": 136,
+    "name": "ECTLINK FTP SERVER",
+    "links": [
+      "http://www.ectlink.com",
+      "http://download.ectlink.com"
+    ]
+  },
+  {
+    "number": 137,
+    "name": "ENJOY NETWORK FTP SERVER",
+    "links": [
+      "http://www.enjoy.net.bd",
+      "http://103.115.82.254"
+    ]
+  },
+  {
+    "number": 138,
+    "name": "EKUSHE NET FTP SERVER",
+    "links": [
+      "https://ekushe.net",
+      "http://10.100.100.2:8096"
+    ]
+  },
+  {
+    "number": 139,
+    "name": "EARTH ZONE INTERNET FTP SERVER",
+    "links": [
+      "http://ezisbd.com",
+      "http://43.246.200.82:8081"
+    ]
+  },
+  {
+    "number": 140,
+    "name": "EXTREME NET FTP SERVER",
+    "links": [
+      "http://extremenetbd.com",
+      "http://203.96.191.70",
+      "http://203.96.191.70/Data",
+      "http://plexbd.net",
+      "http://plexbd.net/Data"
+    ]
+  },
+  {
+    "number": 141,
+    "name": "E-VILLAGE INTERNET FTP SERVER",
+    "links": [
+      "http://www.evillagectg.com",
+      "http://www.ctgflix.com",
+      "http://fs.evillagectg.com",
+      "http://www.ctghall.com",
+      "http://www.ctgstream.com"
+    ]
+  },
+  {
+    "number": 142,
+    "name": "REIGN ICT (FUNTIMEBD) FTP SERVER",
+    "links": [
+      "http://www.reignict.com.bd",
+      "http://funtimebd.com"
+    ]
+  },
+  {
+    "number": 143,
+    "name": "FASTWAY FTP SERVER",
+    "links": [
+      "http://ftp.com.bd"
+    ]
+  },
+  {
+    "number": 144,
+    "name": "FURIOUS INTERNET FTP SERVER",
+    "links": [
+      "http://www.furiousnet.net",
+      "http://media.furiousnet.net"
+    ]
+  },
+  {
+    "number": 145,
+    "name": "FASTNET BD FTP SERVER",
+    "links": [
+      "https://fastnetbd.com",
+      "https://fastplex.net"
+    ]
+  },
+  {
+    "number": 146,
+    "name": "FUTURENET FTP SERVER",
+    "links": [
+      "http://www.fnetctg.com/index.php/bdix-list"
+    ]
+  },
+  {
+    "number": 147,
+    "name": "FLASHNET FTP SERVER",
+    "links": [
+      "http://flashnetbd.com"
+    ]
+  },
+  {
+    "number": 148,
+    "name": "FOCUS ONLINE FTP SERVER",
+    "links": [
+      "http://www.focusonlinectg.com"
+    ]
+  },
+  {
+    "number": 149,
+    "name": "FIS NETWORK FTP SERVER",
+    "links": [
+      "https://istiak-tushar42.github.io/FIS-Network"
+    ]
+  },
+  {
+    "number": 150,
+    "name": "FUTURE TECH INTERNET FTP SERVER",
+    "links": [
+      "https://fti.com.bd"
+    ]
+  },
+  {
+    "number": 151,
+    "name": "FREEDOM ONLINE FTP SERVER",
+    "links": [
+      "http://www.freedomonlinebd.com"
+    ]
+  },
+  {
+    "number": 152,
+    "name": "F4 INTERNET SOLUTIONS FTP SERVER",
+    "links": [
+      "https://f4internetsolution.com",
+      "http://172.2.2.2",
+      "http://f4cineplex.myftp.org"
+    ]
+  },
+  {
+    "number": 153,
+    "name": "FNF ONLINE CTG FTP SERVER",
+    "links": [
+      "http://www.fnfbd.net"
+    ]
+  },
+  {
+    "number": 154,
+    "name": "FRIENDS ONLINE FTP SERVER",
+    "links": [
+      "http://www.friendsonlinebd.com"
+    ]
+  },
+  {
+    "number": 155,
+    "name": "FASTNET FTP SERVER",
+    "links": [
+      "https://fastnetbd.org"
+    ]
+  },
+  {
+    "number": 156,
+    "name": "FASTNET ONLINE FTP SERVER",
+    "links": [
+      "http://192.168.100.5/fastnet"
+    ]
+  },
+  {
+    "number": 157,
+    "name": "FILMGURO FTP SERVER",
+    "links": [
+      "http://filmguro.site"
+    ]
+  },
+  {
+    "number": 158,
+    "name": "FLYNET INTERNET FTP SERVER",
+    "links": [
+      "https://www.flynetbd.com"
+    ]
+  },
+  {
+    "number": 159,
+    "name": "FASTCYBER NETWORK FTP SERVER",
+    "links": [
+      "https://www.fastcyber.net"
+    ]
+  },
+  {
+    "number": 160,
+    "name": "FLIXJAR FTP SERVER",
+    "links": [
+      "https://www.flixjar.com"
+    ]
+  },
+  {
+    "number": 161,
+    "name": "BENGAL BROADBAND LIMITED (FREE MEDIA) FTP SERVER",
+    "links": [
+      "http://www.bbl.net.bd",
+      "http://www.prisma.net.bd",
+      "http://124.6.236.254",
+      "http://124.6.236.254/ftpdata1",
+      "http://124.6.236.254:8080",
+      "http://www.freemediabd.com"
+    ]
+  },
+  {
+    "number": 162,
+    "name": "FUTURE NET SOLUTION FTP SERVER",
+    "links": [
+      "http://www.futurenet-bd.com"
+    ]
+  },
+  {
+    "number": 163,
+    "name": "FRIENDS CABLE NET FTP SERVER",
+    "links": [
+      "http://fcnetbd.net"
+    ]
+  },
+  {
+    "number": 164,
+    "name": "FRC BROADBAND INTERNET FTP SERVER",
+    "links": [
+      "https://frcbd.xyz",
+      "https://frcbd.net",
+      "http://s-flix.live",
+      "http://play.s-flix.live",
+      "http://cdn.s-flix.live"
+    ]
+  },
+  {
+    "number": 165,
+    "name": "FIBERX FTP SERVER",
+    "links": [
+      "http://fiberx.me"
+    ]
+  },
+  {
+    "number": 166,
+    "name": "FM NETWORK FTP SERVER",
+    "links": [
+      "https://fmnetworks.net"
+    ]
+  },
+  {
+    "number": 167,
+    "name": "FIBERNET NETWORK FTP SERVER",
+    "links": [
+      "http://www.fnet.com.bd"
+    ]
+  },
+  {
+    "number": 168,
+    "name": "GPISP FTP SERVER",
+    "links": [
+      "http://gpisp.net"
+    ]
+  },
+  {
+    "number": 169,
+    "name": "GREETINGS ONLINE FTP SERVER",
+    "links": [
+      "http://greetingsonlinebd.com",
+      "http://103.133.175.242/80",
+      "http://103.133.175.242/80/wp-content"
+    ]
+  },
+  {
+    "number": 170,
+    "name": "GAIBANDHA ONLINE FTP SERVER",
+    "links": [
+      "https://103.91.53.248"
+    ]
+  },
+  {
+    "number": 171,
+    "name": "GHATAIL ONLINE FTP SERVER",
+    "links": [
+      "http://ghatailonline.net"
+    ]
+  },
+  {
+    "number": 172,
+    "name": "GALAXY NETWORK FTP SERVER",
+    "links": [
+      "https://www.gnetworkbd.com"
+    ]
+  },
+  {
+    "number": 173,
+    "name": "GNET INTERNET FTP SERVER",
+    "links": [
+      "https://www.gnetinternet.com"
+    ]
+  },
+  {
+    "number": 174,
+    "name": "GK NETWORK FTP SERVER",
+    "links": [
+      "https://gk-network.net"
+    ]
+  },
+  {
+    "number": 175,
+    "name": "GAZIPUR NETWORK SYSTEM FTP SERVER",
+    "links": [
+      "https://gazipurns.com",
+      "https://gazipurns.webs.com"
+    ]
+  },
+  {
+    "number": 176,
+    "name": "GREEN BYTES FTP SERVER",
+    "links": [
+      "https://greenbytes.net.bd",
+      "https://greenbytes.net.bd/ftp-bdix"
+    ]
+  },
+  {
+    "number": 177,
+    "name": "GUNGCHIL BROADBAND INTERNET FTP SERVER",
+    "links": [
+      "https://www.gungchil.net"
+    ]
+  },
+  {
+    "number": 178,
+    "name": "GENIOUS NET FTP SERVER",
+    "links": [
+      "http://www.geniousnet.com",
+      "http://downloads.geniousnet.com"
+    ]
+  },
+  {
+    "number": 179,
+    "name": "HITECH ONLINE FTP SERVER",
+    "links": [
+      "http://bdix.hitechisp.com"
+    ]
+  },
+  {
+    "number": 180,
+    "name": "HK ONLINE FTP SERVER",
+    "links": [
+      "https://www.hkonline.com.bd"
+    ]
+  },
+  {
+    "number": 181,
+    "name": "BDCONNECT.NET LIMITED (HASIKHUSHI) FTP SERVER",
+    "links": [
+      "https://www.bdconnectctg.net",
+      "https://hasikhushi.net"
+    ]
+  },
+  {
+    "number": 182,
+    "name": "HILSABD BROADBAND NETWORK FTP SERVER",
+    "links": [
+      "http://www.hilsabd.com",
+      "http://203.190.8.210"
+    ]
+  },
+  {
+    "number": 183,
+    "name": "HOST XY FTP SERVER",
+    "links": [
+      "http://hostxy.com"
+    ]
+  },
+  {
+    "number": 184,
+    "name": "HELLO IT FTP SERVER",
+    "links": [
+      "https://helloitbd.com",
+      "https://helloitbd.com/category/all-server-list"
+    ]
+  },
+  {
+    "number": 185,
+    "name": "HALUM FTP SERVER",
+    "links": [
+      "http://103.156.66.45",
+      "http://103.156.66.58/m4t1",
+      "http://halum.net"
+    ]
+  },
+  {
+    "number": 186,
+    "name": "HORIZON & ASSOCIATES INTERNET FTP SERVER",
+    "links": [
+      "http://www.net2bd.com"
+    ]
+  },
+  {
+    "number": 187,
+    "name": "IFLIX FTP SERVER",
+    "links": [
+      "https://www.iflix.com"
+    ]
+  },
+  {
+    "number": 188,
+    "name": "ITBASE ISP FTP SERVER",
+    "links": [
+      "http://www.itbasebd.com"
+    ]
+  },
+  {
+    "number": 189,
+    "name": "IM ONLINE FTP SERVER",
+    "links": [
+      "http://imonlineisp.net"
+    ]
+  },
+  {
+    "number": 190,
+    "name": "INTEPID BROADBAND COMMUNICATION COMPANY LIMITED FTP SERVER",
+    "links": [
+      "http://www.intrepidbd.com",
+      "http://103.203.94.1:8065"
+    ]
+  },
+  {
+    "number": 191,
+    "name": "INOX NET COMMUNICATION FTP SERVER",
+    "links": [
+      "http://inoxbd.com"
+    ]
+  },
+  {
+    "number": 192,
+    "name": "ISMART BROADBAND FTP SERVER",
+    "links": [
+      "https://ismart.net.bd"
+    ]
+  },
+  {
+    "number": 193,
+    "name": "INTERNET ZONE FTP SERVER",
+    "links": [
+      "https://internetzonebd.com"
+    ]
+  },
+  {
+    "number": 194,
+    "name": "ITM AND COMMUNICATIONS FTP SERVER",
+    "links": [
+      "http://www.itmandcommunication.com",
+      "http://103.151.118.10"
+    ]
+  },
+  {
+    "number": 195,
+    "name": "ICOMMUNICATION BROADBAND (IBOX) FTP SERVER",
+    "links": [
+      "http://www.icommunicationbd.net",
+      "https://iboxbd.club",
+      "http://103.135.208.2",
+      "http://103.135.208.2/Data",
+      "http://iboxbd.online",
+      "http://iboxbd.online/Data"
+    ]
+  },
+  {
+    "number": 196,
+    "name": "IFRA NETWORK FTP SERVER",
+    "links": [
+      "https://ifra.network",
+      "http://103.110.126.146:8000"
+    ]
+  },
+  {
+    "number": 197,
+    "name": "INFOLINK FTP SERVER",
+    "links": [
+      "https://infolinkbd.com"
+    ]
+  },
+  {
+    "number": 198,
+    "name": "ITNETZONE FTP SERVER",
+    "links": [
+      "https://itnetzone.com"
+    ]
+  },
+  {
+    "number": 199,
+    "name": "INTREPID INTERNET FTP SERVER",
+    "links": [
+      "http://www.intrepidbd.com",
+      "http://192.168.100.16",
+      "http://192.168.100.16:8096"
+    ]
+  },
+  {
+    "number": 200,
+    "name": "INFOBD24 SYSTEMS FTP SERVER",
+    "links": [
+      "http://ibds.net.bd",
+      "http://chayachobi.net"
+    ]
+  },
+  {
+    "number": 201,
+    "name": "IT CONNECTION FTP SERVER",
+    "links": [
+      "https://www.itcnbd.com",
+      "http://bdix.itcnbd.com"
+    ]
+  },
+  {
+    "number": 202,
+    "name": "IBD COMMUNICATION FTP SERVER",
+    "links": [
+      "http://www.ibd.net.bd"
+    ]
+  },
+  {
+    "number": 203,
+    "name": "INET FTP SERVER",
+    "links": [
+      "https://inetisp.net"
+    ]
+  },
+  {
+    "number": 204,
+    "name": "INFO INTERNET SERVICE FTP SERVER",
+    "links": [
+      "https://infointernetservice.com",
+      "http://10.28.22.2"
+    ]
+  },
+  {
+    "number": 205,
+    "name": "IRANET FTP SERVER",
+    "links": [
+      "https://www.iranetbd.com"
+    ]
+  },
+  {
+    "number": 206,
+    "name": "COMPUTER COMPLEX NETWORK (JDIX) FTP SERVER",
+    "links": [
+      "https://ccnetbd.com",
+      "http://162.12.215.254"
+    ]
+  },
+  {
+    "number": 207,
+    "name": "JMIS INTERNET FTP SERVER",
+    "links": [
+      "http://www.jannatmirinternetservice.com"
+    ]
+  },
+  {
+    "number": 208,
+    "name": "JONYCABLE NETWORK FTP SERVER",
+    "links": [
+      "https://jonycable.com"
+    ]
+  },
+  {
+    "number": 209,
+    "name": "JANANI TECHNOLOGY FTP SERVER",
+    "links": [
+      "https://www.jananibd.com"
+    ]
+  },
+  {
+    "number": 210,
+    "name": "JAKIA NET FTP SERVER",
+    "links": [
+      "http://jakianetbd.com"
+    ]
+  },
+  {
+    "number": 211,
+    "name": "JHENUK DOT NET FTP SERVER",
+    "links": [
+      "https://jhenuk.net"
+    ]
+  },
+  {
+    "number": 212,
+    "name": "KHULNA NET 24 FTP SERVER",
+    "links": [
+      "https://khulnanet24.com"
+    ]
+  },
+  {
+    "number": 213,
+    "name": "KAZI NETWORKS FTP SERVER",
+    "links": [
+      "http://www.kazinetwork.net"
+    ]
+  },
+  {
+    "number": 214,
+    "name": "KBN ONLINE FTP SERVER",
+    "links": [
+      "https://kbnonlinebd.net"
+    ]
+  },
+  {
+    "number": 215,
+    "name": "KARSAN NET FTP SERVER",
+    "links": [
+      "http://karsannet.com",
+      "http://103.219.232.190"
+    ]
+  },
+  {
+    "number": 216,
+    "name": "KM NETWORK FTP SERVER",
+    "links": [
+      "https://kmnbd.net"
+    ]
+  },
+  {
+    "number": 217,
+    "name": "KAWSAR IT FTP SERVER",
+    "links": [
+      "https://kawsarit.net"
+    ]
+  },
+  {
+    "number": 218,
+    "name": "KLOUD TECHNOLOGIES LIMITED FTP SERVER",
+    "links": [
+      "https://kloud.com.bd",
+      "http://movies.kloud.com.bd"
+    ]
+  },
+  {
+    "number": 219,
+    "name": "LEADTECHNOLOGY FTP SERVER",
+    "links": [
+      "http://leadtechnologybd.com"
+    ]
+  },
+  {
+    "number": 220,
+    "name": "LINKIN NET FTP SERVER",
+    "links": [
+      "http://www.linkinnet.net"
+    ]
+  },
+  {
+    "number": 221,
+    "name": "LIZA ONLINE FTP SERVER",
+    "links": [
+      "https://www.lizaonlinebd.com"
+    ]
+  },
+  {
+    "number": 222,
+    "name": "LINK3 INTERNET FTP SERVER",
+    "links": [
+      "http://www.cinehub24.com"
+    ]
+  },
+  {
+    "number": 223,
+    "name": "MASTER NET FTP SERVER",
+    "links": [
+      "https://masternetbd.net"
+    ]
+  },
+  {
+    "number": 224,
+    "name": "MEDIA ONLINE (MOVIEBAZER) FTP SERVER",
+    "links": [
+      "https://mediaonlinebd.com",
+      "http://mymoviebazar.net",
+      "http://mymoviebazar.net/Data"
+    ]
+  },
+  {
+    "number": 225,
+    "name": "MYBDPLEX FTP SERVER",
+    "links": [
+      "http://mybdplex.com"
+    ]
+  },
+  {
+    "number": 226,
+    "name": "MATHANOSTO FTP SERVER",
+    "links": [
+      "http://mathanosto.top",
+      "http://mathanosto.top/Data"
+    ]
+  },
+  {
+    "number": 227,
+    "name": "BD NETWORKS (MOVIEBOXBD) FTP SERVER",
+    "links": [
+      "http://movieboxbd.com",
+      "http://bd-networks.com"
+    ]
+  },
+  {
+    "number": 228,
+    "name": "MIDIPLEX FTP SERVER",
+    "links": [
+      "http://midiplex.net",
+      "http://cdn.midiplex.net"
+    ]
+  },
+  {
+    "number": 229,
+    "name": "MOVIECOUNTER FTP SERVER",
+    "links": [
+      "https://moviescounterhd.club"
+    ]
+  },
+  {
+    "number": 230,
+    "name": "MSM ONLINE FTP SERVER",
+    "links": [
+      "https://msmonlinebd.com"
+    ]
+  },
+  {
+    "number": 231,
+    "name": "GRAMEEN CYBERNET LIMITED (MOVIEHUB) FTP SERVER",
+    "links": [
+      "https://www.citechco.net",
+      "http://203.83.177.225"
+    ]
+  },
+  {
+    "number": 232,
+    "name": "MOVIESERVER  FTP SERVER",
+    "links": [
+      "http://www.movieserver.net"
+    ]
+  },
+  {
+    "number": 233,
+    "name": "MLWBD FTP SERVER",
+    "links": [
+      "https://mlwbd.mobi"
+    ]
+  },
+  {
+    "number": 234,
+    "name": "MTBSL FTP SERVER",
+    "links": [
+      "http://mtbsl.com",
+      "http://bdix.mtbsl.com/server.php"
+    ]
+  },
+  {
+    "number": 235,
+    "name": "MOGHBAZER DOT NET FTP SERVER",
+    "links": [
+      "https://moghbazar.net"
+    ]
+  },
+  {
+    "number": 236,
+    "name": "MYBDIX FTP SERVER",
+    "links": [
+      "http://mybdix.com"
+    ]
+  },
+  {
+    "number": 237,
+    "name": "MAHIR NET FTP SERVER",
+    "links": [
+      "http://mahirbd.com",
+      "http://45.118.247.178",
+      "http://45.118.247.178:8096"
+    ]
+  },
+  {
+    "number": 238,
+    "name": "MARIUM NETWORK FTP SERVER",
+    "links": [
+      "http://www.mariumnetwork.com"
+    ]
+  },
+  {
+    "number": 239,
+    "name": "ANIK COMPUTER & NETWORKING (MEDIALINK24.NET) FTP SERVER",
+    "links": [
+      "https://aniknetwork.net",
+      "http://medialink24.net"
+    ]
+  },
+  {
+    "number": 240,
+    "name": "MOVIEHAAT FTP SERVER",
+    "links": [
+      "https://www.race.net.bd",
+      "http://59.152.101.198",
+      "http://moviehaat.net"
+    ]
+  },
+  {
+    "number": 241,
+    "name": "MIRPUR NET FTP SERVER",
+    "links": [
+      "http://mirpurnetbd.com"
+    ]
+  },
+  {
+    "number": 242,
+    "name": "MIXON ONLINE FTP SERVER",
+    "links": [
+      "http://www.mixonbd.com"
+    ]
+  },
+  {
+    "number": 243,
+    "name": "MEGAPLEX FTP SERVER",
+    "links": [
+      "http://www.megaplexbd.com"
+    ]
+  },
+  {
+    "number": 245,
+    "name": "MOON CABLE TV FTP SERVER",
+    "links": [
+      "https://moon2tv.webs.com"
+    ]
+  },
+  {
+    "number": 246,
+    "name": "MICN FTP SERVER",
+    "links": [
+      "http://micnbd.com"
+    ]
+  },
+  {
+    "number": 247,
+    "name": "MOVIEFREAK FTP SERVER",
+    "links": [
+      "https://moviefreak.xyz"
+    ]
+  },
+  {
+    "number": 248,
+    "name": "MIRPUR TECH INTERNET FTP SERVER",
+    "links": [
+      "http://www.mirpurtech.com"
+    ]
+  },
+  {
+    "number": 249,
+    "name": "MANIKDI COMMUNICATION FTP SERVER",
+    "links": [
+      "https://www.manikdicommunication.com"
+    ]
+  },
+  {
+    "number": 250,
+    "name": "MAYASOFT FTP SERVER",
+    "links": [
+      "https://www.mayasoftbd.net"
+    ]
+  },
+  {
+    "number": 251,
+    "name": "N-SOLUTION (MOVIE MELA) FTP SERVER",
+    "links": [
+      "http://nsolution.com.bd",
+      "http://103.144.200.9",
+      "http://moviemela.xyz"
+    ]
+  },
+  {
+    "number": 252,
+    "name": "MTN BROADBAND FTP SERVER",
+    "links": [
+      "http://www.mtnbd.net",
+      "https://mtnbdlink.blogspot.com"
+    ]
+  },
+  {
+    "number": 253,
+    "name": "MEGA SPEED NET FTP SERVER",
+    "links": [
+      "https://megaspeednet.com"
+    ]
+  },
+  {
+    "number": 254,
+    "name": "MICROLINK TECHNOLOGY FTP SERVER",
+    "links": [
+      "https://microlinkbd.net"
+    ]
+  },
+  {
+    "number": 255,
+    "name": "MA NETWORK FTP SERVER",
+    "links": [
+      "https://manetbd.com"
+    ]
+  },
+  {
+    "number": 256,
+    "name": "METAPHOR INTERNET FTP SERVER",
+    "links": [
+      "http://www.metaphornet.net"
+    ]
+  },
+  {
+    "number": 257,
+    "name": "NETATHOMEBD FTP SERVER",
+    "links": [
+      "https://www.netathomebd.com"
+    ]
+  },
+  {
+    "number": 258,
+    "name": "NETMATRIX FTP SERVER",
+    "links": [
+      "http://www.netmatrixbd.com"
+    ]
+  },
+  {
+    "number": 259,
+    "name": "NETCOM INTERNET FTP SERVER",
+    "links": [
+      "https://netcomisp.net"
+    ]
+  },
+  {
+    "number": 260,
+    "name": "NETCODE FTP SERVER",
+    "links": [
+      "http://103.85.160.7",
+      "http://netcode.live/netcodemedia"
+    ]
+  },
+  {
+    "number": 262,
+    "name": "NOVUS NETWORK FTP SERVER",
+    "links": [
+      "https://www.novusnetworkbd.com",
+      "http://nbox.live",
+      "http://play.nbox.live",
+      "http://fs.nbox.live"
+    ]
+  },
+  {
+    "number": 263,
+    "name": "NEEF IT FTP SERVER",
+    "links": [
+      "http://neefit.net"
+    ]
+  },
+  {
+    "number": 264,
+    "name": "NET ONLINE FTP SERVER",
+    "links": [
+      "http://www.netonlinebd.com"
+    ]
+  },
+  {
+    "number": 265,
+    "name": "NOW HD TIME FTP SERVER",
+    "links": [
+      "http://nowhdtime.com.bd"
+    ]
+  },
+  {
+    "number": 266,
+    "name": "NET-POINTBD FTP SERVER",
+    "links": [
+      "https://netpoint.com.bd"
+    ]
+  },
+  {
+    "number": 267,
+    "name": "NET IT SOLUTION FTP SERVER",
+    "links": [
+      "https://nis.com.bd"
+    ]
+  },
+  {
+    "number": 268,
+    "name": "NEDASA BROADBAND FTP SERVER",
+    "links": [
+      "http://nedasabd.net"
+    ]
+  },
+  {
+    "number": 269,
+    "name": "NMS TECHNOLOGIES LIMITED (JHAKKAS.LIVE) FTP SERVER",
+    "links": [
+      "http://nms-bd.com",
+      "http://fs1.mebd.net",
+      "http://103.56.6.6",
+      "http://103.56.6.6/Data",
+      "http://jhakkas.live",
+      "http://jhakkas.live/Data"
+    ]
+  },
+  {
+    "number": 270,
+    "name": "NETEXPRESS ONLINE FTP SERVER",
+    "links": [
+      "http://www.neobd.net"
+    ]
+  },
+  {
+    "number": 271,
+    "name": "NET PLUS ONLINE FTP SERVER",
+    "links": [
+      "http://www.netplusbd.com"
+    ]
+  },
+  {
+    "number": 272,
+    "name": "NET CAFE FTP SERVER",
+    "links": [
+      "https://netcafe-bd.com",
+      "http://100.100.100.100"
+    ]
+  },
+  {
+    "number": 273,
+    "name": "NET CONNECT FTP SERVER",
+    "links": [
+      "https://www.netconnectbd.com"
+    ]
+  },
+  {
+    "number": 274,
+    "name": "NETTIG INTERNET FTP SERVER",
+    "links": [
+      "http://nettig.net"
+    ]
+  },
+  {
+    "number": 275,
+    "name": "NTECH COMMUNICATION FTP SERVER",
+    "links": [
+      "http://www.ntech-bd.com"
+    ]
+  },
+  {
+    "number": 276,
+    "name": "ONNOSOMOY FTP SERVER",
+    "links": [
+      "http://www.onnosomoy.com:8096"
+    ]
+  },
+  {
+    "number": 277,
+    "name": "ONS FTP SERVER",
+    "links": [
+      "https://onsbd.net",
+      "http://202.94.164.102"
+    ]
+  },
+  {
+    "number": 278,
+    "name": "OSTHIR NET FTP SERVER",
+    "links": [
+      "http://osthir.net"
+    ]
+  },
+  {
+    "number": 279,
+    "name": "OK NETWORK & COMMUNICATIONS FTP SERVER",
+    "links": [
+      "https://www.okay.net.bd"
+    ]
+  },
+  {
+    "number": 280,
+    "name": "OCTATECH ONLINE FTP SERVER",
+    "links": [
+      "http://www.oitbd.net",
+      "http://www.oitbd.net/ftp"
+    ]
+  },
+  {
+    "number": 281,
+    "name": "POWERNET FTP SERVER",
+    "links": [
+      "https://www.powernetbd.com"
+    ]
+  },
+  {
+    "number": 282,
+    "name": "PLUSNET COMMUNICATION FTP SERVER",
+    "links": [
+      "http://www.plus.net.bd"
+    ]
+  },
+  {
+    "number": 283,
+    "name": "PLANET3 COMMUNICATION FTP SERVER",
+    "links": [
+      "http://www.candybd.net"
+    ]
+  },
+  {
+    "number": 284,
+    "name": "PRESS LINK COMMUNICATION FTP SERVER",
+    "links": [
+      "https://presslinkbd.net"
+    ]
+  },
+  {
+    "number": 285,
+    "name": "POTATO INTERNET FTP SERVER",
+    "links": [
+      "https://the-potato.net"
+    ]
+  },
+  {
+    "number": 286,
+    "name": "PCV DOT NET FTP SERVER",
+    "links": [
+      "http://172.16.16.16"
+    ]
+  },
+  {
+    "number": 287,
+    "name": "POSH INTERNET FTP SERVER",
+    "links": [
+      "http://www.poshbd.net"
+    ]
+  },
+  {
+    "number": 288,
+    "name": "PLUSNETBD FTP SERVER",
+    "links": [
+      "http://plusnetbd.com"
+    ]
+  },
+  {
+    "number": 289,
+    "name": "PROGOTI IT FTP SERVER",
+    "links": [
+      "https://progotiit.com"
+    ]
+  },
+  {
+    "number": 290,
+    "name": "QUETELBD INTERNET FTP SERVER",
+    "links": [
+      "https://quetelbd.net"
+    ]
+  },
+  {
+    "number": 291,
+    "name": "QUICKONLINE FTP SERVER",
+    "links": [
+      "http://quickonlineftp.com"
+    ]
+  },
+  {
+    "number": 292,
+    "name": "RAINBOW NETWORK FTP SERVER",
+    "links": [
+      "https://www.rainbownetworkbd.com",
+      "http://cinemacity.live"
+    ]
+  },
+  {
+    "number": 293,
+    "name": "ROARZONE FTP SERVER",
+    "links": [
+      "http://www.roarzone.info"
+    ]
+  },
+  {
+    "number": 294,
+    "name": "RIO BROADBAND FTP SERVER",
+    "links": [
+      "https://rioctg.blogspot.com"
+    ]
+  },
+  {
+    "number": 295,
+    "name": "RADIANT COMMUNICATION & ZERO INTERNET FTP SERVER",
+    "links": [
+      "http://103.29.127.14",
+      "http://media.zerointernet.net",
+      "http://media.radiantbd.com",
+      "http://www.radiantbd.net",
+      "http://cdn2.radiantbd.com"
+    ]
+  },
+  {
+    "number": 296,
+    "name": "REALSTATION BROADBAND FTP SERVER",
+    "links": [
+      "https://realstation.live"
+    ]
+  },
+  {
+    "number": 297,
+    "name": "RL CAFE NET  FTP SERVER",
+    "links": [
+      "https://rlcafenet.com"
+    ]
+  },
+  {
+    "number": 298,
+    "name": "RS INTERNET FTP SERVER",
+    "links": [
+      "https://rsnetbd.com"
+    ]
+  },
+  {
+    "number": 299,
+    "name": "RONGDONG FTP SERVER",
+    "links": [
+      "http://103.251.247.147"
+    ]
+  },
+  {
+    "number": 300,
+    "name": "RDC ONLINE FTP SERVER",
+    "links": [
+      "http://www.rdconlinebd.net"
+    ]
+  },
+  {
+    "number": 301,
+    "name": "RUNWAY BROADBAND FTP SERVER",
+    "links": [
+      "https://www.runwaybroadband.com/media-server"
+    ]
+  },
+  {
+    "number": 302,
+    "name": "RED NETWORK FTP SERVER",
+    "links": [
+      "http://lalbatte.net"
+    ]
+  },
+  {
+    "number": 303,
+    "name": "RAWSHANARA INTERNET FTP SERVER",
+    "links": [
+      "http://rawshanarainternet.com"
+    ]
+  },
+  {
+    "number": 304,
+    "name": "DAFFODIL INTERNET FTP SERVER",
+    "links": [
+      "http://ftp.daffodilnet.com"
+    ]
+  },
+  {
+    "number": 305,
+    "name": "RODELA ONLINE FTP SERVER",
+    "links": [
+      "https://rodelaonlinebd.com"
+    ]
+  },
+  {
+    "number": 306,
+    "name": "RAHUL ENTERPRISE INTERNET FTP SERVER",
+    "links": [
+      "http://www.rahulenterprise.com.bd"
+    ]
+  },
+  {
+    "number": 307,
+    "name": "RAPIDNET FTP SERVER",
+    "links": [
+      "https://www.rapid.net.bd",
+      "https://rapidnetworkbd.wordpress.com"
+    ]
+  },
+  {
+    "number": 308,
+    "name": "ROMS NETWORK FTP SERVER",
+    "links": [
+      "http://romsnetwork.com"
+    ]
+  },
+  {
+    "number": 309,
+    "name": "RAN ONLINE FTP SERVER",
+    "links": [
+      "https://ranonline.com.bd"
+    ]
+  },
+  {
+    "number": 310,
+    "name": "RAINBOW D NET FTP SERVER",
+    "links": [
+      "https://www.rainbowd.net"
+    ]
+  },
+  {
+    "number": 311,
+    "name": "SMALLSCREEN FTP SERVER",
+    "links": [
+      "http://103.3.226.208"
+    ]
+  },
+  {
+    "number": 312,
+    "name": "SWIFTNET FTP SERVER",
+    "links": [
+      "http://www.swiftnetbd.com"
+    ]
+  },
+  {
+    "number": 313,
+    "name": "SKNETCITY FTP SERVER",
+    "links": [
+      "https://www.sknetcity.com"
+    ]
+  },
+  {
+    "number": 314,
+    "name": "SKYLINKNET FTP SERVER",
+    "links": [
+      "https://slnisp.com.bd"
+    ]
+  },
+  {
+    "number": 315,
+    "name": "SKYNET FTP SERVER",
+    "links": [
+      "https://www.skynetbd.net"
+    ]
+  },
+  {
+    "number": 316,
+    "name": "SBNETWORK FTP SERVER",
+    "links": [
+      "http://sbnetworkbd.com"
+    ]
+  },
+  {
+    "number": 317,
+    "name": "SPARKLINK FTP SERVER",
+    "links": [
+      "https://sparklinkbd.com"
+    ]
+  },
+  {
+    "number": 318,
+    "name": "SPARKNET FTP SERVER",
+    "links": [
+      "https://sparknetbd.com"
+    ]
+  },
+  {
+    "number": 319,
+    "name": "SS ONLINE FTP SERVER",
+    "links": [
+      "https://ssonlinebd.com"
+    ]
+  },
+  {
+    "number": 320,
+    "name": "SERVERBD247 FTP SERVER",
+    "links": [
+      "http://serverbd247.com"
+    ]
+  },
+  {
+    "number": 321,
+    "name": "SKYBIZ FTP SERVER",
+    "links": [
+      "https://www.skybizbd.net"
+    ]
+  },
+  {
+    "number": 322,
+    "name": "SUPERNET FTP SERVER",
+    "links": [
+      "https://supernetbd.com",
+      "http://supernetsenbag.com"
+    ]
+  },
+  {
+    "number": 323,
+    "name": "SKYNET ONLINE FTP SERVER",
+    "links": [
+      "https://skynetonlinebd.net"
+    ]
+  },
+  {
+    "number": 324,
+    "name": "STARGATE COMMUNICATIONS LIMITED (STARPLEXBD) FTP SERVER",
+    "links": [
+      "http://www.stargatebd.net",
+      "http://172.27.27.1",
+      "http://172.27.27.1/data",
+      "http://starplexbd.com",
+      "http://starplexbd.com/data"
+    ]
+  },
+  {
+    "number": 325,
+    "name": "SR NETWORKS FTP SERVER",
+    "links": [
+      "https://srnetworks.webs.com",
+      "https://srnetworks.webs.com/ftp-live-tv"
+    ]
+  },
+  {
+    "number": 326,
+    "name": "SPEEDNET KHULNA FTP SERVER",
+    "links": [
+      "https://speednetkhulna.com",
+      "http://speed4you.net"
+    ]
+  },
+  {
+    "number": 327,
+    "name": "SMARTNET FTP SERVER",
+    "links": [
+      "http://www.smartnetltd.com",
+      "http://movie.smartnetltd.com"
+    ]
+  },
+  {
+    "number": 328,
+    "name": "STAR INTERNET FTP SERVER",
+    "links": [
+      "http://sisbdisp.com",
+      "http://103.115.253.254",
+      "http://103.115.253.254/Data"
+    ]
+  },
+  {
+    "number": 329,
+    "name": "SYLNET FTP SERVER",
+    "links": [
+      "http://172.102.0.3"
+    ]
+  },
+  {
+    "number": 330,
+    "name": "SPEEDO NET FTP SERVER",
+    "links": [
+      "https://speedo.net.bd"
+    ]
+  },
+  {
+    "number": 331,
+    "name": "SNS BROADBAND NETWORK FTP SERVER",
+    "links": [
+      "https://snsbd.net"
+    ]
+  },
+  {
+    "number": 332,
+    "name": "SMIRITY CABLE FTP SERVER",
+    "links": [
+      "https://www.smiritycable.com"
+    ]
+  },
+  {
+    "number": 333,
+    "name": "SARDER COMMUNICATIONS FTP SERVER",
+    "links": [
+      "https://sardernet.com"
+    ]
+  },
+  {
+    "number": 334,
+    "name": "SMARTONLINE FTP SERVER",
+    "links": [
+      "http://smartonlinebd.com",
+      "https://ctgoz.com"
+    ]
+  },
+  {
+    "number": 335,
+    "name": "SUNLIT NETWORK FTP SERVER",
+    "links": [
+      "http://megaflix.tv",
+      "http://sunlit.tv"
+    ]
+  },
+  {
+    "number": 336,
+    "name": "SWAPNO NETWORK FTP SERVER",
+    "links": [
+      "http://swapnonetwork.net"
+    ]
+  },
+  {
+    "number": 337,
+    "name": "SALTSYNC LIMITED FTP SERVER",
+    "links": [
+      "https://www.sync.net.bd",
+      "http://103.107.160.36",
+      "http://103.107.160.37/FTP/Movies",
+      "http://103.107.160.37/FTP/TVSeries",
+      "http://kaat.pw"
+    ]
+  },
+  {
+    "number": 338,
+    "name": "SALAM ONLINE FTP SERVER",
+    "links": [
+      "https://salamonline.com.bd"
+    ]
+  },
+  {
+    "number": 339,
+    "name": "SHERPUR NETWORK FTP SERVER",
+    "links": [
+      "http://43.246.200.82:8082"
+    ]
+  },
+  {
+    "number": 340,
+    "name": "SPEED NET COMMUNICATION FTP SERVER",
+    "links": [
+      "http://speed2000bd.com"
+    ]
+  },
+  {
+    "number": 342,
+    "name": "SKYLINE BROADBAND FTP SERVER",
+    "links": [
+      "https://www.skylinectg.com"
+    ]
+  },
+  {
+    "number": 343,
+    "name": "SATRONG FTP SERVER",
+    "links": [
+      "http://103.214.156.1",
+      "http://fs.satrong.live"
+    ]
+  },
+  {
+    "number": 344,
+    "name": "SATURN INTERNET FTP SERVER",
+    "links": [
+      "http://www.saturninternetbd.com"
+    ]
+  },
+  {
+    "number": 345,
+    "name": "SAVAR NETCITY INTERNET FTP SERVER",
+    "links": [
+      "http://www.netcitybd.com"
+    ]
+  },
+  {
+    "number": 346,
+    "name": "S-NET FTP SERVER",
+    "links": [
+      "https://s-netisp.com"
+    ]
+  },
+  {
+    "number": 347,
+    "name": "SMILE IT & BROADBAND SERVICE FTP SERVER",
+    "links": [
+      "http://smileit.xyz"
+    ]
+  },
+  {
+    "number": 348,
+    "name": "SARKER CABLE NETWORK FTP SERVER",
+    "links": [
+      "https://scubenetworkbd.com"
+    ]
+  },
+  {
+    "number": 349,
+    "name": "SUPERLINK IT SOLUTION FTP SERVER",
+    "links": [
+      "https://superlinkbd.xyz"
+    ]
+  },
+  {
+    "number": 350,
+    "name": "SPEED PLUS INTERNET FTP SERVER",
+    "links": [
+      "https://www.speedplusisp.net/mainweb/index.html"
+    ]
+  },
+  {
+    "number": 351,
+    "name": "SPEEDO COMMUNICATION FTP SERVER",
+    "links": [
+      "https://speedo.net.bd"
+    ]
+  },
+  {
+    "number": 352,
+    "name": "S.S ALI & CO. ISP FTP SERVER",
+    "links": [
+      "https://www.ssaliisp.net",
+      "http://103.80.70.60",
+      "http://digbazi.net",
+      "http://103.80.70.60/drive",
+      "http://digbazi.net/drive"
+    ]
+  },
+  {
+    "number": 353,
+    "name": "SKYNET CHOWMUHANI FTP SERVER",
+    "links": [
+      "https://www.skynetchowmuhani.com",
+      "http://103.109.56.114",
+      "http://103.109.56.115",
+      "http://funtime.com.bd"
+    ]
+  },
+  {
+    "number": 354,
+    "name": "STAR NETWORK FTP SERVER",
+    "links": [
+      "http://www.starnetworkbd.com"
+    ]
+  },
+  {
+    "number": 355,
+    "name": "SKYNET BROADBAND SERVICE FTP SERVER",
+    "links": [
+      "https://www.skynet.com.bd"
+    ]
+  },
+  {
+    "number": 356,
+    "name": "STARONLINE FTP SERVER",
+    "links": [
+      "https://staronline.com.bd"
+    ]
+  },
+  {
+    "number": 357,
+    "name": "SPEED TECH ONLINE  FTP SERVER",
+    "links": [
+      "http://www.come2speed.com"
+    ]
+  },
+  {
+    "number": 358,
+    "name": "SPEED LINK BROADBAND INTERNET FTP SERVER",
+    "links": [
+      "https://speedlinkbd.com"
+    ]
+  },
+  {
+    "number": 359,
+    "name": "TETRASOFT FTP SERVER",
+    "links": [
+      "https://www.tetrasoftbd.com",
+      "http://tetraplex.net.bd"
+    ]
+  },
+  {
+    "number": 360,
+    "name": "TNET FTP SERVER",
+    "links": [
+      "http://www.tnetftp.com"
+    ]
+  },
+  {
+    "number": 361,
+    "name": "TLINK COMMUNICATION FTP SERVER",
+    "links": [
+      "https://mytlinkbd.net"
+    ]
+  },
+  {
+    "number": 362,
+    "name": "TALTOLA NET FTP SERVER",
+    "links": [
+      "https://taltola.net",
+      "http://146.196.48.9",
+      "http://146.196.48.10"
+    ]
+  },
+  {
+    "number": 363,
+    "name": "TODAY VISION FTP SERVER",
+    "links": [
+      "http://todayvisionbd.com"
+    ]
+  },
+  {
+    "number": 364,
+    "name": "TOUCH ONLINE FTP SERVER",
+    "links": [
+      "https://touchonline.net.bd"
+    ]
+  },
+  {
+    "number": 365,
+    "name": "TALUKDER NET FTP SERVER",
+    "links": [
+      "https://talukdernet.com"
+    ]
+  },
+  {
+    "number": 366,
+    "name": "T-NETWORK FTP SERVER",
+    "links": [
+      "https://tnetwork.com.bd"
+    ]
+  },
+  {
+    "number": 367,
+    "name": "TUHIN ENTERPRISE FTP SERVER",
+    "links": [
+      "http://tuhinenterprise.com",
+      "http://www.tufan.live"
+    ]
+  },
+  {
+    "number": 368,
+    "name": "THE NET HEADS FTP SERVER",
+    "links": [
+      "https://www.thenetheads.com"
+    ]
+  },
+  {
+    "number": 369,
+    "name": "TAKERHAT WIFI FTP SERVER",
+    "links": [
+      "http://www.takerhatwifi.com"
+    ]
+  },
+  {
+    "number": 370,
+    "name": "U-TURN BROADBAND FTP SERVER",
+    "links": [
+      "http://uturnbd.com",
+      "http://172.16.16.3",
+      "http://172.16.16.5",
+      "http://172.16.16.6"
+    ]
+  },
+  {
+    "number": 372,
+    "name": "UNIQUE24 DOT NET FTP SERVER",
+    "links": [
+      "http://unique24.net",
+      "http://media.unique24.net"
+    ]
+  },
+  {
+    "number": 373,
+    "name": "UNIQUEONLINE FTP SERVER",
+    "links": [
+      "http://www.uniqueonlinebd.com"
+    ]
+  },
+  {
+    "number": 374,
+    "name": "UNIFIED CORE INTERNET FTP SERVER",
+    "links": [
+      "http://www.chillbd.net"
+    ]
+  },
+  {
+    "number": 375,
+    "name": "UPDATE NETWORK FTP SERVER",
+    "links": [
+      "http://www.updatenetworkbd.com"
+    ]
+  },
+  {
+    "number": 376,
+    "name": "U-TURN INTERNET COMMUNICATION FTP SERVER",
+    "links": [
+      "http://uturninternet.com"
+    ]
+  },
+  {
+    "number": 377,
+    "name": "VDOMELA FTP SERVER",
+    "links": [
+      "http://103.17.181.43",
+      "http://vdomela.com"
+    ]
+  },
+  {
+    "number": 378,
+    "name": "VELOCITY INTERNET FTP SERVER",
+    "links": [
+      "https://velocity.net.bd",
+      "https://www.ctghub.com"
+    ]
+  },
+  {
+    "number": 379,
+    "name": "VE BROADBAND NETWORK FTP SERVER",
+    "links": [
+      "http://videoelephantbd.com",
+      "http://172.17.17.19",
+      "http://172.17.17.14:82"
+    ]
+  },
+  {
+    "number": 380,
+    "name": "VIBE INTERNET FTP SERVER",
+    "links": [
+      "https://www.vibebd.com"
+    ]
+  },
+  {
+    "number": 381,
+    "name": "VIRTUAL COMMUNICATION FTP SERVER",
+    "links": [
+      "https://www.vcbd.net"
+    ]
+  },
+  {
+    "number": 382,
+    "name": "WINNERIT FTP SERVER",
+    "links": [
+      "http://www.winneritbd.com",
+      "http://103.92.213.55",
+      "http://103.92.213.55/Data"
+    ]
+  },
+  {
+    "number": 383,
+    "name": "WORLD COMMUNICATION INTERNET FTP SERVER",
+    "links": [
+      "https://www.worldbd.net"
+    ]
+  },
+  {
+    "number": 384,
+    "name": "WEBRANGERS NET FTP SERVER",
+    "links": [
+      "https://webrangers.net"
+    ]
+  },
+  {
+    "number": 385,
+    "name": "WETUBE NETWORK FTP SERVER",
+    "links": [
+      "https://www.wetube.com.bd",
+      "http://45.45.45.45"
+    ]
+  },
+  {
+    "number": 386,
+    "name": "XPLORE NET FTP SERVER",
+    "links": [
+      "https://www.xplorenetbd.com",
+      "https://maxnetbd.com"
+    ]
+  },
+  {
+    "number": 387,
+    "name": "XENIAL BROADBAND FTP SERVER",
+    "links": [
+      "http://xenialbb.net"
+    ]
+  },
+  {
+    "number": 388,
+    "name": "YELLOW NET FTP SERVER",
+    "links": [
+      "https://www.yellownetbd.com",
+      "https://www.yellownetbd.com/ftp"
+    ]
+  },
+  {
+    "number": 389,
+    "name": "YESNET COMMUNICATION FTP SERVER",
+    "links": [
+      "https://yesnetcommunication.com"
+    ]
+  },
+  {
+    "number": 390,
+    "name": "YOURNET COMMUNICATION FTP SERVER",
+    "links": [
+      "http://www.yournetcommunications.net"
+    ]
+  },
+  {
+    "number": 391,
+    "name": "ZX ONLINE FTP SERVER",
+    "links": [
+      "http://www.zxonlinebd.com"
+    ]
+  },
+  {
+    "number": 392,
+    "name": "ZERO 4 COMMUNICATION FTP SERVER",
+    "links": [
+      "http://zero4communication.com",
+      "http://103.96.36.115"
+    ]
+  },
+  {
+    "number": 393,
+    "name": "ZOOM ONLINE NET FTP SERVER",
+    "links": [
+      "https://zoomonlinebd.net"
+    ]
+  },
+  {
+    "number": 394,
+    "name": "ZIP NET FTP SERVER",
+    "links": [
+      "http://www.zipnetbd.com"
+    ]
+  },
+  {
+    "number": 395,
+    "name": "ZIP CYBER FTP SERVER",
+    "links": [
+      "http://www.zipcyber.com"
+    ]
+  },
+  {
+    "number": 396,
+    "name": "ZOOM ONLINE FTP SERVER",
+    "links": [
+      "http://zoomonline.com.bd"
+    ]
+  },
+  {
+    "number": 397,
+    "name": "3NET FTP SERVER",
+    "links": [
+      "http://3netbd.com"
+    ]
+  },
+  {
+    "number": 398,
+    "name": "3RCOMMUNICATION FTP SERVER",
+    "links": [
+      "https://3rcommunications.com"
+    ]
+  },
+  {
+    "number": 399,
+    "name": "4G NETWORK FTP SERVER",
+    "links": [
+      "https://www.4gnetworkbd.com"
+    ]
+  },
+  {
+    "number": 400,
+    "name": "29COMMUNICATION FTP SERVER",
+    "links": [
+      "http://www.29com.net"
+    ]
+  },
+  {
+    "number": 401,
+    "name": "ELITE COMMUNICATION (JUSTMOVIE) FTP SERVER",
+    "links": [
+      "https://www.elite.net.bd",
+      "http://15.20.20.20"
+    ]
+  },
+  {
+    "number": null,
+    "name": "UNKNOWN FTP SERVER",
+    "links": [
+      "https://genvideos.org"
+    ]
+  }
+]

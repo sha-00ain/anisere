@@ -1,10 +1,18 @@
 import 'package:anisere/app.dart';
 import 'package:anisere/core/network/api_exception.dart';
+import 'package:anisere/features/bdix/application/bdix_providers.dart';
+import 'package:anisere/features/bdix/domain/bdix_server.dart';
 import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Keeps the BDIX tab away from shared_preferences and the network during widget tests.
+class _EmptyBdixServers extends BdixServers {
+  @override
+  Future<List<BdixServer>> build() async => const <BdixServer>[];
+}
 
 MediaModel _sample(String title, MediaType type) {
   return MediaModel(
@@ -34,6 +42,7 @@ void main() {
       ProviderScope(
         retry: (int retryCount, Object error) => null,
         overrides: [
+          bdixServersProvider.overrideWith(_EmptyBdixServers.new),
           trendingAnimeProvider.overrideWith(
             (ref) async => <MediaModel>[_sample('Sample Anime', MediaType.anime)],
           ),
@@ -58,6 +67,7 @@ void main() {
     expect(find.text('Sample Series'), findsOneWidget);
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Search'), findsWidgets);
+    expect(find.text('BDIX'), findsWidgets);
   });
 
   testWidgets('a failing section shows its error message and a retry button', (
@@ -69,6 +79,7 @@ void main() {
       ProviderScope(
         retry: (int retryCount, Object error) => null,
         overrides: [
+          bdixServersProvider.overrideWith(_EmptyBdixServers.new),
           trendingAnimeProvider.overrideWith(
             (ref) async => <MediaModel>[_sample('Sample Anime', MediaType.anime)],
           ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:anisere/core/network/api_exception.dart';
 import 'package:http/http.dart' as http;
@@ -86,4 +87,24 @@ String? _extractMessage(String body) {
     return null;
   }
   return null;
+}
+
+/// GET [uri] and return at most [maxBytes] of the body as text, or null when the status is not
+/// 200. Stops downloading early, so big directory pages cost little. Throws on network errors.
+Future<String?> fetchTextPrefix(http.Client client, Uri uri, {int maxBytes = 8192}) async {
+  final http.StreamedResponse response = await client.send(http.Request('GET', uri));
+  if (response.statusCode != 200) {
+    await response.stream.listen(null).cancel();
+    return null;
+  }
+  final BytesBuilder builder = BytesBuilder(copy: false);
+  await for (final List<int> chunk in response.stream) {
+    builder.add(chunk);
+    if (builder.length >= maxBytes) {
+      break;
+    }
+  }
+  final Uint8List all = builder.takeBytes();
+  final List<int> bytes = all.length > maxBytes ? all.sublist(0, maxBytes) : all;
+  return utf8.decode(bytes, allowMalformed: true);
 }

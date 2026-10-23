@@ -25,6 +25,7 @@ class MediaModel {
     required this.sourceId,
     required this.title,
     this.originalTitle,
+    this.altTitles = const <String>[],
     this.overview = '',
     this.posterUrl,
     this.backdropUrl,
@@ -60,6 +61,10 @@ class MediaModel {
       sourceId: json['id'] as int,
       title: title,
       originalTitle: originalTitle,
+      altTitles: <String>[
+        if (originalTitle != null && originalTitle.isNotEmpty && originalTitle != title)
+          originalTitle,
+      ],
       overview: (json['overview'] as String?) ?? '',
       posterUrl: poster == null ? null : '$_tmdbPosterBase$poster',
       backdropUrl: backdrop == null ? null : '$_tmdbBackdropBase$backdrop',
@@ -93,6 +98,10 @@ class MediaModel {
       sourceId: json['id'] as int,
       title: title,
       originalTitle: titles['native'] as String?,
+      altTitles: <String>{
+        for (final Object? name in <Object?>[titles['english'], titles['romaji'], titles['native']])
+          if (name is String && name.isNotEmpty && name != title) name,
+      }.toList(),
       overview: _stripHtml(json['description'] as String?),
       posterUrl: poster,
       backdropUrl: json['bannerImage'] as String?,
@@ -109,6 +118,9 @@ class MediaModel {
   final int sourceId;
   final String title;
   final String? originalTitle;
+
+  /// Other names of the same title (original, romaji, english...), used to search BDIX servers.
+  final List<String> altTitles;
   final String overview;
   final String? posterUrl;
   final String? backdropUrl;

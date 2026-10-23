@@ -15,6 +15,7 @@ import sys
 def patch_android() -> None:
     _patch_android_signing()
     _patch_android_manifest()
+    _patch_android_cleartext()
 
 
 def _patch_android_manifest() -> None:
@@ -32,6 +33,20 @@ def _patch_android_manifest() -> None:
     text = text.replace("<application", permission + "<application", 1)
     path.write_text(text, encoding="utf-8")
     print("android: INTERNET permission added")
+
+
+def _patch_android_cleartext() -> None:
+    """BDIX servers are plain http, so allow cleartext traffic."""
+    path = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+    text = path.read_text(encoding="utf-8")
+    if "usesCleartextTraffic" in text:
+        print("android: cleartext already allowed")
+        return
+    if "<application" not in text:
+        sys.exit("ERROR: android cleartext patch failed, <application not found")
+    text = text.replace("<application", '<application\n        android:usesCleartextTraffic="true"', 1)
+    path.write_text(text, encoding="utf-8")
+    print("android: cleartext traffic allowed")
 
 
 def _patch_android_signing() -> None:
@@ -83,6 +98,37 @@ def _patch_android_signing() -> None:
 MIN_IOS = 13  # media_kit_libs_video needs iOS 13 or newer
 
 
+def _patch_ios_plist() -> None:
+    """Allow plain http (BDIX servers) and explain the local network access."""
+    path = pathlib.Path("ios/Runner/Info.plist")
+    if not path.exists():
+        print("ios: Info.plist not found, leaving it")
+        return
+    text = path.read_text(encoding="utf-8")
+    additions = ""
+    if "NSAppTransportSecurity" not in text:
+        additions += (
+            "\t<key>NSAppTransportSecurity</key>\n"
+            "\t<dict>\n"
+            "\t\t<key>NSAllowsArbitraryLoads</key>\n"
+            "\t\t<true/>\n"
+            "\t</dict>\n"
+        )
+    if "NSLocalNetworkUsageDescription" not in text:
+        additions += (
+            "\t<key>NSLocalNetworkUsageDescription</key>\n"
+            "\t<string>AniSere connects to media servers on your ISP or local network.</string>\n"
+        )
+    if not additions:
+        print("ios: Info.plist already patched")
+        return
+    index = text.rfind("</dict>")
+    if index < 0:
+        sys.exit("ERROR: ios plist patch failed, </dict> not found")
+    path.write_text(text[:index] + additions + text[index:], encoding="utf-8")
+    print("ios: Info.plist patched")
+
+
 def patch_ios() -> None:
     podfile = pathlib.Path("ios/Podfile")
     if podfile.exists():
@@ -96,6 +142,8 @@ def patch_ios() -> None:
             print("ios: Podfile platform set to %d.0" % MIN_IOS)
         else:
             print("ios: Podfile platform already ok")
+
+    _patch_ios_plist()
 
     project = pathlib.Path("ios/Runner.xcodeproj/project.pbxproj")
     if project.exists():

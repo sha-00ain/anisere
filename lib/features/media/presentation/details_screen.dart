@@ -1,5 +1,6 @@
 import 'package:anisere/core/network/api_exception.dart';
 import 'package:anisere/core/theme/app_theme.dart';
+import 'package:anisere/features/bdix/presentation/bdix_sources_sheet.dart';
 import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/media/presentation/widgets/network_poster.dart';
@@ -113,7 +114,7 @@ class DetailsScreen extends ConsumerWidget {
                         label: const Text('Online stream'),
                       ),
                       OutlinedButton.icon(
-                        onPressed: () => _comingSoon(context, 'BDIX servers', 4),
+                        onPressed: () => showBdixSources(context, shown),
                         icon: const Icon(Icons.dns_outlined),
                         label: const Text('BDIX server'),
                       ),

@@ -1,23 +1,37 @@
+import 'package:anisere/features/bdix/application/bdix_providers.dart';
+import 'package:anisere/features/bdix/presentation/bdix_screen.dart';
 import 'package:anisere/features/media/presentation/home_screen.dart';
 import 'package:anisere/features/media/presentation/search_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MainShell extends StatefulWidget {
+class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
   @override
-  State<MainShell> createState() => _MainShellState();
+  ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Check the BDIX servers in the background once the first frame is shown.
+    WidgetsBinding.instance.addPostFrameCallback((Duration timeStamp) {
+      if (mounted) {
+        ref.read(bdixHealthProvider.notifier).refresh();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const <Widget>[HomeScreen(), SearchScreen()],
+        children: const <Widget>[HomeScreen(), SearchScreen(), BdixScreen()],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -32,6 +46,11 @@ class _MainShellState extends State<MainShell> {
             icon: Icon(Icons.search),
             selectedIcon: Icon(Icons.search),
             label: 'Search',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.dns_outlined),
+            selectedIcon: Icon(Icons.dns),
+            label: 'BDIX',
           ),
         ],
       ),

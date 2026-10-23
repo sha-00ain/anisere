@@ -28,3 +28,8 @@ All builds run on GitHub Actions. Nothing is built locally.
 Every APK build must be signed with the same keystore (secrets above). If the phone still has an
 APK that was signed with a different key (for example the debug key of an early build), the phone
 shows only "App not installed". Uninstall the old app once, then install.
+
+## BDIX (Phase 4)
+- BDIX tab: find servers from the built-in catalog, add by hand, scan an address range, or import a JSON list. See `docs/BDIX_SERVERS.md`.
+- Details -> "BDIX server" searches the reachable servers (fastest first). If nothing is found it
+  switches to the online stream picker.

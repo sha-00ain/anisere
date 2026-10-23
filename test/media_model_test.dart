@@ -78,4 +78,29 @@ void main() {
     expect(media.type, MediaType.anime);
     expect(media.ref, (source: MetadataSource.anilist, type: MediaType.anime, id: 16498));
   });
+
+  test('keeps other names of a title for BDIX searches', () {
+    final MediaModel movie = MediaModel.fromTmdb(
+      <String, dynamic>{
+        'id': 129,
+        'title': 'Spirited Away',
+        'original_title': 'Sen to Chihiro',
+      },
+      MediaType.movie,
+    );
+    final MediaModel anime = MediaModel.fromAniList(
+      <String, dynamic>{
+        'id': 1,
+        'title': <String, dynamic>{
+          'romaji': 'Shingeki no Kyojin',
+          'english': 'Attack on Titan',
+          'native': 'native title',
+        },
+      },
+    );
+
+    expect(movie.altTitles, <String>['Sen to Chihiro']);
+    expect(anime.title, 'Attack on Titan');
+    expect(anime.altTitles, <String>['Shingeki no Kyojin', 'native title']);
+  });
 }
