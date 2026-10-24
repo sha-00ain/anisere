@@ -12,9 +12,12 @@ import 'package:media_kit_video/media_kit_video.dart';
 
 /// Full-screen video player with custom controls, built on media_kit (libmpv).
 class PlayerScreen extends StatefulWidget {
-  const PlayerScreen({super.key, required this.source});
+  const PlayerScreen({super.key, required this.source, this.onClosed});
 
   final PlaybackSource source;
+
+  /// Called when the player is closed (e.g. to stop a torrent stream).
+  final VoidCallback? onClosed;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
@@ -24,9 +27,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
   static const Duration _hideDelay = Duration(seconds: 4);
   static const List<BoxFit> _fits = <BoxFit>[BoxFit.contain, BoxFit.cover, BoxFit.fill];
 
-  late final Player _player;
-  late final VideoController _video;
+  late Player _player;
+  late VideoController _video;
   final List<StreamSubscription<dynamic>> _subscriptions = <StreamSubscription<dynamic>>[];
+  final List<String> _logs = <String>[];
+  bool _software = false;
+  int _generation = 0;
   Timer? _hideTimer;
   bool _controlsVisible = true;
   int _fitIndex = 0;
@@ -55,11 +61,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         DeviceOrientation.landscapeRight,
       ]);
     }
-    _player = Player();
-    _video = VideoController(_player);
-    _subscriptions.add(_player.stream.error.listen(_onError));
-    _subscriptions.add(_player.stream.completed.listen(_onCompleted));
-    _subscriptions.add(_player.stream.playing.listen(_onPlaying));
+    _createPlayer();
     _open();
     _scheduleHide();
   }
@@ -67,15 +69,114 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   void dispose() {
     _hideTimer?.cancel();
-    for (final StreamSubscription<dynamic> subscription in _subscriptions) {
-      subscription.cancel();
-    }
-    _player.dispose();
+    _disposePlayer();
+    widget.onClosed?.call();
     if (_isMobile) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
       SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     }
     super.dispose();
+  }
+
+  void _createPlayer() {
+    _player = Player(configuration: const PlayerConfiguration(logLevel: MPVLogLevel.warn));
+    _video = VideoController(
+      _player,
+      configuration: VideoControllerConfiguration(enableHardwareAcceleration: !_software),
+    );
+    _subscriptions.add(_player.stream.error.listen(_onError));
+    _subscriptions.add(_player.stream.completed.listen(_onCompleted));
+    _subscriptions.add(_player.stream.playing.listen(_onPlaying));
+    _subscriptions.add(_player.stream.log.listen(_onLog));
+  }
+
+  void _disposePlayer() {
+    for (final StreamSubscription<dynamic> subscription in _subscriptions) {
+      subscription.cancel();
+    }
+    _subscriptions.clear();
+    _player.dispose();
+  }
+
+  void _onLog(PlayerLog log) {
+    _logs.add(log.toString());
+    if (_logs.length > 40) {
+      _logs.removeAt(0);
+    }
+  }
+
+  /// Rebuilds the player with software (CPU) video output. Fixes black screens on some phones.
+  void _retrySoftware() {
+    _disposePlayer();
+    _software = true;
+    _logs.clear();
+    _createPlayer();
+    setState(() {
+      _error = null;
+      _generation++;
+    });
+    _open();
+  }
+
+  String _detailsText() {
+    final StringBuffer text = StringBuffer()
+      ..writeln('URL: ${widget.source.url}')
+      ..writeln('Headers: ${widget.source.headers.keys.join(', ')}')
+      ..writeln('Software decoding: $_software')
+      ..writeln('Error: ${_error ?? 'none'}')
+      ..writeln('Position: ${_player.state.position} / ${_player.state.duration}')
+      ..writeln('Video tracks: ${_player.state.tracks.video.length}, '
+          'audio tracks: ${_player.state.tracks.audio.length}')
+      ..writeln('--- player log ---');
+    for (final String line in _logs) {
+      text.writeln(line);
+    }
+    return text.toString();
+  }
+
+  Future<void> _copyDetails() async {
+    await Clipboard.setData(ClipboardData(text: _detailsText()));
+    if (mounted) {
+      _toast('Details copied.');
+    }
+  }
+
+  Future<void> _showInfo() async {
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Playback info'),
+          content: SingleChildScrollView(
+            child: SelectableText(
+              _detailsText(),
+              style: const TextStyle(fontSize: 12),
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                _copyDetails();
+              },
+              child: const Text('Copy'),
+            ),
+            if (!_software)
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  _retrySoftware();
+                },
+                child: const Text('Software decoding'),
+              ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> _open() async {
@@ -290,6 +391,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             fit: StackFit.expand,
             children: <Widget>[
               Video(
+                key: ValueKey<int>(_generation),
                 controller: _video,
                 fit: _fits[_fitIndex],
                 controls: NoVideoControls,
@@ -327,6 +429,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       onQuality: _pickQuality,
                       onFit: _cycleFit,
                       onSeekBy: _seekBy,
+                      onInfo: _showInfo,
                     ),
                   ),
                 ),
@@ -334,7 +437,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
               if (_error != null)
                 _ErrorOverlay(
                   message: _error!,
+                  url: widget.source.url,
                   onRetry: _retry,
+                  onSoftware: _software ? null : _retrySoftware,
+                  onCopy: _copyDetails,
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
             ],
@@ -356,6 +462,7 @@ class _ControlsOverlay extends StatelessWidget {
     required this.onQuality,
     required this.onFit,
     required this.onSeekBy,
+    required this.onInfo,
   });
 
   final Player player;
@@ -367,6 +474,7 @@ class _ControlsOverlay extends StatelessWidget {
   final VoidCallback onQuality;
   final VoidCallback onFit;
   final void Function(Duration delta) onSeekBy;
+  final VoidCallback onInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -397,6 +505,12 @@ class _ControlsOverlay extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Info',
+                  color: Colors.white,
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: onInfo,
                 ),
                 IconButton(
                   tooltip: 'Audio',
@@ -553,12 +667,18 @@ class _SeekBarState extends State<_SeekBar> {
 class _ErrorOverlay extends StatelessWidget {
   const _ErrorOverlay({
     required this.message,
+    required this.url,
     required this.onRetry,
+    required this.onSoftware,
+    required this.onCopy,
     required this.onBack,
   });
 
   final String message;
+  final String url;
   final VoidCallback onRetry;
+  final VoidCallback? onSoftware;
+  final VoidCallback onCopy;
   final VoidCallback onBack;
 
   @override
@@ -579,16 +699,29 @@ class _ErrorOverlay extends StatelessWidget {
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
               ),
+              const SizedBox(height: 8),
+              SelectableText(
+                url,
+                maxLines: 2,
+                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
                 children: <Widget>[
                   FilledButton.icon(
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh),
                     label: const Text('Retry'),
                   ),
-                  const SizedBox(width: 12),
+                  if (onSoftware != null)
+                    OutlinedButton(
+                      onPressed: onSoftware,
+                      child: const Text('Software decoding'),
+                    ),
+                  OutlinedButton(onPressed: onCopy, child: const Text('Copy details')),
                   OutlinedButton(onPressed: onBack, child: const Text('Back')),
                 ],
               ),

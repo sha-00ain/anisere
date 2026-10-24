@@ -4,9 +4,12 @@ import 'package:anisere/features/bdix/application/bdix_providers.dart';
 import 'package:anisere/features/bdix/domain/bdix_server.dart';
 import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
+import 'package:anisere/features/torrent/application/torrent_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/fake_torrent_engine.dart';
 
 /// Keeps the BDIX tab away from shared_preferences and the network during widget tests.
 class _EmptyBdixServers extends BdixServers {
@@ -43,6 +46,7 @@ void main() {
         retry: (int retryCount, Object error) => null,
         overrides: [
           bdixServersProvider.overrideWith(_EmptyBdixServers.new),
+          torrentEngineProvider.overrideWithValue(FakeTorrentEngine()),
           trendingAnimeProvider.overrideWith(
             (ref) async => <MediaModel>[_sample('Sample Anime', MediaType.anime)],
           ),
@@ -68,6 +72,7 @@ void main() {
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Search'), findsWidgets);
     expect(find.text('BDIX'), findsWidgets);
+    expect(find.text('Torrents'), findsWidgets);
   });
 
   testWidgets('a failing section shows its error message and a retry button', (
@@ -80,6 +85,7 @@ void main() {
         retry: (int retryCount, Object error) => null,
         overrides: [
           bdixServersProvider.overrideWith(_EmptyBdixServers.new),
+          torrentEngineProvider.overrideWithValue(FakeTorrentEngine()),
           trendingAnimeProvider.overrideWith(
             (ref) async => <MediaModel>[_sample('Sample Anime', MediaType.anime)],
           ),

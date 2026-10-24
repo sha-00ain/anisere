@@ -2,6 +2,7 @@ import 'package:anisere/features/bdix/application/bdix_providers.dart';
 import 'package:anisere/features/bdix/presentation/bdix_screen.dart';
 import 'package:anisere/features/media/presentation/home_screen.dart';
 import 'package:anisere/features/media/presentation/search_screen.dart';
+import 'package:anisere/features/torrent/presentation/torrents_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,7 +32,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const <Widget>[HomeScreen(), SearchScreen(), BdixScreen()],
+        children: const <Widget>[HomeScreen(), SearchScreen(), BdixScreen(), TorrentsScreen()],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -51,6 +52,11 @@ class _MainShellState extends ConsumerState<MainShell> {
             icon: Icon(Icons.dns_outlined),
             selectedIcon: Icon(Icons.dns),
             label: 'BDIX',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.downloading_outlined),
+            selectedIcon: Icon(Icons.downloading),
+            label: 'Torrents',
           ),
         ],
       ),

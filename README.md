@@ -33,3 +33,21 @@ shows only "App not installed". Uninstall the old app once, then install.
 - BDIX tab: find servers from the built-in catalog, add by hand, scan an address range, or import a JSON list. See `docs/BDIX_SERVERS.md`.
 - Details -> "BDIX server" searches the reachable servers (fastest first). If nothing is found it
   switches to the online stream picker.
+
+## Torrents (Phase 5)
+- Engine: `libtorrent_flutter` (libtorrent through FFI). It starts on the first torrent action.
+  The first build downloads prebuilt native binaries from the package's GitHub release.
+- Torrents tab: add a magnet link or a link to a .torrent file, pause, resume, remove (deletes
+  the downloaded files), or tap to play while it downloads.
+- Details -> "Torrent": paste a magnet/.torrent link and it starts playing when buffered.
+- The app has no built-in torrent search or source list. Use it only for content you have the
+  right to use.
+- Licence: `libtorrent_flutter` is GPL-3.0. If you ever distribute the app, the whole app must
+  follow GPL-3.0 terms.
+- Limits: on Android the system may stop the app (and the torrent) when it is in the background.
+  A foreground service is not added yet.
+
+## Player diagnostics
+Player -> info button (i): shows the stream address and the player log. "Copy" puts it on the
+clipboard. "Software decoding" restarts the player without GPU video output, which fixes black
+screens on some phones.
