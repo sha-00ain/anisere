@@ -48,6 +48,8 @@ class TorrentsNotifier extends Notifier<List<TorrentStatus>> {
   Future<void> _start(TorrentEngine engine) async {
     try {
       await engine.ensureInitialized();
+    } on ApiException {
+      rethrow;
     } catch (_) {
       throw const ApiException('The torrent engine could not start on this device.');
     }

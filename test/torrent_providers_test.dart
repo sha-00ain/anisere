@@ -107,4 +107,21 @@ void main() {
     expect(status.progress, 0.5);
     expect(status.peers, 7);
   });
+
+  test('addSource passes on a clear message from the engine unchanged', () async {
+    final FakeTorrentEngine engine = FakeTorrentEngine()
+      ..initError = const ApiException('Not included in this build.');
+    final ProviderContainer container = _container(engine);
+
+    await expectLater(
+      container.read(torrentsProvider.notifier).addSource(magnet),
+      throwsA(
+        isA<ApiException>().having(
+          (ApiException e) => e.message,
+          'message',
+          'Not included in this build.',
+        ),
+      ),
+    );
+  });
 }

@@ -35,8 +35,9 @@ shows only "App not installed". Uninstall the old app once, then install.
   switches to the online stream picker.
 
 ## Torrents (Phase 5)
-- Engine: `libtorrent_flutter` (libtorrent through FFI). It starts on the first torrent action.
-  The first build downloads prebuilt native binaries from the package's GitHub release.
+- Engine: **currently a placeholder.** The `libtorrent_flutter` package could not be built in CI
+  (its prebuilt binaries were not downloadable). See `docs/TORRENT_ENGINE.md` for the reason and
+  how to switch the real engine on. Everything below describes the finished app side.
 - Torrents tab: add a magnet link or a link to a .torrent file, pause, resume, remove (deletes
   the downloaded files), or tap to play while it downloads.
 - Details -> "Torrent": paste a magnet/.torrent link and it starts playing when buffered.

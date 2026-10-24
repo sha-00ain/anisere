@@ -1,7 +1,7 @@
 name: anisere
 description: AniSere - anime, movies and TV series streaming app.
 publish_to: 'none'
-version: 0.5.0+5
+version: 0.5.1+6
 
 environment:
   sdk: ^3.9.0
@@ -15,7 +15,6 @@ dependencies:
   media_kit_video: ^2.0.1
   media_kit_libs_video: ^1.0.7
   shared_preferences: ^2.3.0
-  libtorrent_flutter: ^2.0.0
 
 dev_dependencies:
   flutter_test:
