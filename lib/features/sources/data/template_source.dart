@@ -24,11 +24,17 @@ String? fillTemplate(String template, MediaModel media) {
     'type': media.type.name,
     'id': '${media.sourceId}',
     'tmdbId': media.source == MetadataSource.tmdb ? '${media.sourceId}' : '',
-    'anilistId': media.source == MetadataSource.anilist ? '${media.sourceId}' : '',
+    'anilistId': media.source == MetadataSource.anilist
+        ? '${media.sourceId}'
+        : '',
     'malId': media.source == MetadataSource.jikan ? '${media.sourceId}' : '',
   };
   bool missing = false;
-  final String result = template.replaceAllMapped(RegExp(r'\{(\w+)\}'), (Match match) {
+  // Spaces typed in the template ("{title} ({year}).mp4") become %20, like the title itself.
+  final String prepared = template.trim().replaceAll(' ', '%20');
+  final String result = prepared.replaceAllMapped(RegExp(r'\{(\w+)\}'), (
+    Match match,
+  ) {
     final String value = values[match.group(1)] ?? '';
     if (value.isEmpty) {
       missing = true;
@@ -73,7 +79,8 @@ class TemplateSourceProvider extends SourceProvider {
   final List<MediaType> types;
 
   @override
-  bool supports(MediaModel media) => types.isEmpty || types.contains(media.type);
+  bool supports(MediaModel media) =>
+      types.isEmpty || types.contains(media.type);
 
   @override
   Future<List<SourceStream>> resolve(MediaModel media) async {
@@ -84,18 +91,22 @@ class TemplateSourceProvider extends SourceProvider {
     final List<bool> found = await Future.wait(candidates.map(_exists));
     return <SourceStream>[
       for (int i = 0; i < candidates.length; i++)
-        if (found[i]) SourceStream(label: name, url: candidates[i], headers: headers),
+        if (found[i])
+          SourceStream(label: name, url: candidates[i], headers: headers),
     ];
   }
 
   Future<bool> _exists(String url) async {
     final Uri? uri = Uri.tryParse(url);
-    if (uri == null || uri.host.isEmpty || (uri.scheme != 'http' && uri.scheme != 'https')) {
+    if (uri == null ||
+        uri.host.isEmpty ||
+        (uri.scheme != 'http' && uri.scheme != 'https')) {
       return false;
     }
     try {
-      final http.Response head =
-          await client.head(uri, headers: headers).timeout(const Duration(seconds: 4));
+      final http.Response head = await client
+          .head(uri, headers: headers)
+          .timeout(const Duration(seconds: 4));
       if (head.statusCode >= 200 && head.statusCode < 300) {
         return true;
       }
@@ -105,8 +116,9 @@ class TemplateSourceProvider extends SourceProvider {
       // The server does not allow HEAD: ask for the first byte only.
       final http.Request request = http.Request('GET', uri)
         ..headers.addAll(<String, String>{...headers, 'Range': 'bytes=0-0'});
-      final http.StreamedResponse response =
-          await client.send(request).timeout(const Duration(seconds: 4));
+      final http.StreamedResponse response = await client
+          .send(request)
+          .timeout(const Duration(seconds: 4));
       final bool ok = response.statusCode == 200 || response.statusCode == 206;
       await response.stream.listen(null).cancel();
       return ok;
@@ -151,13 +163,16 @@ List<SourceProvider> parseTemplateSources(Object? json, http.Client client) {
     result.add(
       TemplateSourceProvider(
         id: id.trim(),
-        name: name is String && name.trim().isNotEmpty ? name.trim() : id.trim(),
+        name: name is String && name.trim().isNotEmpty
+            ? name.trim()
+            : id.trim(),
         client: client,
         urls: urls,
         priority: priority is int ? priority : 50,
         headers: rawHeaders is Map<String, dynamic>
             ? <String, String>{
-                for (final MapEntry<String, dynamic> header in rawHeaders.entries)
+                for (final MapEntry<String, dynamic> header
+                    in rawHeaders.entries)
                   header.key: '${header.value}',
               }
             : const <String, String>{},
@@ -167,7 +182,11 @@ List<SourceProvider> parseTemplateSources(Object? json, http.Client client) {
                   if (rawTypes.contains(type.name)) type,
               ]
             : const <MediaType>[],
-        timeout: Duration(seconds: timeoutSeconds is int && timeoutSeconds > 0 ? timeoutSeconds : 6),
+        timeout: Duration(
+          seconds: timeoutSeconds is int && timeoutSeconds > 0
+              ? timeoutSeconds
+              : 6,
+        ),
       ),
     );
   }
@@ -177,7 +196,9 @@ List<SourceProvider> parseTemplateSources(Object? json, http.Client client) {
 /// Loads `assets/custom_sources.json`. Empty when missing or broken.
 Future<List<SourceProvider>> loadCustomSources(http.Client client) async {
   try {
-    final String raw = await rootBundle.loadString('assets/custom_sources.json');
+    final String raw = await rootBundle.loadString(
+      'assets/custom_sources.json',
+    );
     return parseTemplateSources(jsonDecode(raw), client);
   } catch (_) {
     return const <SourceProvider>[];
