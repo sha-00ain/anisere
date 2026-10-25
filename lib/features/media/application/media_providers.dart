@@ -1,7 +1,10 @@
 import 'package:anisere/core/config/app_config.dart';
 import 'package:anisere/features/media/data/anilist_service.dart';
+import 'package:anisere/features/media/data/jikan_service.dart';
+import 'package:anisere/features/media/data/kitsu_service.dart';
 import 'package:anisere/features/media/data/media_repository.dart';
 import 'package:anisere/features/media/data/tmdb_service.dart';
+import 'package:anisere/features/media/data/tvmaze_service.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -25,10 +28,25 @@ final Provider<AniListService> anilistServiceProvider = Provider<AniListService>
   return AniListService(client: ref.watch(httpClientProvider));
 });
 
+final Provider<JikanService> jikanServiceProvider = Provider<JikanService>((Ref ref) {
+  return JikanService(client: ref.watch(httpClientProvider));
+});
+
+final Provider<KitsuService> kitsuServiceProvider = Provider<KitsuService>((Ref ref) {
+  return KitsuService(client: ref.watch(httpClientProvider));
+});
+
+final Provider<TvmazeService> tvmazeServiceProvider = Provider<TvmazeService>((Ref ref) {
+  return TvmazeService(client: ref.watch(httpClientProvider));
+});
+
 final Provider<MediaRepository> mediaRepositoryProvider = Provider<MediaRepository>((Ref ref) {
   return MediaRepository(
     tmdb: ref.watch(tmdbServiceProvider),
     anilist: ref.watch(anilistServiceProvider),
+    jikan: ref.watch(jikanServiceProvider),
+    kitsu: ref.watch(kitsuServiceProvider),
+    tvmaze: ref.watch(tvmazeServiceProvider),
   );
 });
 

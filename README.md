@@ -52,3 +52,13 @@ shows only "App not installed". Uninstall the old app once, then install.
 Player -> info button (i): shows the stream address and the player log. "Copy" puts it on the
 clipboard. "Software decoding" restarts the player without GPU video output, which fixes black
 screens on some phones.
+
+## Sources and the Watch button
+- Details -> **Watch** opens the player with a button per source ([BDIX] [Internet Archive] [custom]).
+  Sources are tried by priority; if one finds nothing, takes too long (default 4 s to find a
+  stream, 15 s to start playing) or fails, the next one is used. Tap a button to switch by hand.
+- Built-in sources: BDIX servers and Internet Archive (public domain / Creative Commons).
+- Add your own: `docs/ADDING_SOURCES.md` (JSON templates in `assets/custom_sources.json`, or a
+  Dart class plus one line in `source_providers.dart`).
+- Metadata: AniList, then Jikan, then Kitsu for anime; TMDB, then TVmaze for series (series work
+  without a TMDB key); TMDB for movies.

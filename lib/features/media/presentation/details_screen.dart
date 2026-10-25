@@ -5,6 +5,7 @@ import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/media/presentation/widgets/network_poster.dart';
 import 'package:anisere/features/player/presentation/stream_picker_sheet.dart';
+import 'package:anisere/features/sources/presentation/source_player_screen.dart';
 import 'package:anisere/features/torrent/presentation/add_torrent_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,9 +111,14 @@ class DetailsScreen extends ConsumerWidget {
                     runSpacing: 8,
                     children: <Widget>[
                       FilledButton.icon(
-                        onPressed: () => showStreamPicker(context, shown),
+                        onPressed: () => openSourcePlayer(context, shown),
                         icon: const Icon(Icons.play_arrow),
-                        label: const Text('Online stream'),
+                        label: const Text('Watch'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => showStreamPicker(context, shown),
+                        icon: const Icon(Icons.link),
+                        label: const Text('Play a link'),
                       ),
                       OutlinedButton.icon(
                         onPressed: () => showBdixSources(context, shown),

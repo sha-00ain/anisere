@@ -1,7 +1,7 @@
 name: anisere
 description: AniSere - anime, movies and TV series streaming app.
 publish_to: 'none'
-version: 0.5.1+6
+version: 0.6.0+7
 
 environment:
   sdk: ^3.9.0
@@ -25,3 +25,4 @@ flutter:
   assets:
     - assets/bdix_servers.json
     - assets/bdix_catalog.json
+    - assets/custom_sources.json

@@ -1,0 +1,45 @@
+import 'package:anisere/features/media/domain/media_model.dart';
+
+enum SourceStatus { idle, resolving, ready, failed }
+
+/// One playable address a source found, e.g. a movie file or one episode.
+class SourceStream {
+  const SourceStream({
+    required this.label,
+    required this.url,
+    this.headers = const <String, String>{},
+  });
+
+  final String label;
+  final String url;
+
+  /// Extra HTTP headers (Referer, User-Agent, ...) for this address.
+  final Map<String, String> headers;
+}
+
+/// A place the player can get a title from (BDIX servers, Internet Archive, your own server...).
+///
+/// To add a new source: write a class that extends [SourceProvider], then add one line to
+/// `sourceProvidersProvider` in `lib/features/sources/application/source_providers.dart`.
+/// See docs/ADDING_SOURCES.md.
+abstract class SourceProvider {
+  const SourceProvider();
+
+  /// Short unique id, e.g. `internet-archive`.
+  String get id;
+
+  /// Name shown on the source button.
+  String get name;
+
+  /// Sources with a lower number are tried first.
+  int get priority => 100;
+
+  /// How long [resolve] may take before the player moves on to the next source.
+  Duration get timeout => const Duration(seconds: 4);
+
+  /// Return false for titles this source can never have (for example a movies-only source).
+  bool supports(MediaModel media) => true;
+
+  /// Finds playable streams for [media]. Return an empty list or throw when nothing is found.
+  Future<List<SourceStream>> resolve(MediaModel media);
+}

@@ -9,10 +9,33 @@ import 'package:http/http.dart' as http;
 const Duration _requestTimeout = Duration(seconds: 20);
 
 /// GET [uri] and decode the JSON object in the response.
-Future<Map<String, dynamic>> getJson(http.Client client, Uri uri) {
-  return _send(
-    () => client.get(uri, headers: const <String, String>{'Accept': 'application/json'}),
+Future<Map<String, dynamic>> getJson(
+  http.Client client,
+  Uri uri, {
+  Map<String, String> headers = const <String, String>{},
+}) async {
+  final Object? decoded = await _send(
+    () => client.get(uri, headers: <String, String>{'Accept': 'application/json', ...headers}),
   );
+  if (decoded is! Map<String, dynamic>) {
+    throw const ApiException('Unexpected response from the server.');
+  }
+  return decoded;
+}
+
+/// GET [uri] and decode the JSON array in the response.
+Future<List<dynamic>> getJsonList(
+  http.Client client,
+  Uri uri, {
+  Map<String, String> headers = const <String, String>{},
+}) async {
+  final Object? decoded = await _send(
+    () => client.get(uri, headers: <String, String>{'Accept': 'application/json', ...headers}),
+  );
+  if (decoded is! List<dynamic>) {
+    throw const ApiException('Unexpected response from the server.');
+  }
+  return decoded;
 }
 
 /// POST [body] as JSON to [uri] and decode the JSON object in the response.
@@ -20,8 +43,8 @@ Future<Map<String, dynamic>> postJson(
   http.Client client,
   Uri uri,
   Map<String, Object?> body,
-) {
-  return _send(
+) async {
+  final Object? decoded = await _send(
     () => client.post(
       uri,
       headers: const <String, String>{
@@ -31,9 +54,13 @@ Future<Map<String, dynamic>> postJson(
       body: jsonEncode(body),
     ),
   );
+  if (decoded is! Map<String, dynamic>) {
+    throw const ApiException('Unexpected response from the server.');
+  }
+  return decoded;
 }
 
-Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) async {
+Future<Object?> _send(Future<http.Response> Function() request) async {
   final http.Response response;
   try {
     response = await request().timeout(_requestTimeout);
@@ -55,16 +82,11 @@ Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) asy
     );
   }
 
-  final Object? decoded;
   try {
-    decoded = jsonDecode(text);
+    return jsonDecode(text);
   } on FormatException {
     throw const ApiException('Unexpected response from the server.');
   }
-  if (decoded is! Map<String, dynamic>) {
-    throw const ApiException('Unexpected response from the server.');
-  }
-  return decoded;
 }
 
 String? _extractMessage(String body) {
@@ -74,11 +96,14 @@ String? _extractMessage(String body) {
       final Object? errors = data['errors'];
       if (errors is List<dynamic> && errors.isNotEmpty) {
         final Object? first = errors.first;
-        if (first is Map<String, dynamic> && first['message'] != null) {
-          return first['message'].toString();
+        if (first is Map<String, dynamic>) {
+          final Object? message = first['message'] ?? first['detail'] ?? first['title'];
+          if (message != null) {
+            return message.toString();
+          }
         }
       }
-      final Object? statusMessage = data['status_message'];
+      final Object? statusMessage = data['status_message'] ?? data['message'];
       if (statusMessage != null) {
         return statusMessage.toString();
       }

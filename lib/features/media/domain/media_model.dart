@@ -1,5 +1,5 @@
 /// Which metadata API a [MediaModel] came from.
-enum MetadataSource { tmdb, anilist }
+enum MetadataSource { tmdb, anilist, jikan, kitsu, tvmaze }
 
 enum MediaType {
   movie('Movie'),
@@ -113,6 +113,95 @@ class MediaModel {
     );
   }
 
+  /// Jikan (MyAnimeList) anime entry.
+  factory MediaModel.fromJikan(Map<String, dynamic> json) {
+    final String title =
+        _firstNonEmpty(<Object?>[json['title_english'], json['title'], json['title_japanese']]) ??
+            'Untitled';
+    final List<dynamic> genreList = json['genres'] as List<dynamic>? ?? const <dynamic>[];
+    return MediaModel(
+      source: MetadataSource.jikan,
+      type: MediaType.anime,
+      sourceId: json['mal_id'] as int,
+      title: title,
+      originalTitle: json['title_japanese'] as String?,
+      altTitles: _otherNames(
+        <Object?>[json['title_english'], json['title'], json['title_japanese']],
+        title,
+      ),
+      overview: (json['synopsis'] as String?) ?? '',
+      posterUrl: (_dig(json, <String>['images', 'jpg', 'large_image_url']) ??
+          _dig(json, <String>['images', 'jpg', 'image_url'])) as String?,
+      rating: (json['score'] as num?)?.toDouble() ?? 0,
+      genres: <String>[
+        for (final dynamic genre in genreList)
+          if (genre is Map<String, dynamic> && genre['name'] is String) genre['name'] as String,
+      ],
+      year: (json['year'] as int?) ?? (_dig(json, <String>['aired', 'prop', 'from', 'year']) as int?),
+      episodeCount: json['episodes'] as int?,
+      status: json['status'] as String?,
+    );
+  }
+
+  /// Kitsu anime entry (JSON:API item with `id` and `attributes`).
+  factory MediaModel.fromKitsu(Map<String, dynamic> item) {
+    final Map<String, dynamic> attributes =
+        item['attributes'] as Map<String, dynamic>? ?? const <String, dynamic>{};
+    final Map<String, dynamic> titles =
+        attributes['titles'] as Map<String, dynamic>? ?? const <String, dynamic>{};
+    final List<Object?> names = <Object?>[
+      titles['en'],
+      titles['en_jp'],
+      attributes['canonicalTitle'],
+      titles['ja_jp'],
+    ];
+    final String title = _firstNonEmpty(names) ?? 'Untitled';
+    final String? start = attributes['startDate'] as String?;
+    final double? rating = double.tryParse('${attributes['averageRating']}');
+    return MediaModel(
+      source: MetadataSource.kitsu,
+      type: MediaType.anime,
+      sourceId: int.tryParse('${item['id']}') ?? 0,
+      title: title,
+      originalTitle: titles['ja_jp'] as String?,
+      altTitles: _otherNames(names, title),
+      overview: (attributes['synopsis'] as String?) ?? '',
+      posterUrl: (_dig(attributes, <String>['posterImage', 'large']) ??
+          _dig(attributes, <String>['posterImage', 'original'])) as String?,
+      backdropUrl: (_dig(attributes, <String>['coverImage', 'large']) ??
+          _dig(attributes, <String>['coverImage', 'original'])) as String?,
+      rating: rating == null ? 0 : rating / 10,
+      year: (start != null && start.length >= 4) ? int.tryParse(start.substring(0, 4)) : null,
+      episodeCount: attributes['episodeCount'] as int?,
+      status: _prettyStatus(attributes['status'] as String?),
+    );
+  }
+
+  /// TVmaze show.
+  factory MediaModel.fromTvmaze(Map<String, dynamic> json) {
+    final String? premiered = json['premiered'] as String?;
+    final List<dynamic> genreList = json['genres'] as List<dynamic>? ?? const <dynamic>[];
+    return MediaModel(
+      source: MetadataSource.tvmaze,
+      type: MediaType.series,
+      sourceId: json['id'] as int,
+      title: (json['name'] as String?) ?? 'Untitled',
+      overview: _stripHtml(json['summary'] as String?),
+      posterUrl: (_dig(json, <String>['image', 'medium']) ?? _dig(json, <String>['image', 'original']))
+          as String?,
+      backdropUrl: _dig(json, <String>['image', 'original']) as String?,
+      rating: ((_dig(json, <String>['rating', 'average']) as num?) ?? 0).toDouble(),
+      genres: <String>[
+        for (final dynamic genre in genreList)
+          if (genre is String) genre,
+      ],
+      year: (premiered != null && premiered.length >= 4)
+          ? int.tryParse(premiered.substring(0, 4))
+          : null,
+      status: json['status'] as String?,
+    );
+  }
+
   final MetadataSource source;
   final MediaType type;
   final int sourceId;
@@ -163,4 +252,25 @@ String? _prettyStatus(String? raw) {
   }
   final String lower = raw.toLowerCase().replaceAll('_', ' ');
   return '${lower[0].toUpperCase()}${lower.substring(1)}';
+}
+
+/// Reads a nested value, e.g. `_dig(json, ['images', 'jpg', 'image_url'])`. Null when missing.
+Object? _dig(Object? source, List<String> path) {
+  Object? current = source;
+  for (final String key in path) {
+    if (current is Map<String, dynamic>) {
+      current = current[key];
+    } else {
+      return null;
+    }
+  }
+  return current;
+}
+
+/// All distinct non-empty names except [main].
+List<String> _otherNames(List<Object?> names, String main) {
+  return <String>{
+    for (final Object? name in names)
+      if (name is String && name.isNotEmpty && name != main) name,
+  }.toList();
 }

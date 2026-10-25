@@ -12,12 +12,30 @@ import 'package:media_kit_video/media_kit_video.dart';
 
 /// Full-screen video player with custom controls, built on media_kit (libmpv).
 class PlayerScreen extends StatefulWidget {
-  const PlayerScreen({super.key, required this.source, this.onClosed});
+  const PlayerScreen({
+    super.key,
+    required this.source,
+    this.onClosed,
+    this.sourceBar,
+    this.onPlaybackError,
+    this.startTimeout,
+  });
 
+  /// What to play. When it changes (a different address) the player opens the new one.
   final PlaybackSource source;
 
   /// Called when the player is closed (e.g. to stop a torrent stream).
   final VoidCallback? onClosed;
+
+  /// A row of source buttons shown above the seek bar and on the error screen.
+  final Widget? sourceBar;
+
+  /// Called when the stream fails or does not start in [startTimeout], so the caller can switch
+  /// to another source.
+  final VoidCallback? onPlaybackError;
+
+  /// How long to wait for playback to start before reporting an error (null = no limit).
+  final Duration? startTimeout;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
@@ -33,6 +51,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
   final List<String> _logs = <String>[];
   bool _software = false;
   int _generation = 0;
+  Timer? _startTimer;
+  bool _started = false;
   Timer? _hideTimer;
   bool _controlsVisible = true;
   int _fitIndex = 0;
@@ -67,7 +87,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   @override
+  void didUpdateWidget(PlayerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.source.url != widget.source.url) {
+      _error = null;
+      _logs.clear();
+      _open();
+    }
+  }
+
+  @override
   void dispose() {
+    _startTimer?.cancel();
     _hideTimer?.cancel();
     _disposePlayer();
     widget.onClosed?.call();
@@ -179,15 +210,36 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 
+  void _armStartTimer() {
+    _startTimer?.cancel();
+    final Duration? limit = widget.startTimeout;
+    if (limit == null || widget.onPlaybackError == null) {
+      return;
+    }
+    _startTimer = Timer(limit, _onStartTimeout);
+  }
+
+  void _onStartTimeout() {
+    if (!mounted || _started) {
+      return;
+    }
+    setState(() => _error = 'This source did not start in time.');
+    widget.onPlaybackError?.call();
+  }
+
   Future<void> _open() async {
+    _started = false;
+    _armStartTimer();
     final Map<String, String> headers = widget.source.headers;
     try {
       await _player.open(
         Media(widget.source.url, httpHeaders: headers.isEmpty ? null : headers),
       );
     } catch (_) {
+      _startTimer?.cancel();
       if (mounted) {
         setState(() => _error = 'Could not open this stream.');
+        widget.onPlaybackError?.call();
       }
     }
   }
@@ -198,8 +250,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _onError(String message) {
+    _startTimer?.cancel();
     if (mounted) {
       setState(() => _error = message);
+      widget.onPlaybackError?.call();
     }
   }
 
@@ -214,6 +268,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
       return;
     }
     if (playing) {
+      _started = true;
+      _startTimer?.cancel();
       _scheduleHide();
     } else {
       setState(() => _controlsVisible = true);
@@ -430,6 +486,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       onFit: _cycleFit,
                       onSeekBy: _seekBy,
                       onInfo: _showInfo,
+                      sourceBar: widget.sourceBar,
                     ),
                   ),
                 ),
@@ -442,6 +499,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   onSoftware: _software ? null : _retrySoftware,
                   onCopy: _copyDetails,
                   onBack: () => Navigator.of(context).maybePop(),
+                  sourceBar: widget.sourceBar,
                 ),
             ],
           ),
@@ -463,6 +521,7 @@ class _ControlsOverlay extends StatelessWidget {
     required this.onFit,
     required this.onSeekBy,
     required this.onInfo,
+    this.sourceBar,
   });
 
   final Player player;
@@ -475,6 +534,7 @@ class _ControlsOverlay extends StatelessWidget {
   final VoidCallback onFit;
   final void Function(Duration delta) onSeekBy;
   final VoidCallback onInfo;
+  final Widget? sourceBar;
 
   @override
   Widget build(BuildContext context) {
@@ -589,9 +649,19 @@ class _ControlsOverlay extends StatelessWidget {
           ),
           child: SafeArea(
             top: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: _SeekBar(player: player),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (sourceBar != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: sourceBar,
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  child: _SeekBar(player: player),
+                ),
+              ],
             ),
           ),
         ),
@@ -672,8 +742,10 @@ class _ErrorOverlay extends StatelessWidget {
     required this.onSoftware,
     required this.onCopy,
     required this.onBack,
+    this.sourceBar,
   });
 
+  final Widget? sourceBar;
   final String message;
   final String url;
   final VoidCallback onRetry;
@@ -683,52 +755,69 @@ class _ErrorOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: Colors.black87,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Icon(Icons.error_outline, size: 40, color: AppColors.accent),
-              const SizedBox(height: 12),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 8),
-              SelectableText(
-                url,
-                maxLines: 2,
-                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
+    final Widget? bar = sourceBar;
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        ColoredBox(
+          color: Colors.black87,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  FilledButton.icon(
-                    onPressed: onRetry,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
+                  const Icon(Icons.error_outline, size: 40, color: AppColors.accent),
+                  const SizedBox(height: 12),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  if (onSoftware != null)
-                    OutlinedButton(
-                      onPressed: onSoftware,
-                      child: const Text('Software decoding'),
-                    ),
-                  OutlinedButton(onPressed: onCopy, child: const Text('Copy details')),
-                  OutlinedButton(onPressed: onBack, child: const Text('Back')),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    url,
+                    maxLines: 2,
+                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: <Widget>[
+                      FilledButton.icon(
+                        onPressed: onRetry,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Retry'),
+                      ),
+                      if (onSoftware != null)
+                        OutlinedButton(
+                          onPressed: onSoftware,
+                          child: const Text('Software decoding'),
+                        ),
+                      OutlinedButton(onPressed: onCopy, child: const Text('Copy details')),
+                      OutlinedButton(onPressed: onBack, child: const Text('Back')),
+                    ],
+                  ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
+        if (bar != null)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: bar,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
