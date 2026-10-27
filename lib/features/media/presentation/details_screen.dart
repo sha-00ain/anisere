@@ -1,6 +1,7 @@
 import 'package:anisere/core/network/api_exception.dart';
 import 'package:anisere/core/theme/app_theme.dart';
 import 'package:anisere/features/bdix/presentation/bdix_sources_sheet.dart';
+import 'package:anisere/features/bdix/presentation/bdix_prefetch_on_open.dart';
 import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/media/presentation/widgets/network_poster.dart';
@@ -63,6 +64,7 @@ class DetailsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
+                  BdixPrefetchOnOpen(media: media),
                   Text(
                     shown.title,
                     style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),

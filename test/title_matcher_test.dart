@@ -46,4 +46,23 @@ void main() {
   test('non-latin titles are compared too', () {
     expect(matchScore('進撃の巨人', '進撃の巨人'), closeTo(1.0, 0.001));
   });
+
+  test('bucketMatches picks year, decade and letter folders that can hold the title', () {
+    expect(bucketMatches('1999', 'The Matrix', year: 1999), isTrue);
+    expect(bucketMatches('2000', 'The Matrix', year: 1999), isFalse);
+    expect(bucketMatches('1999', 'The Matrix'), isFalse);
+    expect(bucketMatches('1990s', 'The Matrix', year: 1999), isTrue);
+    expect(bucketMatches('2010s', 'The Matrix', year: 1999), isFalse);
+    expect(bucketMatches('1990-1999', 'The Matrix', year: 1995), isTrue);
+    expect(bucketMatches('2000-2009', 'The Matrix', year: 1995), isFalse);
+    // "The Matrix" can be filed under T or under M.
+    expect(bucketMatches('T', 'The Matrix'), isTrue);
+    expect(bucketMatches('m', 'The Matrix'), isTrue);
+    expect(bucketMatches('A', 'The Matrix'), isFalse);
+    expect(bucketMatches('A-C', 'Batman'), isTrue);
+    expect(bucketMatches('D-F', 'Batman'), isFalse);
+    expect(bucketMatches('0-9', '2012'), isTrue);
+    expect(bucketMatches('0-9', 'Matrix'), isFalse);
+    expect(bucketMatches('Hindi', 'The Matrix', year: 1999), isFalse);
+  });
 }

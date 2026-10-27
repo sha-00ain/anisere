@@ -61,4 +61,11 @@ void main() {
     expect(isVideoFileName('readme'), isFalse);
     expect(isVideoFileName('trailing.'), isFalse);
   });
+
+  test('looksLikeDirectoryListing also recognises Python style listings', () {
+    expect(looksLikeDirectoryListing('<h1>Directory listing for /movies/</h1>'), isTrue);
+    expect(looksLikeDirectoryListing('<title>Directory Listing</title>'), isTrue);
+    expect(looksLikeDirectoryListing('<title>Listing of /</title>'), isTrue);
+    expect(looksLikeDirectoryListing('<title>Welcome</title>'), isFalse);
+  });
 }

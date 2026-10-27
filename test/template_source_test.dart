@@ -160,4 +160,47 @@ void main() {
     );
     expect(parseTemplateSources(null, client), isEmpty);
   });
+
+  test('a page template is opened and its video link is used', () async {
+    final MockClient client = MockClient((http.Request request) async {
+      if (request.url.toString() == 'http://nas/watch/the-matrix.html') {
+        return http.Response('<video><source src="/files/matrix.mp4"></video>', 200);
+      }
+      return http.Response('not found', 404);
+    });
+    final TemplateSourceProvider provider = TemplateSourceProvider(
+      id: 'portal',
+      name: 'Portal',
+      client: client,
+      isPage: true,
+      urls: const <String>['http://nas/watch/{titleSlug}.html', 'http://nas/other/{titleSlug}.html'],
+    );
+
+    final List<SourceStream> streams = await provider.resolve(demoMedia);
+
+    expect(streams.map((SourceStream s) => s.url), <String>['http://nas/files/matrix.mp4']);
+    expect(streams.single.headers['Referer'], 'http://nas/');
+  });
+
+  test('parseTemplateSources reads the page option', () {
+    final MockClient client = MockClient((http.Request request) async => http.Response('', 200));
+
+    final List<SourceProvider> providers = parseTemplateSources(
+      <dynamic>[
+        <String, dynamic>{
+          'id': 'portal',
+          'page': true,
+          'urls': <dynamic>['http://nas/{titleSlug}'],
+        },
+        <String, dynamic>{
+          'id': 'files',
+          'urls': <dynamic>['http://nas/{titleSlug}.mp4'],
+        },
+      ],
+      client,
+    );
+
+    expect((providers[0] as TemplateSourceProvider).isPage, isTrue);
+    expect((providers[1] as TemplateSourceProvider).isPage, isFalse);
+  });
 }

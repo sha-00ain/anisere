@@ -32,4 +32,21 @@ void main() {
 
     expect(await fetchTextPrefix(client, uri), isNull);
   });
+
+  test('fetchTextPrefix sends the given headers', () async {
+    late http.Request sent;
+    final MockClient client = MockClient((http.Request request) async {
+      sent = request;
+      return http.Response('ok', 200);
+    });
+
+    await fetchTextPrefix(
+      client,
+      uri,
+      headers: <String, String>{'Referer': 'http://10.0.0.1/', 'User-Agent': 'Test'},
+    );
+
+    expect(sent.headers['Referer'], 'http://10.0.0.1/');
+    expect(sent.headers['User-Agent'], 'Test');
+  });
 }

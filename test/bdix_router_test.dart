@@ -1,3 +1,5 @@
+import 'package:http/testing.dart';
+import 'package:http/http.dart' as http;
 import 'package:anisere/features/bdix/data/bdix_router.dart';
 import 'package:anisere/features/bdix/data/bdix_searcher.dart';
 import 'package:anisere/features/bdix/domain/bdix_probe_result.dart';
@@ -126,5 +128,37 @@ void main() {
       matches.map((BdixMatch m) => m.url),
       <String>['u2', 'u3', 'u4', 'u5'],
     );
+  });
+
+  test('with a deadline the answers of fast servers are used and slow servers are not waited for', () async {
+    final Map<String, String> pages = <String, String>{
+      ..._pagesFor('10.0.0.1'),
+      ..._pagesFor('10.0.0.3'),
+    };
+    final MockClient client = MockClient((http.Request request) async {
+      if (request.url.host == '10.0.0.1') {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+      }
+      final String key = '${request.url.host}${Uri.decodeComponent(request.url.path)}';
+      final String? html = pages[key];
+      return html == null ? http.Response('not found', 404) : http.Response(html, 200);
+    });
+    final BdixRouter slowAware = BdixRouter(searcher: BdixSearcher(client: client));
+    final Stopwatch watch = Stopwatch()..start();
+
+    final BdixRouteResult result = await slowAware.route(
+      servers: <BdixServer>[slow, fast],
+      health: <String, BdixProbeResult>{
+        slow.id: _health(slow, reachable: true, latencyMs: 30),
+        fast.id: _health(fast, reachable: true, latencyMs: 10),
+      },
+      titles: <String>['The Matrix'],
+      year: 1999,
+      deadline: const Duration(milliseconds: 100),
+    );
+
+    expect(result.useFallback, isFalse);
+    expect(result.matches.map((BdixMatch m) => m.server.name), <String>['Fast']);
+    expect(watch.elapsed, lessThan(const Duration(milliseconds: 500)));
   });
 }

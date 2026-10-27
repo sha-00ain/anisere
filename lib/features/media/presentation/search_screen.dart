@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:anisere/core/theme/app_theme.dart';
+import 'package:anisere/features/bdix/application/bdix_providers.dart';
 import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/media/presentation/details_screen.dart';
@@ -78,13 +79,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ),
       );
     }
+    const List<MediaType> types = <MediaType>[MediaType.movie, MediaType.series, MediaType.anime];
+    // As soon as results arrive, start looking for the best matches on the BDIX servers in the
+    // background, so that playing one of them starts fast.
+    for (final MediaType type in types) {
+      ref.listen<AsyncValue<List<MediaModel>>>(
+        searchResultsProvider((type: type, query: _query)),
+        (AsyncValue<List<MediaModel>>? previous, AsyncValue<List<MediaModel>> next) {
+          final List<MediaModel>? list = next.value;
+          if (list == null) {
+            return;
+          }
+          for (final MediaModel media in list.take(2)) {
+            ref.read(bdixPrefetcherProvider).prefetch(media);
+          }
+        },
+      );
+    }
     return ListView(
       children: <Widget>[
-        for (final MediaType type in const <MediaType>[
-          MediaType.movie,
-          MediaType.series,
-          MediaType.anime,
-        ])
+        for (final MediaType type in types)
           MediaSection(
             title: _titleFor(type),
             items: ref.watch(searchResultsProvider((type: type, query: _query))),

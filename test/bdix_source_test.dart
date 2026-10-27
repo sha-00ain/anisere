@@ -1,3 +1,4 @@
+import 'package:anisere/core/network/browser_headers.dart';
 import 'package:anisere/core/network/api_exception.dart';
 import 'package:anisere/features/bdix/domain/bdix_route.dart';
 import 'package:anisere/features/bdix/domain/bdix_server.dart';
@@ -55,5 +56,28 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('BDIX streams carry browser headers and a mirror group', () async {
+    final BdixSourceProvider provider = BdixSourceProvider(
+      route: (MediaModel media) async => const BdixRouteResult(
+        matches: <BdixMatch>[
+          BdixMatch(
+            server: server,
+            label: 'Movies/The Matrix/Matrix.MKV',
+            url: 'http://10.0.0.5/Movies/The%20Matrix/Matrix.MKV',
+            score: 1,
+          ),
+        ],
+        checkedServers: 1,
+        reachableServers: 1,
+      ),
+    );
+
+    final List<SourceStream> streams = await provider.resolve(demoMedia);
+
+    expect(streams.single.headers['Referer'], 'http://10.0.0.5/');
+    expect(streams.single.headers['User-Agent'], browserUserAgent);
+    expect(streams.single.group, 'matrix.mkv');
   });
 }

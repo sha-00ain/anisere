@@ -167,4 +167,46 @@ void main() {
 
     expect(notifications, greaterThan(0));
   });
+
+  test('reportFailure tries the same video on another server before leaving the source', () async {
+    final FakeSource a = FakeSource(
+      'a',
+      priority: 1,
+      streams: const <SourceStream>[
+        SourceStream(label: 'x on server 1', url: 'x1', group: 'x'),
+        SourceStream(label: 'x on server 2', url: 'x2', group: 'x'),
+        SourceStream(label: 'y on server 1', url: 'y1', group: 'y'),
+      ],
+    );
+    final FakeSource b = FakeSource('b', priority: 2, streams: <SourceStream>[fakeStream('b1')]);
+    final SourceSession session = SourceSession(media: demoMedia, providers: <SourceProvider>[a, b]);
+    addTearDown(session.dispose);
+    await session.autoStart();
+    expect(session.currentStream?.url, 'x1');
+
+    await session.reportFailure();
+    expect(session.currentId, 'a');
+    expect(session.currentStream?.url, 'x2');
+    expect(session.statusOf('a'), SourceStatus.ready);
+
+    await session.reportFailure();
+    expect(session.statusOf('a'), SourceStatus.failed);
+    expect(session.currentId, 'b');
+  });
+
+  test('streams without a group are not mirrors', () async {
+    final FakeSource a = FakeSource(
+      'a',
+      priority: 1,
+      streams: <SourceStream>[fakeStream('a1'), fakeStream('a2')],
+    );
+    final FakeSource b = FakeSource('b', priority: 2, streams: <SourceStream>[fakeStream('b1')]);
+    final SourceSession session = SourceSession(media: demoMedia, providers: <SourceProvider>[a, b]);
+    addTearDown(session.dispose);
+    await session.autoStart();
+
+    await session.reportFailure();
+
+    expect(session.currentId, 'b');
+  });
 }

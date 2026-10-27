@@ -12,13 +12,17 @@ final RegExp _anchor = RegExp(
   caseSensitive: false,
 );
 
-final RegExp _indexTitle = RegExp(r'<(title|h1)[^>]*>\s*Index of', caseSensitive: false);
+final RegExp _indexTitle = RegExp(
+  r'<(title|h1)[^>]*>\s*(?:Index of|Directory listing(?: for)?|Listing of)',
+  caseSensitive: false,
+);
 
 const Set<String> _videoExtensions = <String>{
   'mp4', 'mkv', 'avi', 'mov', 'webm', 'm4v', 'ts', 'm3u8', 'flv', 'wmv', 'mpg', 'mpeg', //
 };
 
-/// True for the "Index of /..." pages produced by Apache, nginx and lighttpd.
+/// True for directory listing pages: "Index of /..." (Apache, nginx, lighttpd, Caddy) and
+/// "Directory listing for /..." (Python).
 bool looksLikeDirectoryListing(String html) => _indexTitle.hasMatch(html);
 
 bool isVideoFileName(String name) {

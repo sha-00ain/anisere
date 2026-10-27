@@ -8,10 +8,16 @@ class SourceStream {
     required this.label,
     required this.url,
     this.headers = const <String, String>{},
+    this.group,
   });
 
   final String label;
   final String url;
+
+  /// Streams of one source that share a [group] are mirrors of the same video (for example the
+  /// same file on two servers). When one fails, the player tries the next mirror before it gives
+  /// up on the whole source.
+  final String? group;
 
   /// Extra HTTP headers (Referer, User-Agent, ...) for this address.
   final Map<String, String> headers;

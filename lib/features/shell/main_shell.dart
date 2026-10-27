@@ -22,9 +22,19 @@ class _MainShellState extends ConsumerState<MainShell> {
     // Check the BDIX servers in the background once the first frame is shown.
     WidgetsBinding.instance.addPostFrameCallback((Duration timeStamp) {
       if (mounted) {
-        ref.read(bdixHealthProvider.notifier).refresh();
+        _startBdix();
       }
     });
+  }
+
+  /// Checks which BDIX servers are up, then pre-loads their folder listings.
+  Future<void> _startBdix() async {
+    final BdixHealthNotifier notifier = ref.read(bdixHealthProvider.notifier);
+    await notifier.refresh();
+    if (!mounted) {
+      return;
+    }
+    await notifier.warmUp();
   }
 
   @override

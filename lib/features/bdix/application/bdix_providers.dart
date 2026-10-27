@@ -6,8 +6,10 @@ import 'package:anisere/features/bdix/data/bdix_scanner.dart';
 import 'package:anisere/features/bdix/data/bdix_searcher.dart';
 import 'package:anisere/features/bdix/data/bdix_storage.dart';
 import 'package:anisere/features/bdix/domain/bdix_probe_result.dart';
+import 'package:anisere/features/bdix/domain/bdix_route.dart';
 import 'package:anisere/features/bdix/domain/bdix_server.dart';
 import 'package:anisere/features/media/application/media_providers.dart';
+import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final Provider<BdixStorage> bdixStorageProvider =
@@ -52,6 +54,8 @@ class BdixServers extends AsyncNotifier<List<BdixServer>> {
   }
 
   Future<void> _save(List<BdixServer> servers) async {
+    // The server list changed, so earlier search results may be out of date.
+    ref.read(bdixPrefetcherProvider).clear();
     state = AsyncData<List<BdixServer>>(servers);
     await ref.read(bdixStorageProvider).write(encodeServers(servers));
   }
@@ -170,6 +174,21 @@ class BdixHealthNotifier extends Notifier<BdixHealth> {
     return refresh();
   }
 
+  /// Downloads the folder listings of the reachable servers in the background so searches are
+  /// instant afterwards. Never throws.
+  Future<void> warmUp() async {
+    try {
+      final List<BdixServer> servers = await ref.read(bdixServersProvider.future);
+      final BdixSearcher searcher = ref.read(bdixSearcherProvider);
+      final List<BdixServer> reachable = servers
+          .where((BdixServer s) => s.enabled && (state.results[s.id]?.reachable ?? false))
+          .toList();
+      await Future.wait(reachable.map(searcher.warmUp));
+    } catch (_) {
+      // Warming up is only an optimisation.
+    }
+  }
+
   Future<void> _refresh() async {
     try {
       final List<BdixServer> servers = await ref.read(bdixServersProvider.future);
@@ -194,3 +213,91 @@ class BdixHealthNotifier extends Notifier<BdixHealth> {
 
 final NotifierProvider<BdixHealthNotifier, BdixHealth> bdixHealthProvider =
     NotifierProvider<BdixHealthNotifier, BdixHealth>(BdixHealthNotifier.new);
+
+class _PrefetchEntry {
+  const _PrefetchEntry(this.time, this.result);
+
+  final DateTime time;
+  final Future<BdixRouteResult> result;
+}
+
+/// Looks for a title on the BDIX servers and remembers the answer for a few minutes.
+///
+/// [prefetch] starts the search early (when search results or a title page appear), so that by
+/// the time the user taps Watch the answer is already there. A search that is still running is
+/// shared, never started twice.
+class BdixPrefetcher {
+  BdixPrefetcher({
+    required this.run,
+    this.ttl = const Duration(minutes: 10),
+    this.maxParallel = 2,
+  });
+
+  /// Does the real search.
+  final Future<BdixRouteResult> Function(MediaModel media) run;
+  final Duration ttl;
+
+  /// How many background searches may run at once (prefetching is only an optimisation).
+  final int maxParallel;
+
+  final Map<String, _PrefetchEntry> _entries = <String, _PrefetchEntry>{};
+  int _running = 0;
+
+  bool _isFresh(String key) {
+    final _PrefetchEntry? entry = _entries[key];
+    return entry != null && DateTime.now().difference(entry.time) < ttl;
+  }
+
+  /// The answer for [media]: the remembered one, the one being searched now, or a new search.
+  Future<BdixRouteResult> route(MediaModel media) {
+    final String key = media.uid;
+    if (_isFresh(key)) {
+      return _entries[key]!.result;
+    }
+    final Future<BdixRouteResult> result = run(media);
+    if (_entries.length >= 60) {
+      _entries.remove(_entries.keys.first);
+    }
+    _entries[key] = _PrefetchEntry(DateTime.now(), result);
+    // A failed search must not be remembered.
+    result.then<void>((BdixRouteResult value) {}, onError: (Object error) {
+      if (identical(_entries[key]?.result, result)) {
+        _entries.remove(key);
+      }
+    });
+    return result;
+  }
+
+  /// Starts searching for [media] in the background. Does nothing when the answer is already
+  /// there, or when [maxParallel] searches are running.
+  void prefetch(MediaModel media) {
+    if (_isFresh(media.uid) || _running >= maxParallel) {
+      return;
+    }
+    _running++;
+    route(media).then<void>((BdixRouteResult value) {}, onError: (Object error) {}).whenComplete(() {
+      _running--;
+    });
+  }
+
+  /// Forgets every remembered answer.
+  void clear() => _entries.clear();
+}
+
+Future<BdixRouteResult> _searchNow(Ref ref, MediaModel media) async {
+  await ref.read(bdixHealthProvider.notifier).ensureFresh();
+  final List<BdixServer> servers = await ref.read(bdixServersProvider.future);
+  final Map<String, BdixProbeResult> health = ref.read(bdixHealthProvider).results;
+  return ref.read(bdixRouterProvider).route(
+        servers: servers,
+        health: health,
+        titles: <String>[media.title, ...media.altTitles],
+        year: media.year,
+        // Use the answers of the fast servers after 5 seconds, do not wait for slow ones.
+        deadline: const Duration(seconds: 5),
+      );
+}
+
+final Provider<BdixPrefetcher> bdixPrefetcherProvider = Provider<BdixPrefetcher>((Ref ref) {
+  return BdixPrefetcher(run: (MediaModel media) => _searchNow(ref, media));
+});

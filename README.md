@@ -62,3 +62,8 @@ screens on some phones.
   Dart class plus one line in `source_providers.dart`).
 - Metadata: AniList, then Jikan, then Kitsu for anime; TMDB, then TVmaze for series (series work
   without a TMDB key); TMDB for movies.
+
+## BDIX speed and deep folders
+See `docs/BDIX_SERVERS.md`: nested folder search with year/letter buckets, listing cache,
+background warm-up, search started when results or a title page appear, mirrors, browser
+headers, and page-to-stream resolving for "Play a link" and `"page": true` sources.

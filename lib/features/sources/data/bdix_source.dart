@@ -1,4 +1,5 @@
 import 'package:anisere/core/network/api_exception.dart';
+import 'package:anisere/core/network/browser_headers.dart';
 import 'package:anisere/features/bdix/domain/bdix_route.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/sources/domain/source_models.dart';
@@ -30,9 +31,16 @@ class BdixSourceProvider extends SourceProvider {
     if (result.useFallback) {
       throw ApiException(result.fallbackReason?.message ?? 'Not found on BDIX.');
     }
+    // Matches are sorted best server first. The same file name on two servers is a mirror: if the
+    // first one fails, the player tries the other server before it leaves BDIX.
     return <SourceStream>[
       for (final BdixMatch match in result.matches.take(200))
-        SourceStream(label: '${match.fileName} • ${match.server.name}', url: match.url),
+        SourceStream(
+          label: '${match.fileName} • ${match.server.name}',
+          url: match.url,
+          headers: browserHeadersFor(match.server.baseUri),
+          group: match.fileName.toLowerCase(),
+        ),
     ];
   }
 }

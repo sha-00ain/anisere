@@ -63,3 +63,59 @@ double matchScore(String candidate, String title, {int? year}) {
   }
   return score.clamp(0.0, 1.0).toDouble();
 }
+
+final RegExp _articles = RegExp(r'^(the|a|an)\s+', caseSensitive: false);
+final RegExp _yearFolder = RegExp(r'^(?:19|20)\d{2}$');
+final RegExp _decadeFolder = RegExp(r'^((?:19|20)\d)0s$', caseSensitive: false);
+final RegExp _yearRangeFolder = RegExp(r'^((?:19|20)\d{2})\s*[-\u2013\u2014]\s*((?:19|20)\d{2})$');
+final RegExp _letterFolder = RegExp(r'^[A-Za-z0-9]$');
+final RegExp _letterRangeFolder = RegExp(r'^([A-Za-z0-9])\s*[-\u2013\u2014]\s*([A-Za-z0-9])$');
+final RegExp _firstAlnum = RegExp(r'[A-Za-z0-9]');
+
+/// The characters a title may be filed under: its first letter or digit, and the first one after
+/// a leading "The", "A" or "An" ("The Matrix" is filed under T or M).
+Set<String> _filingChars(String title) {
+  final String trimmed = title.trim();
+  final Set<String> chars = <String>{};
+  final Match? first = _firstAlnum.firstMatch(trimmed);
+  if (first != null) {
+    chars.add(first.group(0)!.toLowerCase());
+  }
+  final Match? afterArticle = _firstAlnum.firstMatch(trimmed.replaceFirst(_articles, ''));
+  if (afterArticle != null) {
+    chars.add(afterArticle.group(0)!.toLowerCase());
+  }
+  return chars;
+}
+
+/// True when [folder] looks like an index bucket (a year, a decade, a letter or a letter range)
+/// that can contain [title]. Used to pick the right folder on servers where a folder has
+/// hundreds of sub-folders: `1999`, `2010s`, `2010-2019`, `T`, `A-C`, `0-9`.
+bool bucketMatches(String folder, String title, {int? year}) {
+  final String name = folder.trim();
+  if (_yearFolder.hasMatch(name)) {
+    return year != null && int.parse(name) == year;
+  }
+  final Match? decade = _decadeFolder.firstMatch(name);
+  if (decade != null) {
+    final int start = int.parse('${decade.group(1)}0');
+    return year != null && year >= start && year <= start + 9;
+  }
+  final Match? yearRange = _yearRangeFolder.firstMatch(name);
+  if (yearRange != null) {
+    final int from = int.parse(yearRange.group(1)!);
+    final int to = int.parse(yearRange.group(2)!);
+    return year != null && year >= from && year <= to;
+  }
+  final Set<String> chars = _filingChars(title);
+  if (_letterFolder.hasMatch(name)) {
+    return chars.contains(name.toLowerCase());
+  }
+  final Match? range = _letterRangeFolder.firstMatch(name);
+  if (range != null) {
+    final String low = range.group(1)!.toLowerCase();
+    final String high = range.group(2)!.toLowerCase();
+    return chars.any((String c) => c.compareTo(low) >= 0 && c.compareTo(high) <= 0);
+  }
+  return false;
+}

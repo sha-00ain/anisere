@@ -22,6 +22,7 @@ class SourceSession extends ChangeNotifier {
   final Map<String, List<SourceStream>> _streams = <String, List<SourceStream>>{};
   final Map<String, String> _errors = <String, String>{};
   final Map<String, Future<void>> _inflight = <String, Future<void>>{};
+  final Map<String, Set<int>> _failedStreams = <String, Set<int>>{};
   String? _currentId;
   String? _wantedId;
   int _streamIndex = 0;
@@ -127,10 +128,37 @@ class SourceSession extends ChangeNotifier {
     _notify();
   }
 
-  /// The current source could not play. Marks it failed and moves to the next source.
+  /// Index of another stream of the same video (a mirror) that has not failed yet, or null.
+  /// Also remembers that the current stream failed.
+  int? _nextMirror(String id) {
+    final List<SourceStream> list = streamsOf(id);
+    if (_streamIndex < 0 || _streamIndex >= list.length) {
+      return null;
+    }
+    final Set<int> failed = _failedStreams.putIfAbsent(id, () => <int>{})..add(_streamIndex);
+    final String? group = list[_streamIndex].group;
+    if (group == null) {
+      return null;
+    }
+    for (int i = 0; i < list.length; i++) {
+      if (list[i].group == group && !failed.contains(i)) {
+        return i;
+      }
+    }
+    return null;
+  }
+
+  /// The current stream could not play. Tries a mirror of the same video first (for example the
+  /// same file on another server), then marks the source failed and moves to the next source.
   Future<void> reportFailure() async {
     final String? failedId = _currentId;
     if (failedId == null || _advancing) {
+      return;
+    }
+    final int? mirror = _nextMirror(failedId);
+    if (mirror != null) {
+      _streamIndex = mirror;
+      _notify();
       return;
     }
     _advancing = true;
@@ -170,6 +198,7 @@ class SourceSession extends ChangeNotifier {
   Future<void> _doResolve(SourceProvider provider) async {
     _status[provider.id] = SourceStatus.resolving;
     _errors.remove(provider.id);
+    _failedStreams.remove(provider.id);
     _notify();
     try {
       final List<SourceStream> streams = await provider.resolve(media).timeout(provider.timeout);

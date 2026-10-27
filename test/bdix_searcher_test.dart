@@ -154,4 +154,137 @@ void main() {
     expect(matches, isEmpty);
     expect(requests, 5);
   });
+
+  test('opens only the year folder that can hold the title when a folder has many sub-folders', () async {
+    int requests = 0;
+    final BdixSearcher searcher = BdixSearcher(
+      client: fakeSite(
+        <String, String>{
+          '10.0.0.5/': directoryIndex('/', <String>['Movies/']),
+          '10.0.0.5/Movies/': directoryIndex(
+            '/Movies/',
+            <String>[for (int year = 1980; year <= 2025; year++) '$year/'],
+          ),
+          '10.0.0.5/Movies/1999/':
+              directoryIndex('/Movies/1999/', <String>['The%20Matrix%20(1999)/']),
+          '10.0.0.5/Movies/1999/The Matrix (1999)/':
+              directoryIndex('/Movies/1999/The Matrix (1999)/', <String>['matrix.mkv']),
+        },
+        onRequest: () => requests++,
+      ),
+    );
+    const BdixServer server = BdixServer(name: 'S', baseUrl: 'http://10.0.0.5/');
+
+    final List<BdixMatch> matches =
+        await searcher.search(server, titles: <String>['The Matrix'], year: 1999);
+
+    expect(matches.single.label, 'Movies/1999/The Matrix (1999)/matrix.mkv');
+    expect(requests, 4);
+  });
+
+  test('opens the letter folders a title can be filed under when a folder has many sub-folders', () async {
+    final List<String> folders = <String>[
+      '0-9/',
+      for (final String letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')) '$letter/',
+      for (int i = 1; i <= 15; i++) 'Extra$i/',
+    ];
+    final BdixSearcher searcher = BdixSearcher(
+      client: fakeSite(<String, String>{
+        '10.0.0.5/Movies/': directoryIndex('/Movies/', folders),
+        '10.0.0.5/Movies/M/': directoryIndex('/Movies/M/', <String>['The%20Matrix%20(1999)/']),
+        '10.0.0.5/Movies/M/The Matrix (1999)/':
+            directoryIndex('/Movies/M/The Matrix (1999)/', <String>['matrix.mkv']),
+      }),
+    );
+    const BdixServer server = BdixServer(
+      name: 'S',
+      baseUrl: 'http://10.0.0.5/',
+      paths: <String>['/Movies/'],
+    );
+
+    final List<BdixMatch> matches = await searcher.search(server, titles: <String>['The Matrix']);
+
+    expect(matches.single.label, 'Movies/M/The Matrix (1999)/matrix.mkv');
+  });
+
+  test('finds files several folders below the matching folder', () async {
+    final BdixSearcher searcher = BdixSearcher(
+      client: fakeSite(<String, String>{
+        '10.0.0.5/Movies/': directoryIndex('/Movies/', <String>['The%20Matrix%20(1999)/']),
+        '10.0.0.5/Movies/The Matrix (1999)/':
+            directoryIndex('/Movies/The Matrix (1999)/', <String>['Extras/']),
+        '10.0.0.5/Movies/The Matrix (1999)/Extras/':
+            directoryIndex('/Movies/The Matrix (1999)/Extras/', <String>['Disc1/']),
+        '10.0.0.5/Movies/The Matrix (1999)/Extras/Disc1/':
+            directoryIndex('/Movies/The Matrix (1999)/Extras/Disc1/', <String>['deep.mkv']),
+      }),
+    );
+    const BdixServer server = BdixServer(
+      name: 'S',
+      baseUrl: 'http://10.0.0.5/',
+      paths: <String>['/Movies/'],
+    );
+
+    final List<BdixMatch> matches = await searcher.search(server, titles: <String>['The Matrix']);
+
+    expect(matches.single.fileName, 'deep.mkv');
+  });
+
+  test('reuses downloaded listings, so a second search sends no request', () async {
+    int requests = 0;
+    final BdixSearcher searcher = BdixSearcher(
+      client: fakeSite(
+        <String, String>{
+          '10.0.0.5/Movies/': directoryIndex('/Movies/', <String>['The%20Matrix%20(1999)/']),
+          '10.0.0.5/Movies/The Matrix (1999)/':
+              directoryIndex('/Movies/The Matrix (1999)/', <String>['matrix.mkv']),
+        },
+        onRequest: () => requests++,
+      ),
+    );
+    const BdixServer server = BdixServer(
+      name: 'S',
+      baseUrl: 'http://10.0.0.5/',
+      paths: <String>['/Movies/'],
+    );
+
+    await searcher.search(server, titles: <String>['The Matrix']);
+    final int first = requests;
+    final List<BdixMatch> again = await searcher.search(server, titles: <String>['The Matrix']);
+    final int afterSecond = requests;
+    searcher.clearCache();
+    await searcher.search(server, titles: <String>['The Matrix']);
+
+    expect(first, 2);
+    expect(afterSecond, first);
+    expect(again.single.fileName, 'matrix.mkv');
+    expect(requests, first * 2);
+  });
+
+  test('warmUp downloads the folder listings so the following search is served from memory', () async {
+    int requests = 0;
+    final BdixSearcher searcher = BdixSearcher(
+      client: fakeSite(
+        <String, String>{
+          '10.0.0.5/Movies/': directoryIndex('/Movies/', <String>['The%20Matrix%20(1999)/']),
+          '10.0.0.5/Movies/The Matrix (1999)/':
+              directoryIndex('/Movies/The Matrix (1999)/', <String>['matrix.mkv']),
+        },
+        onRequest: () => requests++,
+      ),
+    );
+    const BdixServer server = BdixServer(
+      name: 'S',
+      baseUrl: 'http://10.0.0.5/',
+      paths: <String>['/Movies/'],
+    );
+
+    await searcher.warmUp(server);
+    final int afterWarmUp = requests;
+    final List<BdixMatch> matches = await searcher.search(server, titles: <String>['The Matrix']);
+
+    expect(afterWarmUp, greaterThan(0));
+    expect(requests, afterWarmUp);
+    expect(matches.single.fileName, 'matrix.mkv');
+  });
 }

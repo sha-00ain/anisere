@@ -53,6 +53,10 @@ Fields: `id` (unique, required), `urls` (required, one or more templates), `name
 `timeoutSeconds` (default 6), `types` (`movie`, `series`, `anime`; leave out for all),
 `headers` (sent with every request, for example `{"Authorization": "Bearer ..."}`).
 
+Add `"page": true` when the addresses are web pages that contain the video link (not the video
+file itself). The page is downloaded, searched for video links, and the streams are played with
+browser-like headers. Spaces typed inside a template are written as %20 automatically.
+
 Placeholders: `{title}` (URL-encoded), `{titleSlug}` (lower case with dashes), `{year}`, `{type}`,
 `{id}`, `{tmdbId}`, `{anilistId}`, `{malId}`. A template is skipped for a title that has no value
 for one of its placeholders (for example `{year}` when the year is unknown).

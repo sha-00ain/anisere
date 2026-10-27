@@ -116,8 +116,14 @@ String? _extractMessage(String body) {
 
 /// GET [uri] and return at most [maxBytes] of the body as text, or null when the status is not
 /// 200. Stops downloading early, so big directory pages cost little. Throws on network errors.
-Future<String?> fetchTextPrefix(http.Client client, Uri uri, {int maxBytes = 8192}) async {
-  final http.StreamedResponse response = await client.send(http.Request('GET', uri));
+Future<String?> fetchTextPrefix(
+  http.Client client,
+  Uri uri, {
+  int maxBytes = 8192,
+  Map<String, String> headers = const <String, String>{},
+}) async {
+  final http.Request request = http.Request('GET', uri)..headers.addAll(headers);
+  final http.StreamedResponse response = await client.send(request);
   if (response.statusCode != 200) {
     await response.stream.listen(null).cancel();
     return null;
