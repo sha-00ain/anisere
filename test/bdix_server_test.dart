@@ -89,4 +89,39 @@ void main() {
     expect(decoded.last.origin, BdixOrigin.scan);
     expect(decodeServers('this is not json'), isEmpty);
   });
+
+  test('kind and login survive a JSON round trip and an empty login is dropped', () {
+    final BdixServer server = BdixServer.tryCreate(
+      name: 'Media',
+      url: '10.0.0.7:8096',
+      kind: BdixKind.mediaServer,
+      username: ' alice ',
+      password: 'secret',
+    )!;
+    final BdixServer plain = BdixServer.tryCreate(
+      name: 'Files',
+      url: '10.0.0.5',
+      username: '   ',
+      password: '',
+    )!;
+
+    final BdixServer? copy = BdixServer.fromJson(server.toJson());
+
+    expect(copy!.kind, BdixKind.mediaServer);
+    expect(copy.username, 'alice');
+    expect(copy.password, 'secret');
+    expect(plain.kind, BdixKind.listing);
+    expect(plain.username, isNull);
+    expect(plain.password, isNull);
+    expect(plain.toJson().containsKey('username'), isFalse);
+    expect(server.copyWith(enabled: false).kind, BdixKind.mediaServer);
+  });
+
+  test('an old saved list without a kind is read as file listings', () {
+    final List<BdixServer> servers = decodeServers(
+      '{"servers":[{"name":"Old","url":"http://10.0.0.5/","enabled":true,"origin":"user"}]}',
+    );
+
+    expect(servers.single.kind, BdixKind.listing);
+  });
 }

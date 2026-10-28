@@ -5,6 +5,7 @@ import 'package:anisere/features/bdix/data/bdix_router.dart';
 import 'package:anisere/features/bdix/data/bdix_scanner.dart';
 import 'package:anisere/features/bdix/data/bdix_searcher.dart';
 import 'package:anisere/features/bdix/data/bdix_storage.dart';
+import 'package:anisere/features/bdix/data/media_server_searcher.dart';
 import 'package:anisere/features/bdix/domain/bdix_probe_result.dart';
 import 'package:anisere/features/bdix/domain/bdix_route.dart';
 import 'package:anisere/features/bdix/domain/bdix_server.dart';
@@ -35,8 +36,16 @@ final Provider<BdixSearcher> bdixSearcherProvider = Provider<BdixSearcher>((Ref 
   return BdixSearcher(client: ref.watch(httpClientProvider));
 });
 
+final Provider<MediaServerSearcher> bdixMediaSearcherProvider =
+    Provider<MediaServerSearcher>((Ref ref) {
+  return MediaServerSearcher(client: ref.watch(httpClientProvider));
+});
+
 final Provider<BdixRouter> bdixRouterProvider = Provider<BdixRouter>((Ref ref) {
-  return BdixRouter(searcher: ref.watch(bdixSearcherProvider));
+  return BdixRouter(
+    searcher: ref.watch(bdixSearcherProvider),
+    mediaSearcher: ref.watch(bdixMediaSearcherProvider),
+  );
 });
 
 /// The saved server list. On first run it is filled from the servers shipped with the app.
@@ -181,7 +190,12 @@ class BdixHealthNotifier extends Notifier<BdixHealth> {
       final List<BdixServer> servers = await ref.read(bdixServersProvider.future);
       final BdixSearcher searcher = ref.read(bdixSearcherProvider);
       final List<BdixServer> reachable = servers
-          .where((BdixServer s) => s.enabled && (state.results[s.id]?.reachable ?? false))
+          .where(
+            (BdixServer s) =>
+                s.enabled &&
+                s.kind == BdixKind.listing &&
+                (state.results[s.id]?.reachable ?? false),
+          )
           .toList();
       await Future.wait(reachable.map(searcher.warmUp));
     } catch (_) {

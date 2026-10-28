@@ -25,7 +25,7 @@ class ScanSheet extends ConsumerStatefulWidget {
 
 class _ScanSheetState extends ConsumerState<ScanSheet> {
   final TextEditingController _targets = TextEditingController();
-  final TextEditingController _ports = TextEditingController(text: '80, 8080');
+  final TextEditingController _ports = TextEditingController(text: '80, 8080, 8096');
   final List<String> _found = <String>[];
   ScanCancelToken? _token;
   bool _running = false;

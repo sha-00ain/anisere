@@ -42,14 +42,16 @@ Future<List<dynamic>> getJsonList(
 Future<Map<String, dynamic>> postJson(
   http.Client client,
   Uri uri,
-  Map<String, Object?> body,
-) async {
+  Map<String, Object?> body, {
+  Map<String, String> headers = const <String, String>{},
+}) async {
   final Object? decoded = await _send(
     () => client.post(
       uri,
-      headers: const <String, String>{
+      headers: <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        ...headers,
       },
       body: jsonEncode(body),
     ),

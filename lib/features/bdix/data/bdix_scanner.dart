@@ -3,6 +3,7 @@ import 'package:anisere/core/utils/task_pool.dart';
 import 'package:anisere/features/bdix/data/bdix_catalog.dart';
 import 'package:anisere/features/bdix/data/bdix_prober.dart';
 import 'package:anisere/features/bdix/data/directory_listing.dart';
+import 'package:anisere/features/bdix/data/server_inspector.dart';
 import 'package:anisere/features/bdix/domain/bdix_server.dart';
 import 'package:http/http.dart' as http;
 
@@ -21,8 +22,9 @@ class _Probe {
   final String name;
 }
 
-/// Looks for media servers. An address counts as found when it accepts a connection and its
-/// home page is a directory listing ("Index of /"). Only the first few KB of each page are read.
+/// Looks for media servers. An address counts as found when it accepts a connection and is
+/// either a directory listing ("Index of /") or a Jellyfin/Emby server. Only the first few KB
+/// of each page are read.
 class BdixScanner {
   BdixScanner({
     required this.client,
@@ -107,10 +109,20 @@ class BdixScanner {
     }
     try {
       final String? body = await fetchTextPrefix(client, uri).timeout(httpTimeout);
-      if (body == null || !looksLikeDirectoryListing(body)) {
+      if (body != null && looksLikeDirectoryListing(body)) {
+        return BdixServer(name: probe.name, baseUrl: uri.toString(), origin: BdixOrigin.scan);
+      }
+      // Not a file listing: it may be a Jellyfin or Emby server (modern site with search).
+      final MediaServerInfo? info = await detectMediaServer(client, uri);
+      if (info == null) {
         return null;
       }
-      return BdixServer(name: probe.name, baseUrl: uri.toString(), origin: BdixOrigin.scan);
+      return BdixServer(
+        name: '${probe.name} (${info.product})',
+        baseUrl: uri.toString(),
+        origin: BdixOrigin.scan,
+        kind: BdixKind.mediaServer,
+      );
     } catch (_) {
       return null;
     }

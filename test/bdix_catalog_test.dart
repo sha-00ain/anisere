@@ -5,7 +5,7 @@ import 'package:anisere/features/bdix/data/bdix_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('parseCatalog normalises, de-duplicates and drops unsupported links', () {
+  test('parseCatalog normalises, de-duplicates and drops non-http links', () {
     final List<CatalogCandidate> result = parseCatalog(<dynamic>[
       <String, dynamic>{
         'number': 1,
@@ -30,10 +30,16 @@ void main() {
 
     expect(
       result.map((CatalogCandidate c) => c.uri.toString()),
-      <String>['http://10.0.0.5/', 'https://www.acme.example/', 'http://srv.acme.example/FTP-1/'],
+      <String>[
+        'http://10.0.0.5/',
+        'https://www.acme.example/',
+        'http://emby.acme.example:8096/',
+        'http://srv.acme.example/FTP-1/',
+      ],
     );
     expect(result.first.isp, 'ACME NET');
     expect(result.first.name, 'ACME NET • 10.0.0.5');
+    expect(result[2].name, 'ACME NET • emby.acme.example:8096');
     expect(result.last.name, 'ACME NET • srv.acme.example/FTP-1');
   });
 
@@ -51,7 +57,6 @@ void main() {
     for (final CatalogCandidate candidate in candidates) {
       expect(candidate.uri.scheme, anyOf('http', 'https'));
       expect(candidate.uri.host, isNotEmpty);
-      expect(candidate.uri.hasPort && (candidate.uri.port == 8096 || candidate.uri.port == 8920), isFalse);
     }
     expect(candidates.map((CatalogCandidate c) => c.uri.toString()).toSet().length, candidates.length);
   });

@@ -2,6 +2,12 @@ import 'dart:convert';
 
 enum BdixOrigin { seed, user, scan, imported }
 
+/// What kind of server it is.
+/// - [listing]: plain HTTP directory listings ("Index of /...").
+/// - [mediaServer]: a Jellyfin or Emby server (modern web app with search and a play button).
+///   The app uses its API to search and to get the video address.
+enum BdixKind { listing, mediaServer }
+
 /// Returns a canonical `scheme://host[:port]/path/` string, or null when [input] is not a
 /// usable http(s) address. A missing scheme means http.
 String? normalizeBaseUrl(String input) {
@@ -57,6 +63,9 @@ class BdixServer {
     this.paths = const <String>['/'],
     this.enabled = true,
     this.origin = BdixOrigin.user,
+    this.kind = BdixKind.listing,
+    this.username,
+    this.password,
   });
 
   /// Returns null when [url] is not a usable http(s) address.
@@ -66,6 +75,9 @@ class BdixServer {
     List<String> paths = const <String>['/'],
     bool enabled = true,
     BdixOrigin origin = BdixOrigin.user,
+    BdixKind kind = BdixKind.listing,
+    String? username,
+    String? password,
   }) {
     final String? normalized = normalizeBaseUrl(url);
     if (normalized == null) {
@@ -78,6 +90,9 @@ class BdixServer {
       paths: normalizePaths(paths),
       enabled: enabled,
       origin: origin,
+      kind: kind,
+      username: (username == null || username.trim().isEmpty) ? null : username.trim(),
+      password: (password == null || password.isEmpty) ? null : password,
     );
   }
 
@@ -111,12 +126,26 @@ class BdixServer {
         }
       }
     }
+    BdixKind kind = BdixKind.listing;
+    final Object? kindName = json['kind'];
+    if (kindName is String) {
+      for (final BdixKind candidate in BdixKind.values) {
+        if (candidate.name == kindName) {
+          kind = candidate;
+        }
+      }
+    }
+    final Object? username = json['username'];
+    final Object? password = json['password'];
     return tryCreate(
       name: name is String ? name : '',
       url: url,
       paths: paths,
       enabled: enabled is bool ? enabled : true,
       origin: origin,
+      kind: kind,
+      username: username is String ? username : null,
+      password: password is String ? password : null,
     );
   }
 
@@ -129,6 +158,11 @@ class BdixServer {
   final List<String> paths;
   final bool enabled;
   final BdixOrigin origin;
+  final BdixKind kind;
+
+  /// Login for a [BdixKind.mediaServer]. Empty means the app tries a guest user.
+  final String? username;
+  final String? password;
 
   String get id => baseUrl;
   Uri get baseUri => Uri.parse(baseUrl);
@@ -141,13 +175,23 @@ class BdixServer {
     return uri.scheme == 'https' ? 443 : 80;
   }
 
-  BdixServer copyWith({String? name, bool? enabled, List<String>? paths}) {
+  BdixServer copyWith({
+    String? name,
+    bool? enabled,
+    List<String>? paths,
+    BdixKind? kind,
+    String? username,
+    String? password,
+  }) {
     return BdixServer(
       name: name ?? this.name,
       baseUrl: baseUrl,
       paths: paths ?? this.paths,
       enabled: enabled ?? this.enabled,
       origin: origin,
+      kind: kind ?? this.kind,
+      username: username ?? this.username,
+      password: password ?? this.password,
     );
   }
 
@@ -157,6 +201,9 @@ class BdixServer {
         'paths': paths,
         'enabled': enabled,
         'origin': origin.name,
+        'kind': kind.name,
+        if (username != null) 'username': username,
+        if (password != null) 'password': password,
       };
 }
 

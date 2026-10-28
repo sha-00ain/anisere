@@ -1,3 +1,5 @@
+import 'helpers/fake_jellyfin.dart';
+import 'package:anisere/features/bdix/data/media_server_searcher.dart';
 import 'package:http/testing.dart';
 import 'package:http/http.dart' as http;
 import 'package:anisere/features/bdix/data/bdix_router.dart';
@@ -160,5 +162,51 @@ void main() {
     expect(result.useFallback, isFalse);
     expect(result.matches.map((BdixMatch m) => m.server.name), <String>['Fast']);
     expect(watch.elapsed, lessThan(const Duration(milliseconds: 500)));
+  });
+
+  test('file listing servers and Jellyfin/Emby servers are searched with their own method', () async {
+    const BdixServer media = BdixServer(
+      name: 'Media',
+      baseUrl: 'http://10.0.0.7:8096/',
+      kind: BdixKind.mediaServer,
+    );
+    final BdixRouter both = BdixRouter(
+      searcher: BdixSearcher(client: fakeSite(_pagesFor('10.0.0.3'))),
+      mediaSearcher: MediaServerSearcher(client: fakeJellyfin()),
+    );
+
+    final BdixRouteResult result = await both.route(
+      servers: <BdixServer>[fast, media],
+      health: <String, BdixProbeResult>{
+        fast.id: _health(fast, reachable: true, latencyMs: 10),
+        media.id: _health(media, reachable: true, latencyMs: 20),
+      },
+      titles: <String>['The Matrix'],
+      year: 1999,
+    );
+
+    expect(
+      result.matches.map((BdixMatch m) => m.server.name).toSet(),
+      <String>{'Fast', 'Media'},
+    );
+    expect(result.matches.first.server.name, 'Fast');
+  });
+
+  test('a Jellyfin/Emby server is skipped when there is no media searcher', () async {
+    const BdixServer media = BdixServer(
+      name: 'Media',
+      baseUrl: 'http://10.0.0.7:8096/',
+      kind: BdixKind.mediaServer,
+    );
+
+    final BdixRouteResult result = await router().route(
+      servers: <BdixServer>[media],
+      health: <String, BdixProbeResult>{media.id: _health(media, reachable: true, latencyMs: 20)},
+      titles: <String>['The Matrix'],
+      year: 1999,
+    );
+
+    expect(result.useFallback, isTrue);
+    expect(result.fallbackReason, BdixFallbackReason.noMatch);
   });
 }

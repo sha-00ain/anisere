@@ -12,9 +12,19 @@ You can also add servers by hand, scan an address range, or import a JSON list (
 Only the servers in the active list are checked in the background and searched.
 
 ## Which servers work
-Servers that show plain HTTP directory listings ("Index of /...", as made by Apache, nginx or
-lighttpd). The app reads those pages to find your title. FTP-only servers and servers that need
-a login or a JavaScript page (Jellyfin, Emby, h5ai) are not supported yet.
+- **File listings:** plain HTTP directory listings ("Index of /...", made by Apache, nginx,
+  lighttpd, Caddy; "Directory listing for ..." from Python). The app reads the folders.
+- **Jellyfin and Emby:** the modern sites with a home page, a search box and a play button are
+  very often one of these two. The app uses their official API: it logs in (a user name and
+  password you enter when you add the server, or the server's guest user without a password),
+  searches, lists the episodes of a series and plays the file directly. They are found by
+  "Find servers", "Scan address range" (port 8096) and "Add server". Servers that need a login
+  you do not have give no results.
+- **Not supported:** FTP-only servers, pages that need JavaScript to show files (h5ai), and
+  custom websites that are none of the above. The app does not search a custom website by
+  itself. Use "Check a server" (BDIX tab menu) to see what an address is; it only reads the home
+  page. For a custom website where you know the address of a title's watch page, add a source
+  with `"page": true` in `assets/custom_sources.json` (see ADDING_SOURCES.md).
 
 ## JSON format
 ```json

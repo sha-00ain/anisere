@@ -3,9 +3,6 @@ import 'dart:convert';
 import 'package:anisere/features/bdix/domain/bdix_server.dart';
 import 'package:flutter/services.dart';
 
-/// Ports of Emby / Jellyfin web apps. They are not directory listings, so they are skipped.
-const Set<int> _unsupportedPorts = <int>{8096, 8920};
-
 /// One address from the built-in list that may be a media file server.
 class CatalogCandidate {
   const CatalogCandidate({required this.isp, required this.uri});
@@ -27,7 +24,8 @@ String _cleanIspName(String raw) {
 }
 
 /// Reads the built-in list: `[{"name": "...", "links": ["http://...", ...]}, ...]`.
-/// Links are normalised and de-duplicated; non-http(s) links and Emby/Jellyfin ports are dropped.
+/// Links are normalised and de-duplicated; non-http(s) links are dropped. Emby and Jellyfin
+/// addresses (port 8096) are kept: the scan recognises them.
 List<CatalogCandidate> parseCatalog(Object? json) {
   if (json is! List<dynamic>) {
     return const <CatalogCandidate>[];
@@ -53,9 +51,6 @@ List<CatalogCandidate> parseCatalog(Object? json) {
         continue;
       }
       final Uri uri = Uri.parse(normalized);
-      if (uri.hasPort && _unsupportedPorts.contains(uri.port)) {
-        continue;
-      }
       result.add(CatalogCandidate(isp: isp, uri: uri));
     }
   }

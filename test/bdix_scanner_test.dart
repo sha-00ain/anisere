@@ -144,4 +144,28 @@ void main() {
 
     expect(result, isEmpty);
   });
+
+  test('finds a Jellyfin server that is not a file listing', () async {
+    final MockClient client = MockClient((http.Request request) async {
+      if (request.url.path == '/System/Info/Public') {
+        return http.Response(
+          '{"ServerName":"Home","Version":"10.9.0","ProductName":"Jellyfin Server","Id":"abc"}',
+          200,
+        );
+      }
+      return http.Response('<html><title>Jellyfin</title></html>', 200);
+    });
+    final BdixScanner scanner = BdixScanner(
+      client: client,
+      connect: (String host, int port, Duration timeout) async => const Duration(milliseconds: 1),
+    );
+
+    final List<BdixServer> result =
+        await scanner.scan(hosts: <String>['10.0.0.7'], ports: <int>[8096]);
+
+    expect(result.single.baseUrl, 'http://10.0.0.7:8096/');
+    expect(result.single.name, '10.0.0.7:8096 (Jellyfin)');
+    expect(result.single.kind, BdixKind.mediaServer);
+    expect(result.single.origin, BdixOrigin.scan);
+  });
 }

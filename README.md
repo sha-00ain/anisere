@@ -67,3 +67,8 @@ screens on some phones.
 See `docs/BDIX_SERVERS.md`: nested folder search with year/letter buckets, listing cache,
 background warm-up, search started when results or a title page appear, mirrors, browser
 headers, and page-to-stream resolving for "Play a link" and `"page": true` sources.
+
+## Jellyfin / Emby servers
+BDIX tab -> Add server or Find servers: Jellyfin and Emby servers are recognised and searched
+through their API (guest user or the login you enter). BDIX tab menu -> "Check a server" tells
+what an address is (file listing, Jellyfin/Emby, custom website). See `docs/BDIX_SERVERS.md`.

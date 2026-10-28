@@ -7,6 +7,7 @@ import 'package:anisere/features/bdix/domain/bdix_server.dart';
 import 'package:anisere/features/bdix/presentation/add_server_dialog.dart';
 import 'package:anisere/features/bdix/presentation/catalog_scan_sheet.dart';
 import 'package:anisere/features/bdix/presentation/import_dialog.dart';
+import 'package:anisere/features/bdix/presentation/inspect_dialog.dart';
 import 'package:anisere/features/bdix/presentation/scan_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,8 @@ class BdixScreen extends ConsumerWidget {
         showScanSheet(context);
       case 'import':
         showImportDialog(context);
+      case 'inspect':
+        showInspectDialog(context);
     }
   }
 
@@ -56,6 +59,7 @@ class BdixScreen extends ConsumerWidget {
               PopupMenuItem<String>(value: 'add', child: Text('Add server')),
               PopupMenuItem<String>(value: 'scan', child: Text('Scan address range')),
               PopupMenuItem<String>(value: 'import', child: Text('Import list')),
+              PopupMenuItem<String>(value: 'inspect', child: Text('Check a server')),
             ],
           ),
         ],
@@ -216,7 +220,7 @@ class _ServerTile extends ConsumerWidget {
       leading: Icon(Icons.circle, size: 14, color: status.color),
       title: Text(server.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        '${server.baseUrl}  •  ${status.text}',
+        '${server.kind == BdixKind.mediaServer ? 'Jellyfin/Emby  •  ' : ''}${server.baseUrl}  •  ${status.text}',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

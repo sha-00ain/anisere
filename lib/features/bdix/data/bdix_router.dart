@@ -1,5 +1,6 @@
 import 'package:anisere/core/utils/task_pool.dart';
 import 'package:anisere/features/bdix/data/bdix_searcher.dart';
+import 'package:anisere/features/bdix/data/media_server_searcher.dart';
 import 'package:anisere/features/bdix/domain/bdix_probe_result.dart';
 import 'package:anisere/features/bdix/domain/bdix_route.dart';
 import 'package:anisere/features/bdix/domain/bdix_server.dart';
@@ -7,9 +8,14 @@ import 'package:anisere/features/bdix/domain/bdix_server.dart';
 /// Picks where to play from: searches the reachable BDIX servers (fastest first) and reports
 /// when nothing was found, so the caller can fall back to online streaming.
 class BdixRouter {
-  BdixRouter({required this.searcher, this.searchConcurrency = 8});
+  BdixRouter({required this.searcher, this.mediaSearcher, this.searchConcurrency = 8});
 
+  /// Reads folder listings (servers of kind [BdixKind.listing]).
   final BdixSearcher searcher;
+
+  /// Uses the Jellyfin/Emby API (servers of kind [BdixKind.mediaServer]). Without it those
+  /// servers are skipped.
+  final MediaServerSearcher? mediaSearcher;
   final int searchConcurrency;
 
   Future<BdixRouteResult> route({
@@ -45,19 +51,20 @@ class BdixRouter {
 
     // Servers are searched in parallel. Results are collected as each server finishes, so that
     // with a [deadline] the answers that are already in can be used while slow servers go on.
+    final MediaServerSearcher? media = mediaSearcher;
     final List<List<BdixMatch>> finished = <List<BdixMatch>>[];
     final Future<List<bool>> everything = runPooled<BdixServer, bool>(
       reachable,
       searchConcurrency,
       (BdixServer server) async {
-        finished.add(
-          await searcher.search(
-            server,
-            titles: titles,
-            year: year,
-            latencyMs: health[server.id]?.latencyMs,
-          ),
-        );
+        final int? latency = health[server.id]?.latencyMs;
+        if (server.kind == BdixKind.mediaServer) {
+          if (media != null) {
+            finished.add(await media.search(server, titles: titles, year: year, latencyMs: latency));
+          }
+        } else {
+          finished.add(await searcher.search(server, titles: titles, year: year, latencyMs: latency));
+        }
         return true;
       },
     );
