@@ -107,4 +107,38 @@ void main() {
     expect(find.text('Sample Anime'), findsOneWidget);
     expect(find.text('Sample Series'), findsOneWidget);
   });
+
+  testWidgets('a tab is built when it is first opened', (WidgetTester tester) async {
+    _useTallScreen(tester);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (int retryCount, Object error) => null,
+        overrides: [
+          bdixServersProvider.overrideWith(_EmptyBdixServers.new),
+          torrentEngineProvider.overrideWithValue(FakeTorrentEngine()),
+          trendingAnimeProvider.overrideWith(
+            (ref) async => <MediaModel>[_sample('Sample Anime', MediaType.anime)],
+          ),
+          trendingMoviesProvider.overrideWith(
+            (ref) async => <MediaModel>[_sample('Sample Movie', MediaType.movie)],
+          ),
+          popularSeriesProvider.overrideWith(
+            (ref) async => <MediaModel>[_sample('Sample Series', MediaType.series)],
+          ),
+        ],
+        child: const AniSereApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('No BDIX servers yet.'), findsNothing);
+
+    await tester.tap(find.text('BDIX').first);
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('No BDIX servers yet.'), findsOneWidget);
+  });
 }

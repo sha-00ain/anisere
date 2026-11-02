@@ -72,3 +72,10 @@ headers, and page-to-stream resolving for "Play a link" and `"page": true` sourc
 BDIX tab -> Add server or Find servers: Jellyfin and Emby servers are recognised and searched
 through their API (guest user or the login you enter). BDIX tab menu -> "Check a server" tells
 what an address is (file listing, Jellyfin/Emby, custom website). See `docs/BDIX_SERVERS.md`.
+
+## Phase 6: speed, memory, release
+- Posters are cached on disk (`ImageDiskCache`) and decoded at display size; decoded images are
+  limited to 150 images / 80 MB; BDIX caches and images are dropped on a low-memory warning;
+  tabs are built when first opened. Settings (gear on Home): version, cache sizes, error log.
+- Release pipeline: push a tag `v<version>` -> `.github/workflows/release.yml` builds everything,
+  checks the APKs and publishes a GitHub Release. See `docs/RELEASE.md`.

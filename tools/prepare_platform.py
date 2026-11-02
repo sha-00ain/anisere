@@ -16,6 +16,7 @@ def patch_android() -> None:
     _patch_android_signing()
     _patch_android_manifest()
     _patch_android_cleartext()
+    _patch_android_label()
 
 
 def _patch_android_manifest() -> None:
@@ -33,6 +34,15 @@ def _patch_android_manifest() -> None:
     text = text.replace("<application", permission + "<application", 1)
     path.write_text(text, encoding="utf-8")
     print("android: INTERNET permission added")
+
+
+def _patch_android_label() -> None:
+    """The app name under the icon: AniSere."""
+    path = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+    text = path.read_text(encoding="utf-8")
+    if 'android:label="anisere"' in text:
+        path.write_text(text.replace('android:label="anisere"', 'android:label="AniSere"', 1), encoding="utf-8")
+        print("android: app name set")
 
 
 def _patch_android_cleartext() -> None:
@@ -98,6 +108,25 @@ def _patch_android_signing() -> None:
 MIN_IOS = 13  # media_kit_libs_video needs iOS 13 or newer
 
 
+def _patch_ios_names() -> None:
+    """The app name under the icon: AniSere."""
+    path = pathlib.Path("ios/Runner/Info.plist")
+    if not path.exists():
+        return
+    text = path.read_text(encoding="utf-8")
+    patched = text
+    for key in ("CFBundleDisplayName", "CFBundleName"):
+        patched = re.sub(
+            r"(<key>%s</key>\s*<string>)[^<]*(</string>)" % key,
+            r"\g<1>AniSere\g<2>",
+            patched,
+            count=1,
+        )
+    if patched != text:
+        path.write_text(patched, encoding="utf-8")
+        print("ios: app name set")
+
+
 def _patch_ios_plist() -> None:
     """Allow plain http (BDIX servers) and explain the local network access."""
     path = pathlib.Path("ios/Runner/Info.plist")
@@ -144,6 +173,7 @@ def patch_ios() -> None:
             print("ios: Podfile platform already ok")
 
     _patch_ios_plist()
+    _patch_ios_names()
 
     project = pathlib.Path("ios/Runner.xcodeproj/project.pbxproj")
     if project.exists():
@@ -164,7 +194,17 @@ def patch_ios() -> None:
 
 
 def patch_windows() -> None:
-    print("windows: nothing to patch yet")
+    """The window title: AniSere."""
+    path = pathlib.Path("windows/runner/main.cpp")
+    if not path.exists():
+        print("windows: main.cpp not found, leaving it")
+        return
+    text = path.read_text(encoding="utf-8")
+    if 'L"anisere"' in text:
+        path.write_text(text.replace('L"anisere"', 'L"AniSere"'), encoding="utf-8")
+        print("windows: window title set")
+    else:
+        print("windows: window title already set")
 
 
 def main() -> None:

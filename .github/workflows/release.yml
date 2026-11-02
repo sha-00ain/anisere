@@ -1,0 +1,81 @@
+name: Release
+
+# Push a tag such as v0.8.0 to build everything and publish a GitHub Release.
+# The tag must match the version in pubspec.yaml (0.8.0+9 -> v0.8.0). See docs/RELEASE.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Check the tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VERSION=$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          echo "Tag: $TAG, version in pubspec.yaml: $VERSION"
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "::error::The tag v$TAG does not match the version $VERSION in pubspec.yaml. Change pubspec.yaml (or the tag) and tag again."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build
+    needs: validate
+    uses: ./.github/workflows/build.yml
+    with:
+      build_ios: true
+      require_signing: true
+    secrets: inherit
+    permissions:
+      contents: read
+
+  publish:
+    name: Publish release
+    needs: [validate, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Name the files and write checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.validate.outputs.version }}"
+          mkdir -p out
+          shopt -s nullglob
+          apks=(dist/anisere-android/*.apk)
+          if [ "${#apks[@]}" -eq 0 ]; then
+            echo "::error::No APK was built."
+            exit 1
+          fi
+          for apk in "${apks[@]}"; do
+            abi=$(basename "$apk" .apk)
+            abi=${abi#app-}
+            abi=${abi%-release}
+            cp "$apk" "out/AniSere-v${VERSION}-android-${abi}.apk"
+          done
+          cp dist/anisere-windows/anisere-windows.zip "out/AniSere-v${VERSION}-windows-x64.zip"
+          cp dist/anisere-ios/anisere-unsigned.ipa "out/AniSere-v${VERSION}-ios-unsigned.ipa"
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          ls -l out
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

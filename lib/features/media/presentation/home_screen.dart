@@ -3,6 +3,7 @@ import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/media/presentation/details_screen.dart';
 import 'package:anisere/features/media/presentation/widgets/media_section.dart';
+import 'package:anisere/features/settings/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,6 +18,17 @@ class HomeScreen extends ConsumerWidget {
           'AniSere',
           style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold),
         ),
+        actions: <Widget>[
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext routeContext) => const SettingsScreen(),
+              ),
+            ),
+          ),
+        ],
       ),
       body: ListView(
         children: <Widget>[
