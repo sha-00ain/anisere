@@ -39,7 +39,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!mounted) {
       return;
     }
-    setState(() => _imageBytes = cache.sizeOnDisk());
+    setState(() {
+      _imageBytes = cache.sizeOnDisk();
+    });
     _toast('Freed ${formatBytes(freed)}.');
   }
 
