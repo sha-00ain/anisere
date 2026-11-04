@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:anisere/core/memory/memory_pressure_handler.dart';
 import 'package:anisere/features/bdix/application/bdix_providers.dart';
 import 'package:anisere/features/bdix/data/bdix_searcher.dart';

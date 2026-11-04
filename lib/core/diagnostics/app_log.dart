@@ -1,5 +1,3 @@
-import 'dart:ui' show PlatformDispatcher;
-
 import 'package:flutter/foundation.dart';
 
 /// The last few errors of the app, kept in memory so they can be copied from Settings.

@@ -51,7 +51,6 @@ class MediaSection extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 // Cards that scroll far out of view are released, near ones are prepared.
                 addAutomaticKeepAlives: false,
-                cacheExtent: 300,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 itemCount: list.length,
                 separatorBuilder: (BuildContext context, int index) =>
