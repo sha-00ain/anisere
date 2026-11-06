@@ -3,6 +3,7 @@ import 'package:anisere/core/theme/app_theme.dart';
 import 'package:anisere/core/widgets/error_view.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/media/presentation/widgets/media_card.dart';
+import 'package:anisere/features/media/presentation/widgets/scroll_carousel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,14 +48,8 @@ class MediaSection extends StatelessWidget {
                   ),
                 );
               }
-              return ListView.separated(
-                scrollDirection: Axis.horizontal,
-                // Cards that scroll far out of view are released, near ones are prepared.
-                addAutomaticKeepAlives: false,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+              return ScrollCarousel(
                 itemCount: list.length,
-                separatorBuilder: (BuildContext context, int index) =>
-                    const SizedBox(width: 12),
                 itemBuilder: (BuildContext context, int index) {
                   final MediaModel media = list[index];
                   return MediaCard(media: media, onTap: () => onTap(media));

@@ -79,3 +79,8 @@ what an address is (file listing, Jellyfin/Emby, custom website). See `docs/BDIX
   tabs are built when first opened. Settings (gear on Home): version, cache sizes, error log.
 - Release pipeline: push a tag `v<version>` -> `.github/workflows/release.yml` builds everything,
   checks the APKs and publishes a GitHub Release. See `docs/RELEASE.md`.
+
+## Mouse
+Carousels (Home and Search) can be dragged with the mouse. On Windows, macOS and Linux they also
+have left and right buttons (shown only when there is more to scroll); Shift plus the mouse wheel
+scrolls them too.
