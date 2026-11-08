@@ -78,13 +78,17 @@ void main() {
     expect(find.byTooltip('Scroll right'), findsNothing);
   });
 
-  testWidgets('buttons show by themselves on Windows but not on a phone', (WidgetTester tester) async {
+  testWidgets('buttons show by themselves on Windows', (WidgetTester tester) async {
     await tester.pumpWidget(_app(count: 30, platform: TargetPlatform.windows));
     await _settle(tester);
-    expect(find.byTooltip('Scroll right'), findsOneWidget);
 
+    expect(find.byTooltip('Scroll right'), findsOneWidget);
+  });
+
+  testWidgets('buttons do not show by themselves on a phone', (WidgetTester tester) async {
     await tester.pumpWidget(_app(count: 30, platform: TargetPlatform.android));
     await _settle(tester);
+
     expect(find.byTooltip('Scroll right'), findsNothing);
   });
 }
