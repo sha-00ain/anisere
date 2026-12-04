@@ -15,6 +15,12 @@ dependencies:
   media_kit_video: ^2.0.1
   media_kit_libs_video: ^1.0.7
   shared_preferences: ^2.3.0
+  dtorrent_task_v2: ^0.5.4
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  webview_windows: ^0.4.0
+  path_provider: ^2.1.6
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:
@@ -26,3 +32,4 @@ flutter:
     - assets/bdix_servers.json
     - assets/bdix_catalog.json
     - assets/custom_sources.json
+    - assets/provider_catalog.json

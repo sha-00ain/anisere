@@ -34,6 +34,8 @@ class MediaModel {
     this.year,
     this.episodeCount,
     this.status,
+    this.seasonNumber,
+    this.episodeNumber,
   });
 
   factory MediaModel.fromTmdb(Map<String, dynamic> json, MediaType type) {
@@ -221,10 +223,52 @@ class MediaModel {
   final int? episodeCount;
   final String? status;
 
+  /// Selected episode coordinates for a TV/anime provider request.
+  final int? seasonNumber;
+  final int? episodeNumber;
+
   /// Unique across metadata sources, e.g. `tmdb:movie:603`.
   String get uid => '${source.name}:${type.name}:$sourceId';
 
   MediaRef get ref => (source: source, type: type, id: sourceId);
+
+  MediaModel copyWith({
+    MetadataSource? source,
+    MediaType? type,
+    int? sourceId,
+    String? title,
+    String? originalTitle,
+    List<String>? altTitles,
+    String? overview,
+    String? posterUrl,
+    String? backdropUrl,
+    double? rating,
+    List<String>? genres,
+    int? year,
+    int? episodeCount,
+    String? status,
+    int? seasonNumber,
+    int? episodeNumber,
+  }) {
+    return MediaModel(
+      source: source ?? this.source,
+      type: type ?? this.type,
+      sourceId: sourceId ?? this.sourceId,
+      title: title ?? this.title,
+      originalTitle: originalTitle ?? this.originalTitle,
+      altTitles: altTitles ?? this.altTitles,
+      overview: overview ?? this.overview,
+      posterUrl: posterUrl ?? this.posterUrl,
+      backdropUrl: backdropUrl ?? this.backdropUrl,
+      rating: rating ?? this.rating,
+      genres: genres ?? this.genres,
+      year: year ?? this.year,
+      episodeCount: episodeCount ?? this.episodeCount,
+      status: status ?? this.status,
+      seasonNumber: seasonNumber ?? this.seasonNumber,
+      episodeNumber: episodeNumber ?? this.episodeNumber,
+    );
+  }
 }
 
 String? _firstNonEmpty(List<Object?> values) {

@@ -15,14 +15,16 @@ Future<void> showInspectDialog(BuildContext context) {
 /// "Check a server": opens an address and says what it is (file listing, Jellyfin/Emby, or a
 /// custom website), so you can see why the app does or does not find media on it.
 class InspectDialog extends ConsumerStatefulWidget {
-  const InspectDialog({super.key});
+  const InspectDialog({super.key, this.initialUrl});
+
+  final String? initialUrl;
 
   @override
   ConsumerState<InspectDialog> createState() => _InspectDialogState();
 }
 
 class _InspectDialogState extends ConsumerState<InspectDialog> {
-  final TextEditingController _url = TextEditingController();
+  late final TextEditingController _url = TextEditingController(text: widget.initialUrl ?? '');
   bool _busy = false;
   String? _error;
   String? _report;

@@ -49,6 +49,20 @@ class MediaRepository {
         ],
       );
 
+  Future<List<MediaModel>> popularAnime() => _firstSuccess<List<MediaModel>>(
+        <Future<List<MediaModel>> Function()>[
+          () => anilist.popularAnime(),
+          () => jikan.trendingAnime(),
+        ],
+      );
+
+  Future<List<MediaModel>> seasonalAnime({String? season, int? year}) =>
+      anilist.seasonalAnime(season: season, year: year);
+
+  Future<List<MediaModel>> upcomingAnime() => anilist.upcomingAnime();
+
+  Future<List<MediaModel>> animeByGenre(String genre) => anilist.animeByGenre(genre);
+
   Future<List<MediaModel>> trendingMovies() => tmdb.trendingMovies();
 
   Future<List<MediaModel>> popularSeries() => _firstSuccess<List<MediaModel>>(

@@ -20,8 +20,7 @@ All builds run on GitHub Actions. Nothing is built locally.
 
 ## Player (Phase 3)
 - Video playback uses media_kit (libmpv). The native libraries come with `media_kit_libs_video`.
-- Details -> "Online stream" lets you paste a direct .m3u8/.mp4 link (optional Referer / User-Agent)
-  or play a public test stream. Real provider search arrives in a later phase.
+- The player supports direct .m3u8/.mp4 links, source switching, audio tracks, subtitle tracks and quality selection. Provider-specific search/resolvers are tracked in Settings → Provider integrations.
 - Keyboard on Windows: Space = play/pause, Left/Right = seek 5 s.
 
 ## Android install problems
@@ -29,24 +28,26 @@ Every APK build must be signed with the same keystore (secrets above). If the ph
 APK that was signed with a different key (for example the debug key of an early build), the phone
 shows only "App not installed". Uninstall the old app once, then install.
 
+## Drama and Live TV
+- Drama tab: All Drama, K-Drama, C-Drama, J-Drama and P-Drama filters powered by TMDB discover.
+- TMDB TV details show seasons and episode lists; choosing an episode starts a source lookup using the selected episode title.
+- Live TV loads the public IPTV-org Bangladesh M3U playlist. Channel playback depends on each channel stream being online and compatible.
+
 ## BDIX (Phase 4)
 - BDIX tab: find servers from the built-in catalog, add by hand, scan an address range, or import a JSON list. See `docs/BDIX_SERVERS.md`.
 - Details -> "BDIX server" searches the reachable servers (fastest first). If nothing is found it
   switches to the online stream picker.
 
-## Torrents (Phase 5)
-- Engine: **currently a placeholder.** The `libtorrent_flutter` package could not be built in CI
-  (its prebuilt binaries were not downloadable). See `docs/TORRENT_ENGINE.md` for the reason and
-  how to switch the real engine on. Everything below describes the finished app side.
-- Torrents tab: add a magnet link or a link to a .torrent file, pause, resume, remove (deletes
-  the downloaded files), or tap to play while it downloads.
-- Details -> "Torrent": paste a magnet/.torrent link and it starts playing when buffered.
-- The app has no built-in torrent search or source list. Use it only for content you have the
-  right to use.
-- Licence: `libtorrent_flutter` is GPL-3.0. If you ever distribute the app, the whole app must
-  follow GPL-3.0 terms.
-- Limits: on Android the system may stop the app (and the torrent) when it is in the background.
-  A foreground service is not added yet.
+## Torrents (Phase 5 & Phase 24)
+- Engine: **DartTorrentEngine** (`dtorrent_task_v2` pure Dart) + loopback HTTP Range bridge (`127.0.0.1`) for `media_kit` playback.
+- Torrents tab: add a magnet link, a `.torrent` URL, or a local `.torrent` file; inspect files and set per-file priorities; pause, resume, remove (deletes downloaded files), or tap to stream while it downloads.
+- Details -> "Torrent": paste a magnet/`.torrent` link or local file path and it starts playing when buffered.
+- The app has no built-in torrent search or source list. Use it only for content you have the right to use.
+- Limits: on Android the system may stop the app (and the torrent) when it is in the background. A foreground service is not added yet.
+
+## Download Manager & Offline Library (Phase 22)
+- Accessible from Home, Library, Torrents, Settings, Media Details ("Download"), and the Video Player SourceBar ("Download").
+- Supports priority queuing (`High`, `Normal`, `Low`), configurable concurrency (1–4), pause/resume with HTTP `Range` + `If-Range` verification, automatic exponential-backoff retry on transient errors, subtitle downloading, duplicate detection, orphaned `.part` cache cleanup, and offline playback via `PlayerScreen`.
 
 ## Player diagnostics
 Player -> info button (i): shows the stream address and the player log. "Copy" puts it on the
@@ -54,19 +55,33 @@ clipboard. "Software decoding" restarts the player without GPU video output, whi
 screens on some phones.
 
 ## Sources and the Watch button
-- Details -> **Watch** opens the player with a button per source ([BDIX] [Internet Archive] [custom]).
+- Details -> **Watch** opens the player with a button per source: SERVERS (instant embedded players) and LIBRARY (BDIX, Hindi • Server 3, custom providers). The source that worked last opens first.
   Sources are tried by priority; if one finds nothing, takes too long (default 4 s to find a
   stream, 15 s to start playing) or fails, the next one is used. Tap a button to switch by hand.
-- Built-in sources: BDIX servers and Internet Archive (public domain / Creative Commons).
+- Built-in source registry: BDIX, VidNest, Vixsrc, VidFast, VidLink, VidSrc and Hindi • Server 3 (best-effort direct HTTP). Additional provider endpoints are catalogued under Settings → Provider integrations; resolvers are added only when their request/episode formats are known.
 - Add your own: `docs/ADDING_SOURCES.md` (JSON templates in `assets/custom_sources.json`, or a
   Dart class plus one line in `source_providers.dart`).
 - Metadata: AniList, then Jikan, then Kitsu for anime; TMDB, then TVmaze for series (series work
   without a TMDB key); TMDB for movies.
 
 ## BDIX speed and deep folders
-See `docs/BDIX_SERVERS.md`: nested folder search with year/letter buckets, listing cache,
+See `docs/BDIX_SERVERS.md`: deep folder and HTML-portal crawling with year/letter/numeric-range buckets, GET search forms, embedded media URL extraction, listing cache,
 background warm-up, search started when results or a title page appear, mirrors, browser
 headers, and page-to-stream resolving for "Play a link" and `"page": true` sources.
+
+## FTP media links
+- Direct `ftp://` video URLs can be pasted into **Play a stream** or configured as URL templates
+  in `assets/custom_sources.json`; playback is delegated to libmpv.
+- This does not yet provide FTP folder browsing/search, FTPS, or SFTP. Classic FTP is unencrypted;
+  use only anonymous FTP or a trusted private network. See `docs/FTP_STREAMS.md`.
+
+## Ctent APK compatibility
+- The supplied APK declares CyberFTP, CircleFTP, File Server, FTP Portal, Emby, Jellyfin, Media
+  Site, Anime Site, Website, Unknown and Cloud server types.
+- AniSere's current HTTP directory, portal, Jellyfin/Emby, embed and direct-link support is listed
+  in `docs/CTENT_COMPATIBILITY.md`. CyberFTP/CircleFTP catalog API playback needs the exact
+  authorized server response contract; incomplete decompiled fragments are not treated as a
+  reliable stream API.
 
 ## Jellyfin / Emby servers
 BDIX tab -> Add server or Find servers: Jellyfin and Emby servers are recognised and searched
@@ -84,3 +99,10 @@ what an address is (file listing, Jellyfin/Emby, custom website). See `docs/BDIX
 Carousels (Home and Search) can be dragged with the mouse. On Windows, macOS and Linux they also
 have left and right buttons (shown only when there is more to scroll); Shift plus the mouse wheel
 scrolls them too.
+
+
+## Sowflix reference source compatibility
+- The additional Sowflix APK yielded VidFast, VidLink and VidSrc movie/TV embed URL patterns; these are now registered as provider-owned embed sources.
+- HindiLinks4u / Server 3 is a best-effort direct-HTTP movie adapter. It does not use the APK's third-party Worker or public CORS proxy relays.
+- `dl.vidsrc.vip` is listed as a download-helper reference only, not treated as a verified streaming source.
+- See `docs/SOWFLIX_REFERENCE_AUDIT.md` for the source-by-source evidence and limits.

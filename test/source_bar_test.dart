@@ -39,4 +39,35 @@ void main() {
     expect(session.currentId, 'beta');
     expect(find.text('Files (2)'), findsOneWidget);
   });
+
+  testWidgets('shows Download chip when onDownload is provided and stream is not embed',
+      (WidgetTester tester) async {
+    final FakeSource alpha = FakeSource('alpha', priority: 1, streams: <SourceStream>[fakeStream('a1')]);
+    final SourceSession session = SourceSession(
+      media: demoMedia,
+      providers: <SourceProvider>[alpha],
+    );
+    addTearDown(session.dispose);
+
+    bool tapped = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: Scaffold(
+          body: SourceBar(
+            session: session,
+            onDownload: () => tapped = true,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('alpha'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Download'), findsOneWidget);
+    await tester.tap(find.text('Download'));
+    expect(tapped, isTrue);
+  });
 }

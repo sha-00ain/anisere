@@ -3,9 +3,9 @@ import 'dart:convert';
 enum BdixOrigin { seed, user, scan, imported }
 
 /// What kind of server it is.
-/// - [listing]: plain HTTP directory listings ("Index of /...").
-/// - [mediaServer]: a Jellyfin or Emby server (modern web app with search and a play button).
-///   The app uses its API to search and to get the video address.
+/// - [listing]: generic HTTP file indexes and static/custom website portals. The app crawls
+///   nested folders, same-site pages, GET search forms and embedded media URLs.
+/// - [mediaServer]: a Jellyfin or Emby server. The app uses its API for search and playback.
 enum BdixKind { listing, mediaServer }
 
 /// Returns a canonical `scheme://host[:port]/path/` string, or null when [input] is not a

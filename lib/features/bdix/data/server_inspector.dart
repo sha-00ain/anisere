@@ -124,8 +124,9 @@ Future<ServerReport> inspectServer(http.Client client, Uri uri) async {
     ..add('Search box in the page: ${searchBox ? 'yes' : 'no'}')
     ..add('Scripts on the page: $scripts')
     ..add('')
-    ..add('This is a custom website. The app does not search custom websites by itself.')
-    ..add('If you know the address of a title\'s watch page, add a source with "page": true in')
-    ..add('assets/custom_sources.json (docs/ADDING_SOURCES.md). Copy this report if you ask for help.');
+    ..add('Type: custom website. The BDIX crawler can follow same-site category/watch links,')
+    ..add('GET search forms, and direct media URLs embedded in static HTML pages.')
+    ..add('JavaScript-only sites, POST/API search flows, logins and DRM may still need a dedicated')
+    ..add('site adapter; a browser working does not guarantee the app can reproduce its session.');
   return ServerReport(kind: 'web page', lines: lines);
 }

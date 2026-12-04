@@ -203,4 +203,20 @@ void main() {
     expect((providers[0] as TemplateSourceProvider).isPage, isTrue);
     expect((providers[1] as TemplateSourceProvider).isPage, isFalse);
   });
+  test('direct FTP templates are returned without an HTTP probe', () async {
+    final MockClient client = MockClient((http.Request request) async {
+      fail('FTP URLs must not be sent through the HTTP client');
+    });
+    final TemplateSourceProvider provider = TemplateSourceProvider(
+      id: 'ftp-library',
+      name: 'FTP Library',
+      client: client,
+      urls: const <String>['ftp://media.example.com/Movies/{titleSlug}.mkv'],
+    );
+
+    final List<SourceStream> streams = await provider.resolve(demoMedia);
+    expect(streams, hasLength(1));
+    expect(streams.single.url, 'ftp://media.example.com/Movies/the-matrix.mkv');
+  });
+
 }

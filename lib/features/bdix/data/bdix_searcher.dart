@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:anisere/core/network/browser_headers.dart';
 import 'package:anisere/features/bdix/data/directory_listing.dart';
 import 'package:anisere/features/bdix/data/title_matcher.dart';
 import 'package:anisere/features/bdix/domain/bdix_route.dart';
@@ -34,8 +35,8 @@ class _Scored {
 class BdixSearcher {
   BdixSearcher({
     required this.client,
-    this.maxRequestsPerServer = 40,
-    this.maxDepth = 5,
+    this.maxRequestsPerServer = 180,
+    this.maxDepth = 12,
     this.threshold = 0.75,
     this.maxCategoryFolders = 40,
     this.maxMatchedFolders = 3,
@@ -112,9 +113,9 @@ class BdixSearcher {
     return byUrl.values.toList();
   }
 
-  Future<List<ListingEntry>> _list(Uri dir, _Budget budget) async {
-    final String key = dir.toString();
-    final _CacheEntry? cached = _cache[key];
+  Future<List<ListingEntry>> _list(Uri dir, _Budget budget, {String? searchTerm}) async {
+    final String key = searchTerm == null ? dir.toString() : '$dir|q=${searchTerm.toLowerCase()}';
+    final _CacheEntry? cached = _cache[key] ?? _cache[dir.toString()];
     if (cached != null && DateTime.now().difference(cached.time) < cacheTtl) {
       return cached.entries;
     }
@@ -123,12 +124,12 @@ class BdixSearcher {
     }
     budget.left--;
     try {
-      final http.Response response = await client.get(dir).timeout(listTimeout);
+      final http.Response response = await client.get(dir, headers: browserHeadersFor(dir)).timeout(listTimeout);
       if (response.statusCode != 200) {
         return const <ListingEntry>[];
       }
       final List<ListingEntry> entries =
-          parseDirectoryListing(utf8.decode(response.bodyBytes, allowMalformed: true), dir);
+          parseDirectoryListing(utf8.decode(response.bodyBytes, allowMalformed: true), dir, searchTerm: searchTerm);
       if (_cache.length >= _maxCachedListings) {
         _cache.remove(_cache.keys.first);
       }
@@ -139,8 +140,8 @@ class BdixSearcher {
     }
   }
 
-  Future<List<ListingEntry>> _collectVideos(Uri dir, int depth, _Budget budget) async {
-    final List<ListingEntry> entries = await _list(dir, budget);
+  Future<List<ListingEntry>> _collectVideos(Uri dir, int depth, _Budget budget, String title) async {
+    final List<ListingEntry> entries = await _list(dir, budget, searchTerm: title);
     final List<ListingEntry> videos = <ListingEntry>[
       for (final ListingEntry entry in entries)
         if (!entry.isDirectory && isVideoFileName(entry.name)) entry,
@@ -148,7 +149,7 @@ class BdixSearcher {
     if (depth > 0) {
       for (final ListingEntry entry in entries) {
         if (entry.isDirectory) {
-          videos.addAll(await _collectVideos(entry.uri, depth - 1, budget));
+          videos.addAll(await _collectVideos(entry.uri, depth - 1, budget, title));
         }
       }
     }
@@ -175,7 +176,7 @@ class BdixSearcher {
         if (!visited.add(dir.toString())) {
           continue;
         }
-        final List<ListingEntry> entries = await _list(dir, searchBudget);
+        final List<ListingEntry> entries = await _list(dir, searchBudget, searchTerm: title);
         final List<ListingEntry> subfolders = <ListingEntry>[];
         for (final ListingEntry entry in entries) {
           final double score = matchScore(entry.name, title, year: year);
@@ -198,10 +199,10 @@ class BdixSearcher {
     }
 
     folders.sort((_Scored a, _Scored b) => b.score.compareTo(a.score));
-    final _Budget collectBudget = _Budget(30);
+    final _Budget collectBudget = _Budget(100);
     final List<BdixMatch> results = <BdixMatch>[];
     for (final _Scored folder in folders.take(maxMatchedFolders)) {
-      final List<ListingEntry> videos = await _collectVideos(folder.entry.uri, 3, collectBudget);
+      final List<ListingEntry> videos = await _collectVideos(folder.entry.uri, 5, collectBudget, title);
       for (final ListingEntry video in videos) {
         results.add(_toMatch(server, video, folder.score, latencyMs));
       }
@@ -212,17 +213,27 @@ class BdixSearcher {
     return results;
   }
 
-  /// Which sub-folders to open next. A folder with few sub-folders is a category list: open all.
-  /// A folder with many is a title list or an index: open only the buckets that can hold the
-  /// title (its year, its decade, its first letter).
+  /// Which sub-folders to open next. Small category sets are opened completely. Large sets
+  /// prioritise matching buckets/title folders, then explore unfamiliar names within the budget.
   List<Uri> _foldersToOpen(List<ListingEntry> subfolders, String title, int? year) {
     if (subfolders.length <= maxCategoryFolders) {
       return <Uri>[for (final ListingEntry entry in subfolders) entry.uri];
     }
-    return <Uri>[
+    final List<Uri> matched = <Uri>[
       for (final ListingEntry entry in subfolders)
         if (bucketMatches(entry.name, title, year: year)) entry.uri,
     ];
+    if (matched.isNotEmpty) {
+      return matched;
+    }
+    final List<ListingEntry> ordered = List<ListingEntry>.of(subfolders)
+      ..sort((ListingEntry a, ListingEntry b) {
+        final double sa = matchScore(a.name, title, year: year);
+        final double sb = matchScore(b.name, title, year: year);
+        if (sa != sb) return sb.compareTo(sa);
+        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      });
+    return <Uri>[for (final ListingEntry entry in ordered.take(10)) entry.uri];
   }
 
   BdixMatch _toMatch(BdixServer server, ListingEntry entry, double score, int? latencyMs) {

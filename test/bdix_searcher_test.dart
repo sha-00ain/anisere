@@ -78,6 +78,23 @@ void main() {
     expect(matches.any((BdixMatch m) => m.label.contains('Season 2')), isTrue);
   });
 
+
+  test('searches a modern HTML portal, submits GET search and resolves embedded media', () async {
+    final BdixSearcher searcher = BdixSearcher(
+      client: fakeSite(<String, String>{
+        '10.0.0.5/': '<html><form action="/search" method="get"><input type="search" name="keyword"></form></html>',
+        '10.0.0.5/search': '<html><a href="/watch/film-123">The Matrix (1999)</a></html>',
+        '10.0.0.5/watch/film-123': '<html><video><source src="/streams/matrix.m3u8?token=ok"></video></html>',
+      }),
+    );
+    const BdixServer server = BdixServer(name: 'Portal', baseUrl: 'http://10.0.0.5/');
+    final List<BdixMatch> matches = await searcher.search(
+      server, titles: <String>['The Matrix'], year: 1999,
+    );
+    expect(matches, hasLength(1));
+    expect(matches.single.url, 'http://10.0.0.5/streams/matrix.m3u8?token=ok');
+  });
+
   test('returns nothing when no folder matches', () async {
     final BdixSearcher searcher = BdixSearcher(
       client: fakeSite(<String, String>{

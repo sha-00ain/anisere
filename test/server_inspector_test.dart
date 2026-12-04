@@ -98,7 +98,7 @@ void main() {
     expect(report.lines, contains('Links on the page: 3'));
     expect(report.lines, contains('Search box in the page: yes'));
     expect(report.lines, contains('Scripts on the page: 2'));
-    expect(report.text, contains('does not search custom websites by itself'));
+    expect(report.text, contains('The BDIX crawler can follow same-site category/watch links'));
   });
 
   test('inspectServer says when there is no search box', () async {

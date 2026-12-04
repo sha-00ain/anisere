@@ -11,6 +11,7 @@ import 'package:anisere/features/bdix/domain/bdix_route.dart';
 import 'package:anisere/features/bdix/domain/bdix_server.dart';
 import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
+import 'package:anisere/features/sources/domain/title_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final Provider<BdixStorage> bdixStorageProvider =
@@ -305,10 +306,11 @@ Future<BdixRouteResult> _searchNow(Ref ref, MediaModel media) async {
   return ref.read(bdixRouterProvider).route(
         servers: servers,
         health: health,
-        titles: <String>[media.title, ...media.altTitles],
+        // "One Piece Episode 3" must be searched as "One Piece": folders do not have the episode.
+        titles: <String>{baseTitle(media.title), ...media.altTitles}.toList(),
         year: media.year,
         // Use the answers of the fast servers after 5 seconds, do not wait for slow ones.
-        deadline: const Duration(seconds: 5),
+        deadline: const Duration(seconds: 25),
       );
 }
 

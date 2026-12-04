@@ -109,8 +109,14 @@ class TemplateSourceProvider extends SourceProvider {
 
   Future<bool> _exists(String url) async {
     final Uri? uri = Uri.tryParse(url);
-    if (uri == null || uri.host.isEmpty || (uri.scheme != 'http' && uri.scheme != 'https')) {
+    if (uri == null ||
+        uri.host.isEmpty ||
+        (uri.scheme != 'http' && uri.scheme != 'https' && uri.scheme != 'ftp')) {
       return false;
+    }
+    // libmpv opens direct FTP media URLs itself. FTP has no HTTP HEAD operation.
+    if (uri.scheme == 'ftp') {
+      return true;
     }
     try {
       final http.Response head =

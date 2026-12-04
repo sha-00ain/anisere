@@ -6,7 +6,8 @@ import 'package:anisere/features/torrent/presentation/torrent_play_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Asks for a magnet link or a .torrent link. With [media] it also starts playing it.
+/// Asks for a magnet link, a .torrent URL, or a local .torrent file path.
+/// With [media] it also starts playing it.
 Future<void> showAddTorrentSheet(BuildContext context, {MediaModel? media}) {
   return showModalBottomSheet<void>(
     context: context,
@@ -27,6 +28,7 @@ class AddTorrentSheet extends ConsumerStatefulWidget {
 
 class _AddTorrentSheetState extends ConsumerState<AddTorrentSheet> {
   final TextEditingController _input = TextEditingController();
+  bool _localFileMode = false;
   bool _busy = false;
   String? _error;
 
@@ -45,7 +47,10 @@ class _AddTorrentSheetState extends ConsumerState<AddTorrentSheet> {
       _error = null;
     });
     try {
-      final int id = await ref.read(torrentsProvider.notifier).addSource(_input.text);
+      final TorrentsNotifier notifier = ref.read(torrentsProvider.notifier);
+      final int id = _localFileMode
+          ? await notifier.addLocalTorrentFile(_input.text)
+          : await notifier.addSource(_input.text);
       navigator.pop();
       if (media != null) {
         if (widget.parentContext.mounted) {
@@ -79,9 +84,25 @@ class _AddTorrentSheetState extends ConsumerState<AddTorrentSheet> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Paste a magnet link or a link to a .torrent file. Use it only for content you have '
-            'the right to use. The app has no built-in torrent search.',
+            'Paste a magnet link, a .torrent URL, or a local .torrent file path. Use it only for '
+            'content you have the right to use. The app has no built-in torrent search.',
             style: TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: <Widget>[
+              ChoiceChip(
+                label: const Text('Magnet / URL'),
+                selected: !_localFileMode,
+                onSelected: _busy ? null : (_) => setState(() => _localFileMode = false),
+              ),
+              ChoiceChip(
+                label: const Text('Local .torrent file'),
+                selected: _localFileMode,
+                onSelected: _busy ? null : (_) => setState(() => _localFileMode = true),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           TextField(
@@ -89,9 +110,12 @@ class _AddTorrentSheetState extends ConsumerState<AddTorrentSheet> {
             enabled: !_busy,
             minLines: 1,
             maxLines: 4,
-            keyboardType: TextInputType.url,
+            keyboardType: _localFileMode ? TextInputType.text : TextInputType.url,
             decoration: InputDecoration(
-              labelText: 'Magnet or .torrent link',
+              labelText: _localFileMode
+                  ? 'Local .torrent file path'
+                  : 'Magnet or .torrent link',
+              hintText: _localFileMode ? 'e.g. C:\\Downloads\\video.torrent' : 'magnet:?xt=urn:btih:...',
               errorText: _error,
               border: const OutlineInputBorder(),
             ),

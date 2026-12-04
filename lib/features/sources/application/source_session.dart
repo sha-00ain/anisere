@@ -6,14 +6,29 @@ import 'package:anisere/features/sources/domain/source_models.dart';
 import 'package:flutter/foundation.dart';
 
 /// Keeps track of every source for one title: which are ready, which failed, which one is
-/// playing. Tries sources by priority, switches when one fails or times out, and lets the user
-/// switch by hand.
+/// playing. Opens the remembered primary source first (when there is one), then the instant
+/// sources, then the sources that have to search a server. Switches when one fails or times out
+/// and lets the user switch by hand.
 class SourceSession extends ChangeNotifier {
-  SourceSession({required this.media, required List<SourceProvider> providers})
-      : providers = (providers.where((SourceProvider p) => p.supports(media)).toList()
+  SourceSession({
+    required this.media,
+    required List<SourceProvider> providers,
+    this.preferredId,
+    this.onSourceConfirmed,
+    this.onSourceFailed,
+  }) : providers = (providers.where((SourceProvider p) => p.supports(media)).toList()
           ..sort((SourceProvider a, SourceProvider b) => a.priority.compareTo(b.priority)));
 
   final MediaModel media;
+
+  /// The source that worked last time. It is opened first, so nothing has to be searched.
+  final String? preferredId;
+
+  /// Called with a source id when the user picked it or it played fine: remember it as primary.
+  final void Function(String id)? onSourceConfirmed;
+
+  /// Called with a source id when it could not play: forget it as primary.
+  final void Function(String id)? onSourceFailed;
 
   /// Sources that can have this title, best priority first.
   final List<SourceProvider> providers;
@@ -25,6 +40,8 @@ class SourceSession extends ChangeNotifier {
   final Map<String, Set<int>> _failedStreams = <String, Set<int>>{};
   String? _currentId;
   String? _wantedId;
+  String? _confirmedId;
+  String? _audio;
   int _streamIndex = 0;
   bool _advancing = false;
   bool _disposed = false;
@@ -82,9 +99,31 @@ class SourceSession extends ChangeNotifier {
     _notify();
   }
 
-  /// Tries the sources one after the other, best priority first, and plays the first that works.
+  /// The order sources are tried in without the user choosing: the remembered primary source,
+  /// then instant sources (no search needed), then sources that search a server. Inside each
+  /// group the priority decides.
+  List<SourceProvider> get _autoOrder {
+    final List<SourceProvider> ordered = <SourceProvider>[
+      ...providers.where((SourceProvider p) => p.instant && !p.manualOnly),
+      ...providers.where((SourceProvider p) => !p.instant && !p.manualOnly),
+    ];
+    final String? wanted = preferredId;
+    if (wanted != null) {
+      final int at = ordered.indexWhere((SourceProvider p) => p.id == wanted);
+      if (at > 0) {
+        ordered.insert(0, ordered.removeAt(at));
+      }
+    }
+    return ordered;
+  }
+
+  /// Tries the sources one after the other and plays the first that works. Instant sources are
+  /// prepared at once, so the buttons show them as ready without a search.
   Future<void> autoStart() async {
-    for (final SourceProvider provider in providers) {
+    for (final SourceProvider provider in providers.where((SourceProvider p) => p.instant)) {
+      unawaited(_resolve(provider));
+    }
+    for (final SourceProvider provider in _autoOrder) {
       if (_disposed || _wantedId != null) {
         return;
       }
@@ -114,8 +153,63 @@ class SourceSession extends ChangeNotifier {
       return;
     }
     if (statusOf(id) == SourceStatus.ready) {
-      _setCurrent(id, 0);
+      _setCurrent(id, _indexForAudio(id));
+      _remember(id);
     }
+  }
+
+  /// The stream of [id] that has the audio the user chose last (SUB or DUB), else the first.
+  int _indexForAudio(String id) {
+    final String? wanted = _audio;
+    if (wanted == null) {
+      return 0;
+    }
+    final int at = streamsOf(id).indexWhere((SourceStream s) => s.audio == wanted);
+    return at < 0 ? 0 : at;
+  }
+
+  /// Tells the owner a source is good as the primary one (sources that only open a website are
+  /// never remembered).
+  void _remember(String id) {
+    final bool manual =
+        providers.any((SourceProvider p) => p.id == id && p.manualOnly);
+    if (!manual) {
+      onSourceConfirmed?.call(id);
+    }
+  }
+
+  /// The audio (`sub` or `dub`) of the playing stream, or null.
+  String? get currentAudio {
+    final String? id = _currentId;
+    if (id == null) {
+      return null;
+    }
+    final List<SourceStream> streams = streamsOf(id);
+    return _streamIndex < streams.length ? streams[_streamIndex].audio : null;
+  }
+
+  /// Switches to the SUB or DUB stream of the current source.
+  void selectAudio(String audio) {
+    final String? id = _currentId;
+    if (id == null) {
+      return;
+    }
+    final int at = streamsOf(id).indexWhere((SourceStream s) => s.audio == audio);
+    if (at >= 0) {
+      _audio = audio;
+      selectStream(at);
+    }
+  }
+
+  /// The current source loaded and kept going without an error: remember it as the primary
+  /// source, so the next title opens it straight away.
+  void confirmCurrent() {
+    final String? id = _currentId;
+    if (id == null || _confirmedId == id) {
+      return;
+    }
+    _confirmedId = id;
+    _remember(id);
   }
 
   /// The user picked another file or episode of the current source.
@@ -165,8 +259,9 @@ class SourceSession extends ChangeNotifier {
     try {
       _status[failedId] = SourceStatus.failed;
       _errors[failedId] = 'Playback failed';
+      onSourceFailed?.call(failedId);
       _notify();
-      for (final SourceProvider provider in providers) {
+      for (final SourceProvider provider in _autoOrder) {
         if (statusOf(provider.id) == SourceStatus.failed) {
           continue;
         }

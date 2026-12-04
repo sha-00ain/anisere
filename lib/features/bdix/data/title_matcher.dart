@@ -70,6 +70,7 @@ final RegExp _decadeFolder = RegExp(r'^((?:19|20)\d)0s$', caseSensitive: false);
 final RegExp _yearRangeFolder = RegExp(r'^((?:19|20)\d{2})\s*[-\u2013\u2014]\s*((?:19|20)\d{2})$');
 final RegExp _letterFolder = RegExp(r'^[A-Za-z0-9]$');
 final RegExp _letterRangeFolder = RegExp(r'^([A-Za-z0-9])\s*[-\u2013\u2014]\s*([A-Za-z0-9])$');
+final RegExp _numericRangeFolder = RegExp(r'^(\d+)\s*[-\u2013\u2014]\s*(\d+)$');
 final RegExp _firstAlnum = RegExp(r'[A-Za-z0-9]');
 
 /// The characters a title may be filed under: its first letter or digit, and the first one after
@@ -116,6 +117,15 @@ bool bucketMatches(String folder, String title, {int? year}) {
     final String low = range.group(1)!.toLowerCase();
     final String high = range.group(2)!.toLowerCase();
     return chars.any((String c) => c.compareTo(low) >= 0 && c.compareTo(high) <= 0);
+  }
+  final Match? numericRange = _numericRangeFolder.firstMatch(name);
+  if (numericRange != null) {
+    final int low = int.parse(numericRange.group(1)!);
+    final int high = int.parse(numericRange.group(2)!);
+    final Match? firstNumber = RegExp(r'\d+').firstMatch(title);
+    final int? leadingNumber = firstNumber == null ? null : int.tryParse(firstNumber.group(0)!);
+    return (year != null && year >= low && year <= high) ||
+        (leadingNumber != null && leadingNumber >= low && leadingNumber <= high);
   }
   return false;
 }

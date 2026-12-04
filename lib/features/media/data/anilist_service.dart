@@ -27,6 +27,46 @@ query ($page: Int, $perPage: Int) {
 }
 ''';
 
+const String _popularQuery = r'''
+query ($page: Int, $perPage: Int) {
+  Page(page: $page, perPage: $perPage) {
+    media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) {
+''' + _mediaFields + '''
+    }
+  }
+}
+''';
+
+const String _seasonalQuery = r'''
+query ($season: MediaSeason, $seasonYear: Int, $perPage: Int) {
+  Page(page: 1, perPage: $perPage) {
+    media(type: ANIME, season: $season, seasonYear: $seasonYear, sort: POPULARITY_DESC, isAdult: false) {
+''' + _mediaFields + '''
+    }
+  }
+}
+''';
+
+const String _upcomingQuery = r'''
+query ($perPage: Int) {
+  Page(page: 1, perPage: $perPage) {
+    media(type: ANIME, status: NOT_YET_RELEASED, sort: POPULARITY_DESC, isAdult: false) {
+''' + _mediaFields + '''
+    }
+  }
+}
+''';
+
+const String _genreQuery = r'''
+query ($genre: String, $perPage: Int) {
+  Page(page: 1, perPage: $perPage) {
+    media(type: ANIME, genre: $genre, sort: POPULARITY_DESC, isAdult: false) {
+''' + _mediaFields + '''
+    }
+  }
+}
+''';
+
 const String _searchQuery = r'''
 query ($search: String, $perPage: Int) {
   Page(page: 1, perPage: $perPage) {
@@ -57,6 +97,33 @@ class AniListService {
 
   Future<List<MediaModel>> trendingAnime({int perPage = 20}) =>
       _page(_trendingQuery, <String, Object?>{'page': 1, 'perPage': perPage});
+
+  Future<List<MediaModel>> popularAnime({int perPage = 20}) =>
+      _page(_popularQuery, <String, Object?>{'page': 1, 'perPage': perPage});
+
+  Future<List<MediaModel>> seasonalAnime({String? season, int? year, int perPage = 20}) {
+    final DateTime now = DateTime.now();
+    final String currentSeason = season ?? _calculateCurrentSeason(now.month);
+    final int currentYear = year ?? now.year;
+    return _page(_seasonalQuery, <String, Object?>{
+      'season': currentSeason,
+      'seasonYear': currentYear,
+      'perPage': perPage,
+    });
+  }
+
+  Future<List<MediaModel>> upcomingAnime({int perPage = 20}) =>
+      _page(_upcomingQuery, <String, Object?>{'perPage': perPage});
+
+  Future<List<MediaModel>> animeByGenre(String genre, {int perPage = 20}) =>
+      _page(_genreQuery, <String, Object?>{'genre': genre, 'perPage': perPage});
+
+  static String _calculateCurrentSeason(int month) {
+    if (month >= 1 && month <= 3) return 'WINTER';
+    if (month >= 4 && month <= 6) return 'SPRING';
+    if (month >= 7 && month <= 9) return 'SUMMER';
+    return 'FALL';
+  }
 
   Future<List<MediaModel>> searchAnime(String query, {int perPage = 20}) =>
       _page(_searchQuery, <String, Object?>{'search': query, 'perPage': perPage});

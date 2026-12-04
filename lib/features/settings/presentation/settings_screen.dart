@@ -1,10 +1,14 @@
 import 'package:anisere/core/cache/image_cache_providers.dart';
 import 'package:anisere/core/cache/image_disk_cache.dart';
 import 'package:anisere/core/config/app_config.dart';
+import 'package:anisere/core/config/tmdb_key_store.dart';
+import 'package:anisere/core/widgets/tmdb_key_dialog.dart';
 import 'package:anisere/core/diagnostics/app_log.dart';
 import 'package:anisere/core/theme/app_theme.dart';
 import 'package:anisere/core/utils/format_bytes.dart';
 import 'package:anisere/features/bdix/application/bdix_providers.dart';
+import 'package:anisere/features/downloads/presentation/downloads_screen.dart';
+import 'package:anisere/features/sources/presentation/provider_directory_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,6 +75,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: const Text('Version'),
             subtitle: const Text(AppConfig.appVersion),
           ),
+          ListTile(
+            leading: const Icon(Icons.key_rounded),
+            title: const Text('TMDB API key'),
+            subtitle: Text(
+              ref.watch(tmdbApiKeyProvider).isEmpty ? 'Not set: movies, series and dramas will not load' : 'Set',
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+            trailing: TextButton(
+              onPressed: () => showTmdbKeyDialog(context, ref),
+              child: Text(ref.watch(tmdbApiKeyProvider).isEmpty ? 'Add' : 'Change'),
+            ),
+          ),
           const Divider(height: 1),
           FutureBuilder<int>(
             future: _imageBytes,
@@ -95,6 +111,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               style: TextStyle(color: AppColors.textSecondary),
             ),
             trailing: TextButton(onPressed: _clearBdix, child: const Text('Clear')),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.hub_outlined),
+            title: const Text('Provider integrations'),
+            subtitle: const Text('Playable embeds, API references and live TV sources'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProviderDirectoryScreen())),
+          ),
+          ListTile(
+            leading: const Icon(Icons.download_for_offline_outlined),
+            title: const Text('Downloads & offline storage'),
+            subtitle: const Text('Queue, offline library, folder and concurrency'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DownloadsScreen())),
           ),
           const Divider(height: 1),
           ListTile(

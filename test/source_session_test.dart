@@ -209,4 +209,161 @@ void main() {
 
     expect(session.currentId, 'b');
   });
+
+  test('an instant source opens before a slower one, whatever the priorities are', () async {
+    final FakeSource search = FakeSource('search', priority: 1, streams: <SourceStream>[fakeStream('s1')]);
+    final FakeSource embed = FakeSource(
+      'embed',
+      priority: 50,
+      instant: true,
+      streams: <SourceStream>[fakeStream('e1')],
+    );
+    final SourceSession session = SourceSession(media: demoMedia, providers: <SourceProvider>[search, embed]);
+    addTearDown(session.dispose);
+
+    await session.autoStart();
+
+    expect(session.currentId, 'embed');
+    expect(search.calls, 0);
+  });
+
+  test('the remembered primary source opens first', () async {
+    final FakeSource a = FakeSource('a', priority: 1, instant: true, streams: <SourceStream>[fakeStream('a1')]);
+    final FakeSource b = FakeSource('b', priority: 2, instant: true, streams: <SourceStream>[fakeStream('b1')]);
+    final SourceSession session = SourceSession(
+      media: demoMedia,
+      providers: <SourceProvider>[a, b],
+      preferredId: 'b',
+    );
+    addTearDown(session.dispose);
+
+    await session.autoStart();
+
+    expect(session.currentId, 'b');
+  });
+
+  test('an unknown primary source is ignored', () async {
+    final FakeSource a = FakeSource('a', priority: 1, instant: true, streams: <SourceStream>[fakeStream('a1')]);
+    final SourceSession session = SourceSession(
+      media: demoMedia,
+      providers: <SourceProvider>[a],
+      preferredId: 'gone',
+    );
+    addTearDown(session.dispose);
+
+    await session.autoStart();
+
+    expect(session.currentId, 'a');
+  });
+
+  test('a failed instant source hands over to the next instant source before a search source', () async {
+    final FakeSource first = FakeSource('first', priority: 10, instant: true, streams: <SourceStream>[fakeStream('f1')]);
+    final FakeSource second = FakeSource('second', priority: 20, instant: true, streams: <SourceStream>[fakeStream('g1')]);
+    final FakeSource search = FakeSource('search', priority: 5, streams: <SourceStream>[fakeStream('s1')]);
+    final SourceSession session = SourceSession(
+      media: demoMedia,
+      providers: <SourceProvider>[search, first, second],
+    );
+    addTearDown(session.dispose);
+    await session.autoStart();
+    expect(session.currentId, 'first');
+
+    await session.reportFailure();
+
+    expect(session.currentId, 'second');
+    expect(search.calls, 0);
+  });
+
+  test('a picked source and a confirmed source are reported, a failed one is reported too', () async {
+    final List<String> confirmed = <String>[];
+    final List<String> failed = <String>[];
+    final FakeSource a = FakeSource('a', priority: 1, instant: true, streams: <SourceStream>[fakeStream('a1')]);
+    final FakeSource b = FakeSource('b', priority: 2, instant: true, streams: <SourceStream>[fakeStream('b1')]);
+    final SourceSession session = SourceSession(
+      media: demoMedia,
+      providers: <SourceProvider>[a, b],
+      onSourceConfirmed: confirmed.add,
+      onSourceFailed: failed.add,
+    );
+    addTearDown(session.dispose);
+    await session.autoStart();
+    expect(confirmed, isEmpty);
+
+    session.confirmCurrent();
+    session.confirmCurrent();
+    expect(confirmed, <String>['a']);
+
+    await session.select('b');
+    expect(confirmed, <String>['a', 'b']);
+
+    await session.reportFailure();
+    expect(failed, <String>['b']);
+  });
+
+  test('a source that only opens a website is never opened by itself or remembered', () async {
+    final List<String> confirmed = <String>[];
+    final FakeSource site = FakeSource(
+      'site',
+      priority: 1,
+      instant: true,
+      manualOnly: true,
+      streams: <SourceStream>[fakeStream('s1')],
+    );
+    final FakeSource player = FakeSource(
+      'player',
+      priority: 9,
+      instant: true,
+      streams: <SourceStream>[fakeStream('p1')],
+    );
+    final SourceSession session = SourceSession(
+      media: demoMedia,
+      providers: <SourceProvider>[site, player],
+      onSourceConfirmed: confirmed.add,
+    );
+    addTearDown(session.dispose);
+
+    await session.autoStart();
+    expect(session.currentId, 'player');
+
+    await session.select('site');
+    expect(session.currentId, 'site');
+    session.confirmCurrent();
+    expect(confirmed, isEmpty);
+  });
+
+  test('SUB and DUB streams of one source can be switched', () async {
+    final FakeSource source = FakeSource(
+      'a',
+      priority: 1,
+      instant: true,
+      streams: const <SourceStream>[
+        SourceStream(label: 'Sub', url: 'https://x/sub', isEmbed: true, audio: 'sub'),
+        SourceStream(label: 'Dub', url: 'https://x/dub', isEmbed: true, audio: 'dub'),
+      ],
+    );
+    final SourceSession session = SourceSession(media: demoMedia, providers: <SourceProvider>[source]);
+    addTearDown(session.dispose);
+    await session.autoStart();
+
+    expect(session.currentAudio, 'sub');
+
+    session.selectAudio('dub');
+    expect(session.currentAudio, 'dub');
+    expect(session.currentStream?.url, 'https://x/dub');
+  });
+
+  test('the chosen audio is kept when another source is picked', () async {
+    SourceStream sub(String url) => SourceStream(label: 'Sub', url: url, audio: 'sub');
+    SourceStream dub(String url) => SourceStream(label: 'Dub', url: url, audio: 'dub');
+    final FakeSource a = FakeSource('a', priority: 1, instant: true, streams: <SourceStream>[sub('https://a/sub'), dub('https://a/dub')]);
+    final FakeSource b = FakeSource('b', priority: 2, instant: true, streams: <SourceStream>[sub('https://b/sub'), dub('https://b/dub')]);
+    final SourceSession session = SourceSession(media: demoMedia, providers: <SourceProvider>[a, b]);
+    addTearDown(session.dispose);
+    await session.autoStart();
+    session.selectAudio('dub');
+
+    await session.select('b');
+
+    expect(session.currentStream?.url, 'https://b/dub');
+  });
 }

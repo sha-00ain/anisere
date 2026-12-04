@@ -1,28 +1,35 @@
 # Torrent engine
 
 The app talks to torrents through the `TorrentEngine` interface
-(`lib/features/torrent/data/torrent_engine.dart`). The file
-`lib/features/torrent/data/libtorrent_engine.dart` is currently a **placeholder**: adding a
-torrent shows "Torrent support is not included in this build yet." Everything else (Torrents tab,
-play dialog, controller, tests) is finished and uses the interface.
+(`lib/features/torrent/data/torrent_engine.dart`).
 
-## Why
-The package `libtorrent_flutter` 2.0.0 downloads its native files from a GitHub release at build
-time. In CI that download answered with an HTTP error for every platform, the package then tried
-to build libtorrent from source, and that fails without OpenSSL/Boost:
+## Active implementation: `DartTorrentEngine`
 
-- Android: `fatal error: 'openssl/err.h' file not found`
-- Windows: `Could not find a package configuration file provided by "LibtorrentRasterbar"`
+Production builds use `DartTorrentEngine` (`lib/features/torrent/data/dart_torrent_engine.dart`),
+a pure-Dart BitTorrent engine backed by `dtorrent_task_v2` and a loopback-only (`127.0.0.1`)
+HTTP Range streaming bridge (`lib/features/torrent/data/torrent_http_bridge.dart`):
 
-## Switch the real engine on later
-1. Open https://github.com/ayman708-UX/libtorrent_flutter/releases in a browser. Check that the
-   release of the version you want has files such as `android-native-lib-arm64-v8a.zip` and a
-   Windows zip. If the release is empty or missing, the package cannot build in CI.
-2. Add to `pubspec.yaml` under dependencies, with an exact version that has release files
-   (for example `libtorrent_flutter: 1.9.9`).
-3. Replace the content of `lib/features/torrent/data/libtorrent_engine.dart` with
-   `docs/torrent/libtorrent_engine.dart.txt` (written for version 2.0.0; check the API of the
-   version you pick, `StreamInfo.bufferPct` for example is 0 to 1 in 2.0.0).
-4. Push and read the Android and Windows build logs.
+- Supports magnet links, `.torrent` URLs, and local `.torrent` files.
+- Fetches magnet metadata and discovers peers via embedded trackers and public trackers.
+- Lists files, allows per-file priority (`Skip`, `Low`, `Normal`, `High`), and picks the largest
+  video file or a user-selected file for streaming.
+- Uses sequential piece selection (`SequentialConfig.forVideoStreaming()`) plus initial/tail
+  (MP4 `moov` atom) and seek-driven piece prioritization.
+- Serves local HTTP `GET`/`HEAD` and `206 Partial Content` Range requests to `media_kit` using a
+  per-session random token on `127.0.0.1`.
+- Syncs streamable torrent files into `DownloadManager` so completed files appear in the Offline
+  Library alongside HTTP/BDIX downloads.
 
-The package is GPL-3.0.
+## Why `libtorrent_flutter` is not used
+
+The native `libtorrent_flutter` package could not build in CI because its prebuilt native
+release binaries were unavailable and building from source fails without OpenSSL/Boost.
+`lib/features/torrent/data/libtorrent_engine.dart` remains only as an unused fallback/test
+reference (`unavailable_torrent_engine_test.dart`).
+
+## Known limitations
+
+- On Android, background OS restrictions may pause or stop active torrents when the app is
+  backgrounded (a foreground service is not yet implemented).
+- Pure-Dart `dtorrent_task_v2` throughput and peer-discovery speed depend on peer availability
+  and network conditions (NAT/firewall).

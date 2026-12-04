@@ -1,3 +1,13 @@
+enum TorrentFilePriority {
+  skip('Skip'),
+  low('Low'),
+  normal('Normal'),
+  high('High');
+
+  const TorrentFilePriority(this.label);
+  final String label;
+}
+
 /// State of one torrent, independent of the native engine.
 class TorrentStatus {
   const TorrentStatus({
@@ -15,6 +25,8 @@ class TorrentStatus {
     this.isFinished = false,
     this.hasMetadata = false,
     this.error,
+    this.savePath,
+    this.infoHash,
   });
 
   final int id;
@@ -35,16 +47,26 @@ class TorrentStatus {
   /// True once the file list is known.
   final bool hasMetadata;
   final String? error;
+  final String? savePath;
+  final String? infoHash;
 
   TorrentStatus copyWith({
     String? name,
     String? stateLabel,
     double? progress,
     int? downloadRate,
+    int? uploadRate,
+    int? totalDone,
+    int? totalWanted,
     int? peers,
+    int? seeds,
     bool? isPaused,
+    bool? isFinished,
     bool? hasMetadata,
     String? error,
+    bool clearError = false,
+    String? savePath,
+    String? infoHash,
   }) {
     return TorrentStatus(
       id: id,
@@ -52,15 +74,17 @@ class TorrentStatus {
       stateLabel: stateLabel ?? this.stateLabel,
       progress: progress ?? this.progress,
       downloadRate: downloadRate ?? this.downloadRate,
-      uploadRate: uploadRate,
-      totalDone: totalDone,
-      totalWanted: totalWanted,
+      uploadRate: uploadRate ?? this.uploadRate,
+      totalDone: totalDone ?? this.totalDone,
+      totalWanted: totalWanted ?? this.totalWanted,
       peers: peers ?? this.peers,
-      seeds: seeds,
+      seeds: seeds ?? this.seeds,
       isPaused: isPaused ?? this.isPaused,
-      isFinished: isFinished,
+      isFinished: isFinished ?? this.isFinished,
       hasMetadata: hasMetadata ?? this.hasMetadata,
-      error: error ?? this.error,
+      error: clearError ? null : (error ?? this.error),
+      savePath: savePath ?? this.savePath,
+      infoHash: infoHash ?? this.infoHash,
     );
   }
 }
@@ -71,6 +95,9 @@ class TorrentFileEntry {
     required this.name,
     required this.size,
     required this.isStreamable,
+    this.priority = TorrentFilePriority.normal,
+    this.downloadedBytes = 0,
+    this.path,
   });
 
   final int index;
@@ -79,6 +106,19 @@ class TorrentFileEntry {
 
   /// True for files the engine can stream (video files).
   final bool isStreamable;
+  final TorrentFilePriority priority;
+  final int downloadedBytes;
+  final String? path;
+
+  bool get isSubtitle {
+    final String lower = name.toLowerCase();
+    return lower.endsWith('.srt') ||
+        lower.endsWith('.vtt') ||
+        lower.endsWith('.ass') ||
+        lower.endsWith('.ssa');
+  }
+
+  double get progress => size > 0 ? (downloadedBytes / size).clamp(0.0, 1.0) : 0.0;
 }
 
 /// A running stream. [url] is a local `http://127.0.0.1:port/...` address for the player.
@@ -92,6 +132,7 @@ class TorrentStreamStatus {
     this.bufferFraction = 0,
     this.downloadRate = 0,
     this.peers = 0,
+    this.error,
   });
 
   final int streamId;
@@ -106,4 +147,5 @@ class TorrentStreamStatus {
   final double bufferFraction;
   final int downloadRate;
   final int peers;
+  final String? error;
 }

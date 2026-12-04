@@ -1,7 +1,7 @@
 # Adding a source (step by step, VS Code)
 
 A "source" is a place the player can get a video from. The player shows one button per source
-under the video ([BDIX] [Internet Archive] [My NAS] ...). It tries them by priority, moves to the
+under the video ([BDIX] [custom source] [My NAS] ...). It tries them by priority, moves to the
 next one when a source finds nothing, takes longer than its time limit, or cannot play, and you
 can tap any button yourself to switch.
 
@@ -18,7 +18,7 @@ work in this player.
 | `lib/features/sources/domain/source_models.dart` | The `SourceProvider` interface (read it once, do not edit). |
 | `lib/features/sources/data/<your_source>.dart` | Way B: your own source class (new file). |
 | `lib/features/sources/application/source_providers.dart` | The registry. One line per source. |
-| `lib/features/sources/data/internet_archive_source.dart` | A complete real example to copy from. |
+| `lib/features/sources/data/template_source.dart` | A configurable URL-template source example. |
 | `test/<your_source>_test.dart` | Optional test (new file). |
 
 ## Way A: no code, only `assets/custom_sources.json`
@@ -49,7 +49,7 @@ own server.
 ```
 
 Fields: `id` (unique, required), `urls` (required, one or more templates), `name` (button text),
-`priority` (lower is tried first; BDIX is 10, Internet Archive is 20, default 50),
+`priority` (lower is tried first; BDIX is 10, custom sources use their configured priority),
 `timeoutSeconds` (default 6), `types` (`movie`, `series`, `anime`; leave out for all),
 `headers` (sent with every request, for example `{"Authorization": "Bearer ..."}`).
 
@@ -142,7 +142,6 @@ The list now looks like this:
 ```dart
   return <SourceProvider>[
     BdixSourceProvider(route: (MediaModel media) => _routeBdix(ref, media)),
-    InternetArchiveSourceProvider(service: InternetArchiveService(client: client)),
     MyServerSource(client: client),
     ...custom,
   ];
@@ -178,3 +177,6 @@ while you type. If not, the Actions log shows the same errors (copy the failing 
 - A server that needs a Referer or a login: add `headers` (Way A) or `headers:` in `SourceStream` (Way B).
 - Plain `http://` addresses are allowed in this app.
 - Test the address alone with Details -> "Play a link" before building a source around it.
+
+
+Direct `ftp://` media-file URLs are also accepted in non-page URL templates. They are handed directly to libmpv without an HTTP availability probe; FTP directory browsing/search is not implemented. See `FTP_STREAMS.md` for security limitations.

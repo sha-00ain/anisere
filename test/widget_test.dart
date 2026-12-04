@@ -2,6 +2,9 @@ import 'package:anisere/app.dart';
 import 'package:anisere/core/network/api_exception.dart';
 import 'package:anisere/features/bdix/application/bdix_providers.dart';
 import 'package:anisere/features/bdix/domain/bdix_server.dart';
+import 'package:anisere/features/live_tv/data/live_tv_controller.dart';
+import 'package:anisere/features/personalization/application/personalization_providers.dart';
+import 'package:anisere/features/personalization/domain/personalization_models.dart';
 import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/torrent/application/torrent_providers.dart';
@@ -28,6 +31,25 @@ MediaModel _sample(String title, MediaType type) {
   );
 }
 
+/// Every row of Home that a test does not care about answers with an empty list, so nothing
+/// reaches the network.
+List<dynamic> _quietHome() {
+  return <dynamic>[
+    bdixServersProvider.overrideWith(_EmptyBdixServers.new),
+    torrentEngineProvider.overrideWithValue(FakeTorrentEngine()),
+    liveTvAutoStartProvider.overrideWithValue(false),
+    heroItemsProvider.overrideWith((ref) async => <MediaModel>[]),
+    continueWatchingProvider.overrideWith((ref) async => <LibraryItem>[]),
+    popularAnimeProvider.overrideWith((ref) async => <MediaModel>[]),
+    seasonalAnimeProvider.overrideWith((ref) async => <MediaModel>[]),
+    upcomingAnimeProvider.overrideWith((ref) async => <MediaModel>[]),
+    popularMoviesProvider.overrideWith((ref) async => <MediaModel>[]),
+    topRatedMoviesProvider.overrideWith((ref) async => <MediaModel>[]),
+    topRatedSeriesProvider.overrideWith((ref) async => <MediaModel>[]),
+    dramaByCountryProvider.overrideWith((ref, country) async => <MediaModel>[]),
+  ];
+}
+
 void _useTallScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(800, 1800);
   tester.view.devicePixelRatio = 1.0;
@@ -36,7 +58,7 @@ void _useTallScreen(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('home shows the three carousels and the bottom navigation', (
+  testWidgets('home shows the main carousels and the bottom navigation', (
     WidgetTester tester,
   ) async {
     _useTallScreen(tester);
@@ -45,8 +67,7 @@ void main() {
       ProviderScope(
         retry: (int retryCount, Object error) => null,
         overrides: [
-          bdixServersProvider.overrideWith(_EmptyBdixServers.new),
-          torrentEngineProvider.overrideWithValue(FakeTorrentEngine()),
+          ..._quietHome(),
           trendingAnimeProvider.overrideWith(
             (ref) async => <MediaModel>[_sample('Sample Anime', MediaType.anime)],
           ),
@@ -71,8 +92,9 @@ void main() {
     expect(find.text('Sample Series'), findsOneWidget);
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Search'), findsWidgets);
-    expect(find.text('BDIX'), findsWidgets);
-    expect(find.text('Torrents'), findsWidgets);
+    expect(find.text('Drama'), findsWidgets);
+    expect(find.text('Live TV'), findsWidgets);
+    expect(find.text('Library'), findsWidgets);
   });
 
   testWidgets('a failing section shows its error message and a retry button', (
@@ -84,8 +106,7 @@ void main() {
       ProviderScope(
         retry: (int retryCount, Object error) => null,
         overrides: [
-          bdixServersProvider.overrideWith(_EmptyBdixServers.new),
-          torrentEngineProvider.overrideWithValue(FakeTorrentEngine()),
+          ..._quietHome(),
           trendingAnimeProvider.overrideWith(
             (ref) async => <MediaModel>[_sample('Sample Anime', MediaType.anime)],
           ),
@@ -115,8 +136,7 @@ void main() {
       ProviderScope(
         retry: (int retryCount, Object error) => null,
         overrides: [
-          bdixServersProvider.overrideWith(_EmptyBdixServers.new),
-          torrentEngineProvider.overrideWithValue(FakeTorrentEngine()),
+          ..._quietHome(),
           trendingAnimeProvider.overrideWith(
             (ref) async => <MediaModel>[_sample('Sample Anime', MediaType.anime)],
           ),
@@ -135,7 +155,7 @@ void main() {
 
     expect(find.text('No BDIX servers yet.'), findsNothing);
 
-    await tester.tap(find.text('BDIX').first);
+    await tester.tap(find.byTooltip('BDIX servers'));
     await tester.pump();
     await tester.pump();
 

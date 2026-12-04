@@ -65,4 +65,9 @@ void main() {
     expect(bucketMatches('0-9', 'Matrix'), isFalse);
     expect(bucketMatches('Hindi', 'The Matrix', year: 1999), isFalse);
   });
+
+  test('matches numeric category ranges such as 0-10', () {
+    expect(bucketMatches('0-10', '7 Samurai'), isTrue);
+    expect(bucketMatches('0-10', 'The Matrix'), isFalse);
+  });
 }

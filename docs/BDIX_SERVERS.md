@@ -84,3 +84,22 @@ ADDING_SOURCES.md).
 A background WebView that listens to the page's network requests (for pages that build the video
 address with JavaScript) is not included: it needs a WebView plugin with its own native build.
 `PageResolver` (`lib/features/sources/data/page_resolver.dart`) is the place where it would plug in.
+
+
+## Deep search and modern BDIX websites
+
+The BDIX crawler supports two broad layouts:
+
+1. **File/folder indexes** (Apache/nginx/Python-style listings): it crawls nested folders and
+   prioritises year, decade, letter, letter-range and numeric-range buckets. It does not assume
+   folder names are standard; unfamiliar category names are still explored within a per-server
+   request budget. Examples include `A-D`, `E-K`, `0-10`, `2000-2020`, and ISP-specific labels.
+2. **Static/HTML website portals**: it follows same-origin category and watch-page links, submits
+   detected GET search forms using the requested title, and extracts direct media URLs from
+   anchors, `<video>/<source>` attributes and common inline `file`/`url` values. Browser-like
+   User-Agent and Referer headers are sent for server probes and listing/page requests.
+
+The crawler caches pages and bounds depth/request counts to avoid unbounded crawling. A modern
+site that builds its catalogue only in JavaScript, uses POST-only search, requires a browser login,
+short-lived signed API calls, CAPTCHA or DRM needs a site-specific adapter; plain HTTP crawling
+cannot reproduce a full interactive browser session. Jellyfin/Emby remain handled by their APIs.

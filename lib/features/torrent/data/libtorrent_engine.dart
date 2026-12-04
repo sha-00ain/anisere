@@ -4,9 +4,8 @@ import 'package:anisere/core/network/api_exception.dart';
 import 'package:anisere/features/torrent/data/torrent_engine.dart';
 import 'package:anisere/features/torrent/domain/torrent_models.dart';
 
-/// Placeholder engine used while the native `libtorrent_flutter` package is not part of the
-/// build (its prebuilt binaries could not be downloaded in CI). Adding a torrent shows a clear
-/// message instead of crashing. To switch the real engine on, see `docs/TORRENT_ENGINE.md`.
+/// Placeholder engine kept for reference/tests if native `libtorrent_flutter` is unavailable.
+/// Active production builds use [DartTorrentEngine] (`lib/features/torrent/data/dart_torrent_engine.dart`).
 class LibtorrentEngine implements TorrentEngine {
   static const String unavailableMessage = 'Torrent support is not included in this build yet.';
 
@@ -38,9 +37,18 @@ class LibtorrentEngine implements TorrentEngine {
   List<TorrentFileEntry> files(int torrentId) => const <TorrentFileEntry>[];
 
   @override
+  void setFilePriority(int torrentId, int fileIndex, TorrentFilePriority priority) {}
+
+  @override
+  String? fileSavePath(int torrentId, int fileIndex) => null;
+
+  @override
   TorrentStreamStatus startStream(int torrentId, {int fileIndex = -1}) {
     throw StateError(unavailableMessage);
   }
+
+  @override
+  void seekStream(int streamId, int bytePosition) {}
 
   @override
   void stopStream(int streamId) {}

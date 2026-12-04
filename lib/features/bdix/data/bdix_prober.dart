@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:anisere/core/network/browser_headers.dart';
 import 'package:anisere/core/utils/task_pool.dart';
 import 'package:anisere/features/bdix/domain/bdix_probe_result.dart';
 import 'package:anisere/features/bdix/domain/bdix_server.dart';
@@ -49,27 +50,43 @@ class BdixProber {
     final Duration? second = await connect(server.host, server.port, connectTimeout);
     final Duration best = (second != null && second < first) ? second : first;
 
-    final http.Response response;
-    try {
-      response = await client.get(server.baseUri).timeout(httpTimeout);
-    } catch (_) {
-      return BdixProbeResult(
-        serverId: server.id,
-        reachable: false,
-        checkedAt: now,
-        latencyMs: best.inMilliseconds,
-        error: 'Web server did not answer',
-      );
+    final List<Uri> candidates = <Uri>[
+      server.baseUri,
+      for (final String path in server.paths) server.baseUri.resolve(path),
+    ];
+    final Set<String> tried = <String>{};
+    int? lastStatus;
+    for (final Uri candidate in candidates) {
+      if (!tried.add(candidate.toString())) continue;
+      try {
+        final http.Response response = await client
+            .get(candidate, headers: browserHeadersFor(candidate))
+            .timeout(httpTimeout);
+        lastStatus = response.statusCode;
+        final int status = response.statusCode;
+        // 401/403 still prove that the web server is alive; the app should attempt the configured
+        // media path or authenticated API instead of incorrectly discarding the whole server.
+        final bool ok = (status >= 200 && status < 400) || status == 401 || status == 403;
+        if (ok) {
+          return BdixProbeResult(
+            serverId: server.id,
+            reachable: true,
+            checkedAt: now,
+            latencyMs: best.inMilliseconds,
+            httpStatus: status,
+          );
+        }
+      } catch (_) {
+        // Try the configured media paths too; some servers disable their root page.
+      }
     }
-    final int status = response.statusCode;
-    final bool ok = status >= 200 && status < 400;
     return BdixProbeResult(
       serverId: server.id,
-      reachable: ok,
+      reachable: false,
       checkedAt: now,
       latencyMs: best.inMilliseconds,
-      httpStatus: status,
-      error: ok ? null : 'HTTP $status',
+      httpStatus: lastStatus,
+      error: lastStatus == null ? 'Web server did not answer' : 'HTTP $lastStatus',
     );
   }
 

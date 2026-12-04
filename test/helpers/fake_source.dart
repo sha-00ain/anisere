@@ -21,6 +21,8 @@ class FakeSource extends SourceProvider {
     this.delay = Duration.zero,
     this.timeout = const Duration(seconds: 2),
     this.supported = true,
+    this.instant = false,
+    this.manualOnly = false,
   });
 
   @override
@@ -31,6 +33,12 @@ class FakeSource extends SourceProvider {
 
   @override
   final Duration timeout;
+
+  @override
+  final bool instant;
+
+  @override
+  final bool manualOnly;
 
   final List<SourceStream> streams;
   final Object? error;

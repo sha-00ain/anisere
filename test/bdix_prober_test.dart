@@ -82,6 +82,26 @@ void main() {
     expect(result.latencyMs, 4);
   });
 
+
+  test('a protected server is reachable and configured media paths are probed', () async {
+    final List<Uri> requested = <Uri>[];
+    final MockClient client = MockClient((http.Request request) async {
+      requested.add(request.url);
+      return http.Response('forbidden', request.url.path == '/Movies/' ? 403 : 404);
+    });
+    final BdixProber prober = BdixProber(
+      client: client,
+      connect: (String host, int port, Duration timeout) async => const Duration(milliseconds: 5),
+    );
+    const BdixServer withPath = BdixServer(
+      name: 'protected', baseUrl: 'http://10.0.0.5/', paths: <String>['/Movies/'],
+    );
+    final BdixProbeResult result = await prober.probe(withPath);
+    expect(requested, <Uri>[Uri.parse('http://10.0.0.5/'), Uri.parse('http://10.0.0.5/Movies/')]);
+    expect(result.reachable, isTrue);
+    expect(result.httpStatus, 403);
+  });
+
   test('probeAll keeps the input order', () async {
     final MockClient client = MockClient((http.Request request) async {
       return http.Response('ok', 200);

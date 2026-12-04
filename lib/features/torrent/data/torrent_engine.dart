@@ -1,9 +1,10 @@
 import 'package:anisere/features/torrent/domain/torrent_models.dart';
 
-/// What the app needs from a torrent engine. The real one wraps libtorrent;
-/// tests use a fake.
+/// What the app needs from a torrent engine.
+/// Production builds use [DartTorrentEngine] (pure Dart via `dtorrent_task_v2`);
+/// tests use `FakeTorrentEngine`.
 abstract class TorrentEngine {
-  /// Starts the native engine. Safe to call many times. Throws when it cannot start.
+  /// Starts the engine. Safe to call many times. Throws when it cannot start.
   Future<void> ensureInitialized();
 
   Stream<Map<int, TorrentStatus>> get torrentUpdates;
@@ -23,8 +24,17 @@ abstract class TorrentEngine {
   /// File list; empty until the torrent's metadata is known.
   List<TorrentFileEntry> files(int torrentId);
 
+  /// Sets download priority for a specific file inside a multi-file torrent.
+  void setFilePriority(int torrentId, int fileIndex, TorrentFilePriority priority) {}
+
+  /// Returns the local filesystem path for a file inside [torrentId], if known.
+  String? fileSavePath(int torrentId, int fileIndex) => null;
+
   /// Starts streaming one file. Pass -1 to let the engine pick the largest video file.
   TorrentStreamStatus startStream(int torrentId, {int fileIndex = -1});
+
+  /// Notifies the engine of a seek to [bytePosition] inside the streamed file.
+  void seekStream(int streamId, int bytePosition) {}
 
   void stopStream(int streamId);
 

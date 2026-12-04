@@ -220,7 +220,7 @@ class _ServerTile extends ConsumerWidget {
       leading: Icon(Icons.circle, size: 14, color: status.color),
       title: Text(server.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        '${server.kind == BdixKind.mediaServer ? 'Jellyfin/Emby  •  ' : ''}${server.baseUrl}  •  ${status.text}',
+        '${server.kind == BdixKind.mediaServer ? 'Jellyfin/Emby  •  ' : ''}${server.baseUrl}  •  ${status.text}${result != null && result!.reachable ? '  •  Score: ${result!.score}/100' : ''}',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -234,8 +234,18 @@ class _ServerTile extends ConsumerWidget {
             },
           ),
           PopupMenuButton<String>(
-            onSelected: (String action) => _confirmDelete(context, ref),
+            onSelected: (String action) {
+              if (action == 'delete') {
+                _confirmDelete(context, ref);
+              } else if (action == 'inspect') {
+                showDialog<void>(
+                  context: context,
+                  builder: (BuildContext ctx) => InspectDialog(initialUrl: server.baseUrl),
+                );
+              }
+            },
             itemBuilder: (BuildContext menuContext) => const <PopupMenuEntry<String>>[
+              PopupMenuItem<String>(value: 'inspect', child: Text('Inspect server')),
               PopupMenuItem<String>(value: 'delete', child: Text('Delete')),
             ],
           ),

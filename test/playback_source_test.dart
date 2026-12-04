@@ -25,10 +25,20 @@ void main() {
     expect(source!.headers, isEmpty);
   });
 
-  test('tryParse rejects anything that is not an http(s) link', () {
+  test('tryParse accepts direct FTP media URLs', () {
+    final PlaybackSource? source = PlaybackSource.tryParse(
+      url: 'ftp://media.example.com/Movies/demo.mp4',
+      title: 'FTP demo',
+    );
+    expect(source, isNotNull);
+    expect(source!.url, 'ftp://media.example.com/Movies/demo.mp4');
+    expect(source.headers, isEmpty);
+  });
+
+  test('tryParse rejects anything that is not a supported media link', () {
     expect(PlaybackSource.tryParse(url: '', title: 't'), isNull);
     expect(PlaybackSource.tryParse(url: 'not a link', title: 't'), isNull);
-    expect(PlaybackSource.tryParse(url: 'ftp://example.com/a.mp4', title: 't'), isNull);
+    expect(PlaybackSource.tryParse(url: 'file:///tmp/a.mp4', title: 't'), isNull);
     expect(PlaybackSource.tryParse(url: 'https://', title: 't'), isNull);
   });
 

@@ -62,7 +62,7 @@ class _StreamPickerSheetState extends ConsumerState<_StreamPickerSheet> {
       userAgent: _userAgent.text,
     );
     if (source == null) {
-      setState(() => _urlError = 'Enter a valid http(s) link.');
+      setState(() => _urlError = 'Enter a valid http(s) or ftp:// media link.');
       return;
     }
     final Uri uri = Uri.parse(source.url);
@@ -106,7 +106,7 @@ class _StreamPickerSheetState extends ConsumerState<_StreamPickerSheet> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Paste a video link (.m3u8, .mp4, .mkv) or a page that contains one. A page is searched '
+            'Paste a video link (.m3u8, .mp4, .mkv), an FTP media URL, or a page that contains one. HTTP pages are searched '
             'for the video link automatically.',
           ),
           const SizedBox(height: 12),

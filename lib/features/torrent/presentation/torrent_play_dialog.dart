@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:anisere/core/network/api_exception.dart';
 import 'package:anisere/core/utils/format_bytes.dart';
@@ -13,20 +14,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Shows the progress of starting a torrent stream (info, file choice, buffering)
 /// and opens the player when it is ready.
-Future<void> showTorrentPlayDialog(BuildContext context, {required int torrentId, required String title}) {
+Future<void> showTorrentPlayDialog(
+  BuildContext context, {
+  required int torrentId,
+  required String title,
+  int? fileIndex,
+}) {
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (BuildContext dialogContext) =>
-        TorrentPlayDialog(torrentId: torrentId, title: title),
+        TorrentPlayDialog(torrentId: torrentId, title: title, fileIndex: fileIndex),
   );
 }
 
 class TorrentPlayDialog extends ConsumerStatefulWidget {
-  const TorrentPlayDialog({super.key, required this.torrentId, required this.title});
+  const TorrentPlayDialog({
+    super.key,
+    required this.torrentId,
+    required this.title,
+    this.fileIndex,
+  });
 
   final int torrentId;
   final String title;
+  final int? fileIndex;
 
   @override
   ConsumerState<TorrentPlayDialog> createState() => _TorrentPlayDialogState();
@@ -72,8 +84,8 @@ class _TorrentPlayDialogState extends ConsumerState<TorrentPlayDialog> {
       if (files.isEmpty) {
         throw const ApiException('This torrent has no playable video file.');
       }
-      int fileIndex = files.first.index;
-      if (files.length > 1) {
+      int fileIndex = widget.fileIndex ?? files.first.index;
+      if (widget.fileIndex == null && files.length > 1) {
         final Completer<int?> completer = Completer<int?>();
         setState(() {
           _choices = files;
@@ -109,8 +121,18 @@ class _TorrentPlayDialogState extends ConsumerState<TorrentPlayDialog> {
         return;
       }
 
+      final List<ExternalSubtitle> subs = <ExternalSubtitle>[
+        for (final TorrentFileEntry f in _engine.files(widget.torrentId))
+          if (f.isSubtitle && f.path != null && File(f.path!).existsSync())
+            ExternalSubtitle(url: f.path!, label: f.name.split('/').last),
+      ];
+
       final int streamId = started.streamId;
-      final PlaybackSource source = PlaybackSource(url: ready.url, title: widget.title);
+      final PlaybackSource source = PlaybackSource(
+        url: ready.url,
+        title: widget.title,
+        subtitles: subs,
+      );
       _navigator.pop();
       _navigator.push(
         MaterialPageRoute<void>(

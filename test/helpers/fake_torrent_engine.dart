@@ -79,6 +79,14 @@ class FakeTorrentEngine implements TorrentEngine {
   List<TorrentFileEntry> files(int torrentId) => fileMap[torrentId] ?? const <TorrentFileEntry>[];
 
   @override
+  void setFilePriority(int torrentId, int fileIndex, TorrentFilePriority priority) {
+    calls.add('setFilePriority:$torrentId:$fileIndex:${priority.name}');
+  }
+
+  @override
+  String? fileSavePath(int torrentId, int fileIndex) => null;
+
+  @override
   TorrentStreamStatus startStream(int torrentId, {int fileIndex = -1}) {
     calls.add('startStream:$torrentId:$fileIndex');
     final int id = _nextStream++;
@@ -90,6 +98,11 @@ class FakeTorrentEngine implements TorrentEngine {
     );
     streamMap[id] = status;
     return status;
+  }
+
+  @override
+  void seekStream(int streamId, int bytePosition) {
+    calls.add('seekStream:$streamId:$bytePosition');
   }
 
   @override

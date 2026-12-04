@@ -33,7 +33,7 @@ void main() {
     expect(streams.single.label, 'matrix.mkv • Lab');
     expect(streams.single.url, 'http://10.0.0.5/Movies/The%20Matrix/matrix.mkv');
     expect(provider.id, 'bdix');
-    expect(provider.priority, 10);
+    expect(provider.priority, 70);
   });
 
   test('a BDIX miss is reported with the reason', () async {

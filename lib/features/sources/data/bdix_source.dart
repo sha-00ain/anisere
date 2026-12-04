@@ -3,6 +3,7 @@ import 'package:anisere/core/network/browser_headers.dart';
 import 'package:anisere/features/bdix/domain/bdix_route.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/sources/domain/source_models.dart';
+import 'package:anisere/features/sources/domain/title_utils.dart';
 
 typedef BdixRoute = Future<BdixRouteResult> Function(MediaModel media);
 
@@ -19,11 +20,12 @@ class BdixSourceProvider extends SourceProvider {
   String get name => 'BDIX';
 
   @override
-  int get priority => 10;
+  // Searching servers is slow, so BDIX comes after the instant embed servers.
+  int get priority => 70;
 
   // Checks the server list and then searches several servers.
   @override
-  Duration get timeout => const Duration(seconds: 15);
+  Duration get timeout => const Duration(seconds: 40);
 
   @override
   Future<List<SourceStream>> resolve(MediaModel media) async {
@@ -40,6 +42,7 @@ class BdixSourceProvider extends SourceProvider {
           url: match.url,
           headers: browserHeadersFor(match.server.baseUri),
           group: match.fileName.toLowerCase(),
+          audio: detectAudio(match.fileName),
         ),
     ];
   }

@@ -46,6 +46,30 @@ void main() {
     expect(entries.last.isDirectory, isFalse);
   });
 
+
+  test('discovers media and nested watch pages on a modern BDIX website', () {
+    const String html = '''
+<html><head><title>Movies</title></head><body>
+<a href="/movies/">Movies</a>
+<a href="/watch/film-123">Film page</a>
+<video><source src="/media/film-123.m3u8?token=abc"></video>
+</body></html>
+''';
+    final List<ListingEntry> entries = parseDirectoryListing(html, Uri.parse('http://10.0.0.5/'));
+    expect(entries.any((ListingEntry e) => e.uri.path == '/watch/film-123' && e.isDirectory), isTrue);
+    expect(entries.any((ListingEntry e) => e.uri.path == '/media/film-123.m3u8' && !e.isDirectory), isTrue);
+  });
+
+  test('submits a website search form using the media title', () {
+    const String html = '''
+<html><form action="/search" method="get"><input type="search" name="keyword"></form></html>
+''';
+    final List<ListingEntry> entries = parseDirectoryListing(
+      html, Uri.parse('http://10.0.0.5/'), searchTerm: 'The Matrix',
+    );
+    expect(entries.single.uri.toString(), 'http://10.0.0.5/search?keyword=The+Matrix');
+  });
+
   test('looksLikeDirectoryListing recognises Index of pages only', () {
     expect(looksLikeDirectoryListing('<html><head><title>Index of /</title></head>'), isTrue);
     expect(looksLikeDirectoryListing('<h1>Index of /Movies</h1>'), isTrue);

@@ -3,6 +3,9 @@ import 'dart:io' show Platform;
 
 import 'package:anisere/core/theme/app_theme.dart';
 import 'package:anisere/core/utils/format_duration.dart';
+import 'package:anisere/features/media/domain/media_model.dart';
+import 'package:anisere/features/personalization/data/personalization_storage.dart';
+import 'package:anisere/features/player/application/playback_position_service.dart';
 import 'package:anisere/features/player/domain/playback_source.dart';
 import 'package:anisere/features/player/presentation/track_sheet.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
-/// Full-screen video player with custom controls, built on media_kit (libmpv).
+/// Full-screen universal video player with custom controls, built on media_kit (libmpv).
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({
     super.key,
@@ -44,11 +47,15 @@ class PlayerScreen extends StatefulWidget {
 class _PlayerScreenState extends State<PlayerScreen> {
   static const Duration _hideDelay = Duration(seconds: 4);
   static const List<BoxFit> _fits = <BoxFit>[BoxFit.contain, BoxFit.cover, BoxFit.fill];
+  static const List<double> _speeds = <double>[0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
 
   late Player _player;
   late VideoController _video;
   final List<StreamSubscription<dynamic>> _subscriptions = <StreamSubscription<dynamic>>[];
   final List<String> _logs = <String>[];
+  final PlaybackPositionService _positionService = PlaybackPositionService();
+  final PersonalizationService _personalizationService = PersonalizationService();
+  Timer? _positionSaveTimer;
   bool _software = false;
   int _generation = 0;
   Timer? _startTimer;
@@ -56,7 +63,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Timer? _hideTimer;
   bool _controlsVisible = true;
   int _fitIndex = 0;
+  double _playbackSpeed = 1.0;
   String? _error;
+  String? _doubleTapIndicator;
+  Timer? _doubleTapTimer;
+  bool _hasResumed = false;
 
   bool get _isMobile => Platform.isAndroid || Platform.isIOS;
 
@@ -84,6 +95,32 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _createPlayer();
     _open();
     _scheduleHide();
+    _startPositionSaveTimer();
+  }
+
+  void _startPositionSaveTimer() {
+    _positionSaveTimer?.cancel();
+    _positionSaveTimer = Timer.periodic(const Duration(seconds: 4), (Timer timer) {
+      if (!mounted || !_player.state.playing) return;
+      _saveCurrentProgress();
+    });
+  }
+
+  void _saveCurrentProgress() {
+    if (widget.source.isLive) return;
+    final Duration pos = _player.state.position;
+    final Duration dur = _player.state.duration;
+    if (dur <= Duration.zero) return;
+
+    _positionService.savePosition(
+      id: widget.source.mediaId ?? widget.source.url,
+      position: pos,
+      duration: dur,
+    );
+    final MediaModel? media = widget.source.media;
+    if (media != null) {
+      _personalizationService.recordProgress(media, pos, dur);
+    }
   }
 
   @override
@@ -92,14 +129,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (oldWidget.source.url != widget.source.url) {
       _error = null;
       _logs.clear();
+      _hasResumed = false;
       _open();
     }
   }
 
   @override
   void dispose() {
+    _saveCurrentProgress();
+    _positionSaveTimer?.cancel();
     _startTimer?.cancel();
     _hideTimer?.cancel();
+    _doubleTapTimer?.cancel();
     _disposePlayer();
     widget.onClosed?.call();
     if (_isMobile) {
@@ -110,7 +151,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _createPlayer() {
-    _player = Player(configuration: const PlayerConfiguration(logLevel: MPVLogLevel.warn));
+    // A 64 MB buffer (the default is 32 MB) rides out the short slow-downs of BDIX and live streams.
+    _player = Player(
+      configuration: const PlayerConfiguration(
+        logLevel: MPVLogLevel.warn,
+        bufferSize: 64 * 1024 * 1024,
+      ),
+    );
     _video = VideoController(
       _player,
       configuration: VideoControllerConfiguration(enableHardwareAcceleration: !_software),
@@ -149,9 +196,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _open();
   }
 
+  String _redactFtpCredentials(String value) {
+    return value.replaceAll(
+      RegExp(r'(ftp://)[^/@]+@', caseSensitive: false),
+      r'$1***@',
+    );
+  }
+
   String _detailsText() {
     final StringBuffer text = StringBuffer()
-      ..writeln('URL: ${widget.source.url}')
+      ..writeln('URL: ${_redactFtpCredentials(widget.source.url)}')
       ..writeln('Headers: ${widget.source.headers.keys.join(', ')}')
       ..writeln('Software decoding: $_software')
       ..writeln('Error: ${_error ?? 'none'}')
@@ -160,7 +214,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           'audio tracks: ${_player.state.tracks.audio.length}')
       ..writeln('--- player log ---');
     for (final String line in _logs) {
-      text.writeln(line);
+      text.writeln(_redactFtpCredentials(line));
     }
     return text.toString();
   }
@@ -230,11 +284,26 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void> _open() async {
     _started = false;
     _armStartTimer();
-    final Map<String, String> headers = widget.source.headers;
+    final Uri? sourceUri = Uri.tryParse(widget.source.url);
+    final bool supportsHttpHeaders =
+        sourceUri?.scheme == 'http' || sourceUri?.scheme == 'https';
+    final Map<String, String> headers =
+        supportsHttpHeaders ? widget.source.headers : const <String, String>{};
     try {
       await _player.open(
         Media(widget.source.url, httpHeaders: headers.isEmpty ? null : headers),
       );
+      // Load external subtitles if specified
+      for (final ExternalSubtitle sub in widget.source.subtitles) {
+        try {
+          await _player.setSubtitleTrack(SubtitleTrack.uri(sub.url, title: sub.label, language: sub.language));
+        } catch (_) {}
+      }
+      // Apply initial start position if provided
+      if (widget.source.startPosition != null) {
+        await _player.seek(widget.source.startPosition!);
+        _hasResumed = true;
+      }
     } catch (_) {
       _startTimer?.cancel();
       if (mounted) {
@@ -260,6 +329,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _onCompleted(bool completed) {
     if (completed && mounted) {
       setState(() => _controlsVisible = true);
+      if (widget.source.hasNextEpisode && widget.source.onNextEpisode != null) {
+        widget.source.onNextEpisode?.call();
+      }
     }
   }
 
@@ -271,9 +343,49 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _started = true;
       _startTimer?.cancel();
       _scheduleHide();
+      if (!_hasResumed) {
+        _hasResumed = true;
+        _checkResume();
+      }
     } else {
       setState(() => _controlsVisible = true);
     }
+  }
+
+  Future<void> _checkResume() async {
+    final Duration? saved = await _positionService.getSavedPosition(
+      widget.source.mediaId ?? widget.source.url,
+    );
+    if (saved != null && saved > const Duration(seconds: 5) && mounted) {
+      await _player.seek(saved);
+      _toast('Resumed from ${formatDuration(saved)}');
+    }
+  }
+
+  Future<void> _pickSpeed() async {
+    final String? choice = await showTrackSheet(
+      context,
+      title: 'Playback Speed',
+      selectedId: '$_playbackSpeed',
+      options: <TrackOption>[
+        for (final double s in _speeds) TrackOption(id: '$s', label: '${s}x'),
+      ],
+    );
+    if (choice != null) {
+      final double? parsed = double.tryParse(choice);
+      if (parsed != null) {
+        setState(() => _playbackSpeed = parsed);
+        await _player.setRate(parsed);
+      }
+    }
+  }
+
+  void _showDoubleTapIndicator(String label) {
+    setState(() => _doubleTapIndicator = label);
+    _doubleTapTimer?.cancel();
+    _doubleTapTimer = Timer(const Duration(milliseconds: 700), () {
+      if (mounted) setState(() => _doubleTapIndicator = null);
+    });
   }
 
   void _scheduleHide() {
@@ -452,10 +564,46 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 fit: _fits[_fitIndex],
                 controls: NoVideoControls,
               ),
-              GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTap: _toggleControls,
+              LayoutBuilder(
+                builder: (BuildContext ctx, BoxConstraints constraints) {
+                  return GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: _toggleControls,
+                    onDoubleTapDown: (TapDownDetails details) {
+                      final double dx = details.localPosition.dx;
+                      final double width = constraints.maxWidth;
+                      if (dx < width * 0.35) {
+                        _seekBy(const Duration(seconds: -10));
+                        _showDoubleTapIndicator('-10s');
+                      } else if (dx > width * 0.65) {
+                        _seekBy(const Duration(seconds: 10));
+                        _showDoubleTapIndicator('+10s');
+                      } else {
+                        _toggleControls();
+                      }
+                    },
+                  );
+                },
               ),
+              if (_doubleTapIndicator != null)
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.75),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: Colors.white24),
+                    ),
+                    child: Text(
+                      _doubleTapIndicator!,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
               StreamBuilder<bool>(
                 stream: _player.stream.buffering,
                 initialData: _player.state.buffering,
@@ -477,12 +625,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     onPointerDown: (PointerDownEvent event) => _scheduleHide(),
                     child: _ControlsOverlay(
                       player: _player,
+                      source: widget.source,
                       title: widget.source.title,
                       fitLabel: _fitLabel,
+                      speedLabel: '${_playbackSpeed}x',
                       onBack: () => Navigator.of(context).maybePop(),
                       onAudio: _pickAudio,
                       onSubtitles: _pickSubtitle,
                       onQuality: _pickQuality,
+                      onSpeed: _pickSpeed,
                       onFit: _cycleFit,
                       onSeekBy: _seekBy,
                       onInfo: _showInfo,
@@ -512,12 +663,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
 class _ControlsOverlay extends StatelessWidget {
   const _ControlsOverlay({
     required this.player,
+    required this.source,
     required this.title,
     required this.fitLabel,
+    required this.speedLabel,
     required this.onBack,
     required this.onAudio,
     required this.onSubtitles,
     required this.onQuality,
+    required this.onSpeed,
     required this.onFit,
     required this.onSeekBy,
     required this.onInfo,
@@ -525,12 +679,15 @@ class _ControlsOverlay extends StatelessWidget {
   });
 
   final Player player;
+  final PlaybackSource source;
   final String title;
   final String fitLabel;
+  final String speedLabel;
   final VoidCallback onBack;
   final VoidCallback onAudio;
   final VoidCallback onSubtitles;
   final VoidCallback onQuality;
+  final VoidCallback onSpeed;
   final VoidCallback onFit;
   final void Function(Duration delta) onSeekBy;
   final VoidCallback onInfo;
@@ -592,8 +749,14 @@ class _ControlsOverlay extends StatelessWidget {
                 ),
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: Colors.white),
+                  onPressed: onSpeed,
+                  icon: const Icon(Icons.speed, size: 16),
+                  label: Text(speedLabel),
+                ),
+                TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: Colors.white),
                   onPressed: onFit,
-                  icon: const Icon(Icons.aspect_ratio),
+                  icon: const Icon(Icons.aspect_ratio, size: 16),
                   label: Text(fitLabel),
                 ),
               ],
@@ -638,6 +801,51 @@ class _ControlsOverlay extends StatelessWidget {
               ],
             ),
           ),
+        ),
+        StreamBuilder<Duration>(
+          stream: player.stream.position,
+          initialData: player.state.position,
+          builder: (BuildContext context, AsyncSnapshot<Duration> posSnap) {
+            final Duration pos = posSnap.data ?? Duration.zero;
+            final bool inIntro = source.introStart != null &&
+                source.introEnd != null &&
+                pos >= source.introStart! &&
+                pos <= source.introEnd!;
+            final bool inOutro = source.outroStart != null && pos >= source.outroStart!;
+            final bool showNext = source.hasNextEpisode && source.onNextEpisode != null;
+
+            if (!inIntro && !inOutro && !showNext) return const SizedBox.shrink();
+
+            return Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 24, bottom: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (inIntro)
+                      FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white24,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () => player.seek(source.introEnd!),
+                        icon: const Icon(Icons.skip_next),
+                        label: const Text('Skip Intro'),
+                      ),
+                    if (inOutro || showNext) ...<Widget>[
+                      const SizedBox(width: 12),
+                      FilledButton.icon(
+                        onPressed: source.onNextEpisode,
+                        icon: const Icon(Icons.skip_next),
+                        label: const Text('Next Episode'),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
         ),
         DecoratedBox(
           decoration: const BoxDecoration(

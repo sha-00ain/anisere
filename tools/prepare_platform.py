@@ -193,8 +193,28 @@ def patch_ios() -> None:
             print("ios: deployment target already ok")
 
 
+def _patch_windows_coroutines() -> None:
+    """webview_windows still uses the /await coroutine headers, which recent Visual Studio
+    versions reject unless this macro is defined (it must be set before the plugins are added)."""
+    path = pathlib.Path("windows/CMakeLists.txt")
+    if not path.exists():
+        print("windows: CMakeLists.txt not found, leaving it")
+        return
+    text = path.read_text(encoding="utf-8")
+    if "_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS" in text:
+        print("windows: coroutine macro already defined")
+        return
+    needle = "include(flutter/generated_plugins.cmake)"
+    if needle not in text:
+        sys.exit("ERROR: windows CMake patch failed, pattern not found: " + repr(needle))
+    define = "add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)\n"
+    path.write_text(text.replace(needle, define + needle, 1), encoding="utf-8")
+    print("windows: coroutine deprecation macro defined for plugins")
+
+
 def patch_windows() -> None:
-    """The window title: AniSere."""
+    """The window title: AniSere, and the build fix for webview_windows."""
+    _patch_windows_coroutines()
     path = pathlib.Path("windows/runner/main.cpp")
     if not path.exists():
         print("windows: main.cpp not found, leaving it")

@@ -1,17 +1,22 @@
+import 'dart:math' as math;
+
 import 'package:anisere/core/theme/app_theme.dart';
+import 'package:anisere/features/downloads/presentation/download_options_sheet.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/player/domain/playback_source.dart';
 import 'package:anisere/features/player/presentation/player_screen.dart';
-import 'package:anisere/features/sources/application/source_providers.dart';
+import 'package:anisere/features/player/presentation/embed_player_view.dart';
 import 'package:anisere/features/sources/application/source_session.dart';
+import 'package:anisere/features/sources/application/source_session_cache.dart';
 import 'package:anisere/features/sources/domain/source_models.dart';
 import 'package:anisere/features/sources/presentation/source_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Opens the player for [media] with source buttons: it tries the sources by priority, and
-/// switches to the next one when a source finds nothing, times out or fails to play. The user
-/// can also tap another source at any time.
+/// Opens the player for [media] with source buttons under it. The source that worked last time
+/// (the primary source) opens first, with no search. Otherwise the instant embedded servers open
+/// first and the sources that search a server come after them. When a source fails the next one
+/// takes over, and the user can tap any source at any time.
 void openSourcePlayer(BuildContext context, MediaModel media) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -33,24 +38,29 @@ class _SourcePlayerScreenState extends ConsumerState<SourcePlayerScreen> {
   /// How long a stream may take to start playing before the next source is tried.
   static const Duration _startTimeout = Duration(seconds: 15);
 
+  late final SourceSessionCache _cache;
   SourceSession? _session;
   Object? _error;
+  bool _acquired = false;
 
   @override
   void initState() {
     super.initState();
+    _cache = ref.read(sourceSessionCacheProvider);
     _start();
   }
 
   Future<void> _start() async {
     try {
-      final List<SourceProvider> providers = await ref.read(sourceProvidersProvider.future);
+      // The details screen already started this session in the background, so it is usually
+      // ready (or nearly) by now.
+      final SourceSession session = await _cache.acquire(widget.media);
       if (!mounted) {
+        _cache.release(widget.media);
         return;
       }
-      final SourceSession session = SourceSession(media: widget.media, providers: providers);
+      _acquired = true;
       setState(() => _session = session);
-      session.autoStart();
     } catch (error) {
       if (mounted) {
         setState(() => _error = error);
@@ -60,7 +70,9 @@ class _SourcePlayerScreenState extends ConsumerState<SourcePlayerScreen> {
 
   @override
   void dispose() {
-    _session?.dispose();
+    if (_acquired) {
+      _cache.release(widget.media);
+    }
     super.dispose();
   }
 
@@ -84,13 +96,34 @@ class _SourcePlayerScreenState extends ConsumerState<SourcePlayerScreen> {
         if (stream == null) {
           return _SearchingView(media: widget.media, session: session);
         }
+        if (stream.isEmbed) {
+          return _EmbedWatchPage(media: widget.media, session: session, stream: stream);
+        }
         return PlayerScreen(
           source: PlaybackSource(
             url: stream.url,
             title: '${widget.media.title} • ${stream.label}',
             headers: stream.headers,
+            subtitles: <ExternalSubtitle>[
+              for (int i = 0; i < stream.subtitles.length; i++)
+                ExternalSubtitle(url: stream.subtitles[i], label: 'Subtitle ${i + 1}'),
+            ],
+            mediaId: widget.media.uid,
+            seasonNumber: widget.media.seasonNumber,
+            episodeNumber: widget.media.episodeNumber,
+            media: widget.media,
           ),
-          sourceBar: SourceBar(session: session),
+          sourceBar: SourceBar(
+            session: session,
+            onDownload: () {
+              final String? currentId = session.currentId;
+              showDownloadOptionsSheet(
+                context,
+                widget.media,
+                preResolvedStreams: currentId == null ? null : session.streamsOf(currentId),
+              );
+            },
+          ),
           onPlaybackError: session.reportFailure,
           startTimeout: _startTimeout,
         );
@@ -155,6 +188,131 @@ class _SearchingView extends StatelessWidget {
           const Text(
             'You can also play a link or a torrent from the title page.',
             style: TextStyle(color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// The watch page for an embedded server: the player on top, the source buttons under it
+/// (like the reference watch page). Wide windows keep the same layout, centred.
+class _EmbedWatchPage extends StatefulWidget {
+  const _EmbedWatchPage({required this.media, required this.session, required this.stream});
+
+  final MediaModel media;
+  final SourceSession session;
+  final SourceStream stream;
+
+  @override
+  State<_EmbedWatchPage> createState() => _EmbedWatchPageState();
+}
+
+class _EmbedWatchPageState extends State<_EmbedWatchPage> {
+  int _reloadToken = 0;
+
+  String get _episodeLabel {
+    final MediaModel media = widget.media;
+    if (media.type == MediaType.movie) {
+      return 'Movie';
+    }
+    final String season = media.seasonNumber == null ? '' : 'S${media.seasonNumber}';
+    final String episode = media.episodeNumber == null ? '' : 'E${media.episodeNumber}';
+    return '$season$episode'.isEmpty ? media.type.label : '$season$episode';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SourceSession session = widget.session;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.media.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: <Widget>[
+          IconButton(
+            tooltip: 'Reload player',
+            icon: const Icon(Icons.refresh),
+            onPressed: () => setState(() => _reloadToken++),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double width = math.min(constraints.maxWidth, 1180);
+            final double playerHeight = math.min(width * 9 / 16, constraints.maxHeight * 0.62);
+            return Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: width,
+                child: Column(
+                  children: <Widget>[
+                    SizedBox(
+                      height: playerHeight,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(width < 700 ? 0 : 14),
+                        child: EmbedPlayerView(
+                          url: widget.stream.url,
+                          reloadToken: _reloadToken,
+                          onPlaybackError: session.reportFailure,
+                          onLoaded: session.confirmCurrent,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        children: <Widget>[
+                          const _NoticeBar(),
+                          const SizedBox(height: 14),
+                          Text(
+                            '${widget.media.title}  •  $_episodeLabel',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Playing: ${widget.stream.label}',
+                            style: const TextStyle(color: AppColors.textSecondary),
+                          ),
+                          const SizedBox(height: 16),
+                          SourceBar(session: session),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _NoticeBar extends StatelessWidget {
+  const _NoticeBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.accent.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
+      ),
+      child: const Row(
+        children: <Widget>[
+          Icon(Icons.flag_outlined, size: 18, color: AppColors.textPrimary),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Video not working? Pick another server below. The one that works is remembered.',
+              style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
+            ),
           ),
         ],
       ),
