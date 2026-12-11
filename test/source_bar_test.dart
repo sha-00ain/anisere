@@ -70,4 +70,38 @@ void main() {
     await tester.tap(find.text('Download'));
     expect(tapped, isTrue);
   });
+
+  testWidgets('a source with SUB and DUB shows in a SUB row and a DUB row', (WidgetTester tester) async {
+    final FakeSource nest = FakeSource(
+      'nest',
+      priority: 1,
+      instant: true,
+      streams: const <SourceStream>[
+        SourceStream(label: 'Sub', url: 'https://x/sub', isEmbed: true, audio: 'sub'),
+        SourceStream(label: 'Dub', url: 'https://x/dub', isEmbed: true, audio: 'dub'),
+      ],
+    );
+    final SourceSession session = SourceSession(media: demoMedia, providers: <SourceProvider>[nest]);
+    addTearDown(session.dispose);
+    await session.autoStart();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: Scaffold(body: SourceBar(session: session)),
+      ),
+    );
+
+    expect(find.text('SUB'), findsOneWidget);
+    expect(find.text('DUB'), findsOneWidget);
+    expect(find.text('nest'), findsNWidgets(2));
+    expect(session.currentAudio, 'sub');
+
+    // The second button belongs to the DUB row.
+    await tester.tap(find.text('nest').last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(session.currentAudio, 'dub');
+  });
 }

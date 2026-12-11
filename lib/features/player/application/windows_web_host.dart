@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:anisere/core/diagnostics/app_log.dart';
 import 'package:anisere/features/player/domain/embed_scripts.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_windows/webview_windows.dart';
@@ -95,6 +96,7 @@ class WindowsWebHost extends ChangeNotifier {
 
   /// The view left: forget the callbacks and stop the page (and its sound).
   void detach() {
+    AppLog.info('embed view leaving: $_url', 'embed');
     _attached = false;
     _onFailed = null;
     _onLoaded = null;

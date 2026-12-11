@@ -94,3 +94,21 @@ player 10 seconds later. A source that fails is forgotten.
   and `hls://` links.
 - **TMDB key.** Settings and the Home banner accept a TMDB key typed in the app
   (`TmdbApiKeyNotifier`), for builds without the `TMDB_API_KEY` secret.
+
+## Phase 28: watch page, BDIX episodes, Live TV sources
+
+- **Watch page.** Seasons (or the seasons, movies, OVAs and side stories of an anime, oldest first,
+  from AniList relations) above the sources, the episode list below. Sources with SUB/DUB/dual
+  audio are listed in one row per audio. Opening an episode from Details now sets the season and
+  episode numbers (before, every episode of a series opened as S01E01).
+- **Embed pages.** Redirects are followed for 8 seconds after a page loads (providers redirect to
+  their real player); later main-frame jumps to other sites (pop-ups) are blocked. A page that is
+  already at 50 % is not failed by the 25 s timer. The "empty page" rule is gone.
+- **BDIX.** Searches the title, the title without season words, the part before a subtitle and the
+  other names (up to six); for a series the files of the wanted episode come first.
+- **Live TV sources.** `liveSources` in `live_tv_controller.dart`: Source 1 (Mrgify M3U), Source 2
+  (Priofy JSON, `priofytv/Priofy-Data`, with a copy in `assets/live_tv_seed.json` and a lookup of
+  the repository when the file moves), Source 3 (iptv-org). Each source has its own channels and
+  categories; the chosen source is checked in the background every 20 minutes, others when opened.
+  To add a source, add an entry to `liveSources` (`m3u` or `json`).
+- **Crash log.** `AppLog` also writes to a file; Settings > Copy log includes the previous run.

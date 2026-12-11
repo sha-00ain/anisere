@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:anisere/core/diagnostics/app_log.dart';
 import 'package:anisere/core/theme/app_theme.dart';
 import 'package:anisere/core/utils/format_duration.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
@@ -136,12 +137,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   void dispose() {
+    AppLog.info('player closing: ${widget.source.title}', 'player');
     _saveCurrentProgress();
     _positionSaveTimer?.cancel();
     _startTimer?.cancel();
     _hideTimer?.cancel();
     _doubleTapTimer?.cancel();
-    _disposePlayer();
+    _disposePlayerLater();
     widget.onClosed?.call();
     if (_isMobile) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -166,6 +168,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _subscriptions.add(_player.stream.completed.listen(_onCompleted));
     _subscriptions.add(_player.stream.playing.listen(_onPlaying));
     _subscriptions.add(_player.stream.log.listen(_onLog));
+  }
+
+  /// Frees the player when the screen closes. It is stopped now and freed a moment later, after
+  /// the video surface is gone: freeing both in the same frame can crash the app on some devices.
+  void _disposePlayerLater() {
+    for (final StreamSubscription<dynamic> subscription in _subscriptions) {
+      subscription.cancel();
+    }
+    _subscriptions.clear();
+    final Player player = _player;
+    unawaited(player.stop().catchError((Object error) {}));
+    Timer(const Duration(milliseconds: 800), () {
+      unawaited(player.dispose());
+      AppLog.info('player freed', 'player');
+    });
   }
 
   void _disposePlayer() {

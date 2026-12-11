@@ -5,6 +5,7 @@ import 'package:anisere/features/bdix/presentation/bdix_prefetch_on_open.dart';
 import 'package:anisere/features/downloads/presentation/download_options_sheet.dart';
 import 'package:anisere/features/media/application/media_providers.dart';
 import 'package:anisere/features/media/data/tmdb_service.dart';
+import 'package:anisere/features/media/domain/episode_media.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/media/presentation/widgets/network_poster.dart';
 import 'package:anisere/features/player/presentation/stream_picker_sheet.dart';
@@ -255,10 +256,7 @@ class _AnimeEpisodeList extends StatelessWidget {
                 avatar: const Icon(Icons.play_arrow, size: 16),
                 label: Text('EP $ep'),
                 onPressed: () {
-                  final MediaModel selected = media.copyWith(
-                    title: '${media.title} Episode $ep',
-                    episodeNumber: ep,
-                  );
+                  final MediaModel selected = animeEpisodeMedia(media, ep);
                   openSourcePlayer(context, selected);
                 },
               ),
@@ -294,13 +292,13 @@ class _SeasonExpansion extends ConsumerWidget {
                 subtitle: Text(episode.overview, maxLines: 2, overflow: TextOverflow.ellipsis),
                 trailing: const Icon(Icons.play_arrow),
                 onTap: () {
-                  final String ep = 'S${season.seasonNumber.toString().padLeft(2, '0')}E${episode.episodeNumber.toString().padLeft(2, '0')}';
-                  final MediaModel selected = MediaModel(
-                    source: media.source, type: media.type, sourceId: media.sourceId,
-                    title: '${media.title} $ep - ${episode.name}', originalTitle: media.originalTitle,
-                    altTitles: media.altTitles, overview: episode.overview, posterUrl: media.posterUrl,
-                    backdropUrl: episode.stillUrl ?? media.backdropUrl, rating: media.rating,
-                    genres: media.genres, year: media.year, episodeCount: media.episodeCount, status: media.status,
+                  final MediaModel selected = tmdbEpisodeMedia(
+                    media,
+                    season: season.seasonNumber,
+                    episode: episode.episodeNumber,
+                    episodeName: episode.name,
+                    overview: episode.overview,
+                    still: episode.stillUrl,
                   );
                   openSourcePlayer(context, selected);
                 },

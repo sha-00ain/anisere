@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:anisere/core/diagnostics/app_log.dart';
 import 'package:anisere/features/player/domain/embed_navigation.dart';
 import 'package:anisere/features/player/domain/embed_scripts.dart';
 import 'package:flutter/foundation.dart';
@@ -26,6 +27,12 @@ class EmbedPageHost extends ChangeNotifier {
 
   int progress = 0;
   bool _pageLoaded = false;
+
+  /// True once the page has been quiet for a few seconds. Right after a page loads, providers
+  /// redirect to their real player site, so redirects are followed; later main-frame jumps to
+  /// another site are pop-up ads and are blocked.
+  bool _settled = false;
+  Timer? _settleTimer;
   bool _failed = false;
   bool _checkedOk = false;
   bool _disposed = false;
@@ -80,10 +87,12 @@ class EmbedPageHost extends ChangeNotifier {
     _checkTimer?.cancel();
     _failed = false;
     _pageLoaded = false;
+    _settled = false;
+    _settleTimer?.cancel();
     _checkedOk = false;
     progress = 0;
     _siteHost = Uri.tryParse(url)?.host ?? '';
-    _watchdog = Timer(_loadTimeout, _fail);
+    _watchdog = Timer(_loadTimeout, _onLoadTimeout);
     unawaited(controller.loadRequest(Uri.parse(url)));
     _notify();
   }
@@ -133,10 +142,21 @@ class EmbedPageHost extends ChangeNotifier {
     unawaited(controller.runJavaScript(script).catchError((Object error) {}));
   }
 
+  /// The page did not finish loading in time. A page that already shows content is kept: ad
+  /// scripts can keep "loading" for a long time while the player works.
+  void _onLoadTimeout() {
+    if (progress >= 50) {
+      return;
+    }
+    _fail();
+  }
+
   void _onPageStarted(String pageUrl) {
     if (_disposed || pageUrl == 'about:blank') {
       return;
     }
+    _settled = false;
+    _settleTimer?.cancel();
     progress = 0;
     _notify();
     _runScript(embedPageStartScript);
@@ -154,6 +174,8 @@ class EmbedPageHost extends ChangeNotifier {
     }
     progress = 100;
     _notify();
+    _settleTimer?.cancel();
+    _settleTimer = Timer(const Duration(seconds: 8), () => _settled = true);
     if (_attached) {
       _runScript(embedAutoplayScript);
     }
@@ -194,7 +216,7 @@ class EmbedPageHost extends ChangeNotifier {
     final bool allowed = embedNavigationAllowed(
       url: request.url,
       isMainFrame: request.isMainFrame,
-      pageLoaded: _pageLoaded,
+      pageLoaded: _settled,
       siteHost: _siteHost,
     );
     return allowed ? NavigationDecision.navigate : NavigationDecision.prevent;
@@ -204,6 +226,7 @@ class EmbedPageHost extends ChangeNotifier {
     if (_failed || _disposed) {
       return;
     }
+    AppLog.warning('embed page failed: $url (progress $progress)', 'embed');
     _failed = true;
     _watchdog?.cancel();
     _checkTimer?.cancel();
@@ -217,8 +240,10 @@ class EmbedPageHost extends ChangeNotifier {
       return;
     }
     _disposed = true;
+    AppLog.info('embed page closing: $url', 'embed');
     _watchdog?.cancel();
     _checkTimer?.cancel();
+    _settleTimer?.cancel();
     detach();
     unawaited(controller.loadRequest(Uri.parse('about:blank')).catchError((Object error) {}));
     super.dispose();

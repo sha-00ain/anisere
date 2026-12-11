@@ -307,7 +307,7 @@ Future<BdixRouteResult> _searchNow(Ref ref, MediaModel media) async {
         servers: servers,
         health: health,
         // "One Piece Episode 3" must be searched as "One Piece": folders do not have the episode.
-        titles: <String>{baseTitle(media.title), ...media.altTitles}.toList(),
+        titles: searchTitles(media.title, media.altTitles),
         year: media.year,
         // Use the answers of the fast servers after 5 seconds, do not wait for slow ones.
         deadline: const Duration(seconds: 25),

@@ -44,8 +44,13 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// Checks which BDIX servers are up, then pre-loads their folder listings.
   Future<void> _startBdix() async {
     // Live TV: download the playlists and check the channels in the background.
+    // It waits a little so that opening the app is not slowed down by hundreds of checks.
     if (ref.read(liveTvAutoStartProvider)) {
-      ref.read(liveTvControllerProvider);
+      Future<void>.delayed(const Duration(seconds: 30), () {
+        if (mounted) {
+          ref.read(liveTvControllerProvider);
+        }
+      });
     }
     final BdixHealthNotifier notifier = ref.read(bdixHealthProvider.notifier);
     await notifier.refresh();

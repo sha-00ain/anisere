@@ -97,7 +97,7 @@ class BdixSearcher {
   }) async {
     final Map<String, BdixMatch> byUrl = <String, BdixMatch>{};
     final Set<String> seenTitles = <String>{};
-    for (final String title in titles.take(3)) {
+    for (final String title in titles.take(6)) {
       final String key = title.trim().toLowerCase();
       if (key.isEmpty || !seenTitles.add(key)) {
         continue;

@@ -46,7 +46,7 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
   List<String> _categories(List<LiveChannel> channels, LiveTvState state) {
     final Map<String, int> counts = <String, int>{};
     for (final LiveChannel channel in channels) {
-      counts.update(liveCategoryOf(channel), (int n) => n + 1, ifAbsent: () => 1);
+      counts.update(liveCategoryFor(state.selectedDef, channel), (int n) => n + 1, ifAbsent: () => 1);
     }
     final List<String> names = counts.keys.where((String c) => c != 'Other').toList()
       ..sort((String a, String b) => counts[b]!.compareTo(counts[a]!));
@@ -72,7 +72,7 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
           return false;
         }
       default:
-        if (liveCategoryOf(channel) != _category) {
+        if (liveCategoryFor(state.selectedDef, channel) != _category) {
           return false;
         }
     }
@@ -86,13 +86,14 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
   @override
   Widget build(BuildContext context) {
     final LiveTvState state = ref.watch(liveTvControllerProvider);
-    final List<String> categories = _categories(state.channels, state);
+    final LiveSourceState current = state.current;
+    final List<String> categories = _categories(current.channels, state);
     final String category = categories.contains(_category) ? _category : 'All';
     if (category != _category) {
       _category = category;
     }
     final List<LiveChannel> shown =
-        state.channels.where((LiveChannel c) => _matches(c, state)).toList();
+        current.channels.where((LiveChannel c) => _matches(c, state)).toList();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Live TV', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -100,25 +101,63 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
           IconButton(
             tooltip: 'Check channels again',
             icon: const Icon(Icons.refresh_rounded),
-            onPressed: state.syncing
+            onPressed: current.syncing
                 ? null
-                : () => ref.read(liveTvControllerProvider.notifier).refresh(),
+                : () => ref.read(liveTvControllerProvider.notifier).refresh(state.selected),
           ),
         ],
-        bottom: state.syncing
+        bottom: current.syncing
             ? PreferredSize(
                 preferredSize: const Size.fromHeight(3),
                 child: LinearProgressIndicator(
                   minHeight: 3,
-                  value: state.total == 0 ? null : state.checked / state.total,
+                  value: current.total == 0 ? null : current.checked / current.total,
                 ),
               )
             : null,
       ),
       body: Column(
         children: <Widget>[
+          // Sources: every source has the same channels from another place, so when one does
+          // not work the user picks another. The categories below belong to the chosen source.
+          SizedBox(
+            height: 52,
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+              scrollDirection: Axis.horizontal,
+              itemCount: liveSources.length,
+              separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
+              itemBuilder: (BuildContext context, int index) {
+                final LiveSourceDef source = liveSources[index];
+                final int count = state.stateOf(source.id).channels.length;
+                return ChoiceChip(
+                  avatar: const Icon(Icons.tv_rounded, size: 16),
+                  label: Text(count > 0 ? '${source.name} · $count' : source.name),
+                  selected: source.id == state.selected,
+                  onSelected: (_) {
+                    setState(() => _category = 'All');
+                    ref.read(liveTvControllerProvider.notifier).select(source.id);
+                  },
+                );
+              },
+            ),
+          ),
+          SizedBox(
+            height: 44,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              scrollDirection: Axis.horizontal,
+              itemCount: categories.length,
+              separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
+              itemBuilder: (BuildContext context, int index) => ChoiceChip(
+                label: Text(categories[index]),
+                selected: category == categories[index],
+                onSelected: (_) => setState(() => _category = categories[index]),
+              ),
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: TextField(
               controller: _search,
               onChanged: (String value) => setState(() => _query = value.trim().toLowerCase()),
@@ -144,28 +183,15 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
               ),
             ),
           ),
-          SizedBox(
-            height: 44,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              scrollDirection: Axis.horizontal,
-              itemCount: categories.length,
-              separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
-              itemBuilder: (BuildContext context, int index) => ChoiceChip(
-                label: Text(categories[index]),
-                selected: category == categories[index],
-                onSelected: (_) => setState(() => _category = categories[index]),
-              ),
-            ),
-          ),
-          if (state.syncing || state.error != null)
+          if (current.syncing || current.error != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  state.error ??
-                      'Checking channels ${state.checked}/${state.total}. Only working channels are shown.',
+                  current.error != null
+                      ? '${current.error} Try another source.'
+                      : 'Checking channels ${current.checked}/${current.total}. Only working channels are shown.',
                   style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
               ),
@@ -177,9 +203,9 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: Text(
-                        state.syncing
+                        current.syncing
                             ? 'Looking for working channels...'
-                            : 'No working channels here right now.',
+                            : 'No working channels here right now. Try another source.',
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: AppColors.textSecondary),
                       ),

@@ -33,3 +33,4 @@ flutter:
     - assets/bdix_catalog.json
     - assets/custom_sources.json
     - assets/provider_catalog.json
+    - assets/live_tv_seed.json

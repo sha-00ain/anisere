@@ -140,10 +140,13 @@ class SourceSession extends ChangeNotifier {
   }
 
   /// The user picked a source. A failed source is tried again.
-  Future<void> select(String id) async {
+  Future<void> select(String id, {String? audio}) async {
     final SourceProvider? provider = _byId(id);
     if (provider == null) {
       return;
+    }
+    if (audio != null) {
+      _audio = audio;
     }
     _wantedId = id;
     if (statusOf(id) != SourceStatus.ready) {

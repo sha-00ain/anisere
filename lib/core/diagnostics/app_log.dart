@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 enum LogLevel { debug, info, warning, error }
@@ -11,6 +13,32 @@ class AppLog {
   static final List<String> _lines = <String>[];
   static final List<void Function(String)> _listeners = <void Function(String)>[];
 
+  static File? _file;
+
+  /// What the PREVIOUS run logged. A run that ended in a crash leaves its last lines here, so
+  /// "Copy log" in Settings shows what happened just before.
+  static String previousSession = '';
+
+  /// Starts keeping the log in a file too (written line by line, so a crash does not lose it).
+  static void enablePersistence() {
+    try {
+      final File file = File('${Directory.systemTemp.path}${Platform.pathSeparator}anisere_session.log');
+      if (file.existsSync()) {
+        final String old = file.readAsStringSync();
+        previousSession = old.length > 8000 ? old.substring(old.length - 8000) : old;
+      }
+      file.writeAsStringSync('');
+      _file = file;
+    } catch (_) {
+      _file = null;
+    }
+  }
+
+  /// The previous run's lines followed by this run's lines.
+  static String get fullText => previousSession.isEmpty
+      ? text
+      : '--- previous run ---\n$previousSession\n--- this run ---\n$text';
+
   static void addListener(void Function(String) listener) {
     _listeners.add(listener);
   }
@@ -22,6 +50,9 @@ class AppLog {
   static void add(String message) {
     final String line = '${DateTime.now().toIso8601String()} $message';
     _lines.add(line);
+    try {
+      _file?.writeAsStringSync('$line\n', mode: FileMode.append, flush: true);
+    } catch (_) {}
     if (_lines.length > maxLines) {
       _lines.removeAt(0);
     }
@@ -69,6 +100,7 @@ class AppLog {
 
   /// Records Flutter errors and uncaught errors, and still reports them as usual.
   static void install() {
+    enablePersistence();
     final FlutterExceptionHandler? previous = FlutterError.onError;
     FlutterError.onError = (FlutterErrorDetails details) {
       add('FlutterError: ${details.exceptionAsString()}');

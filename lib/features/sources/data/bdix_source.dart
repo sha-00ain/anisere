@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:anisere/core/network/api_exception.dart';
 import 'package:anisere/core/network/browser_headers.dart';
+import 'package:anisere/features/bdix/data/media_filename_parser.dart';
 import 'package:anisere/features/bdix/domain/bdix_route.dart';
 import 'package:anisere/features/media/domain/media_model.dart';
 import 'package:anisere/features/sources/domain/source_models.dart';
@@ -36,7 +38,7 @@ class BdixSourceProvider extends SourceProvider {
     // Matches are sorted best server first. The same file name on two servers is a mirror: if the
     // first one fails, the player tries the other server before it leaves BDIX.
     return <SourceStream>[
-      for (final BdixMatch match in result.matches.take(200))
+      for (final BdixMatch match in forEpisode(result.matches.take(200).toList(), media))
         SourceStream(
           label: '${match.fileName} • ${match.server.name}',
           url: match.url,
@@ -45,5 +47,29 @@ class BdixSourceProvider extends SourceProvider {
           audio: detectAudio(match.fileName),
         ),
     ];
+  }
+
+  /// For a series or an anime, the files of the wanted episode first (a matched folder holds the
+  /// whole show). When no file name says which episode it is, every file is kept.
+  @visibleForTesting
+  static List<BdixMatch> forEpisode(List<BdixMatch> matches, MediaModel media) {
+    if (media.type == MediaType.movie ||
+        (media.episodeNumber == null && media.seasonNumber == null)) {
+      return matches;
+    }
+    final int episode = media.episodeNumber ?? 1;
+    final int? season = media.seasonNumber;
+    final List<BdixMatch> wanted = <BdixMatch>[
+      for (final BdixMatch match in matches)
+        if (_isEpisode(parseMediaFilename(match.fileName), season, episode)) match,
+    ];
+    return wanted.isEmpty ? matches : wanted;
+  }
+
+  static bool _isEpisode(ParsedMediaFilename parsed, int? season, int episode) {
+    if (parsed.episode != episode) {
+      return false;
+    }
+    return season == null || parsed.season == null || parsed.season == season;
   }
 }

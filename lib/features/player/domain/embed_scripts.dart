@@ -47,9 +47,10 @@ const String embedAutoplayScript = '''
 const String embedCheckScript = '''
 (function () {
   try {
-    if (document.querySelectorAll('video,iframe,canvas').length > 0) { return 'ok'; }
+    if (document.querySelectorAll('video,iframe,canvas,embed,object').length > 0) { return 'ok'; }
     var t = ((document.body && document.body.innerText) || '').toLowerCase().trim();
-    if (t.length < 20) { return 'bad'; }
+    // Only an error page that says so is "bad". A page with little text may still be a player
+    // that draws itself after a while, so it is kept.
     if (/(404|not found|no results|unavailable|does not exist|doesn.t exist)/.test(t) && t.length < 400) {
       return 'bad';
     }

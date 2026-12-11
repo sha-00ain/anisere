@@ -57,7 +57,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _copyLog() async {
-    await Clipboard.setData(ClipboardData(text: AppLog.text));
+    await Clipboard.setData(ClipboardData(text: AppLog.fullText));
     if (mounted) {
       _toast('Log copied.');
     }

@@ -10,6 +10,7 @@ import 'package:anisere/features/sources/application/source_session.dart';
 import 'package:anisere/features/sources/application/source_session_cache.dart';
 import 'package:anisere/features/sources/domain/source_models.dart';
 import 'package:anisere/features/sources/presentation/source_bar.dart';
+import 'package:anisere/features/sources/presentation/watch_navigator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,6 +40,7 @@ class _SourcePlayerScreenState extends ConsumerState<SourcePlayerScreen> {
   static const Duration _startTimeout = Duration(seconds: 15);
 
   late final SourceSessionCache _cache;
+  late MediaModel _media;
   SourceSession? _session;
   Object? _error;
   bool _acquired = false;
@@ -47,6 +49,7 @@ class _SourcePlayerScreenState extends ConsumerState<SourcePlayerScreen> {
   void initState() {
     super.initState();
     _cache = ref.read(sourceSessionCacheProvider);
+    _media = widget.media;
     _start();
   }
 
@@ -54,9 +57,9 @@ class _SourcePlayerScreenState extends ConsumerState<SourcePlayerScreen> {
     try {
       // The details screen already started this session in the background, so it is usually
       // ready (or nearly) by now.
-      final SourceSession session = await _cache.acquire(widget.media);
+      final SourceSession session = await _cache.acquire(_media);
       if (!mounted) {
-        _cache.release(widget.media);
+        _cache.release(_media);
         return;
       }
       _acquired = true;
@@ -68,10 +71,35 @@ class _SourcePlayerScreenState extends ConsumerState<SourcePlayerScreen> {
     }
   }
 
+  /// The user picked another season or episode: load its session and show it (the page stays
+  /// as it is until the new session is ready).
+  Future<void> _switchTo(MediaModel next) async {
+    if (SourceSessionCache.keyOf(next) == SourceSessionCache.keyOf(_media)) {
+      return;
+    }
+    try {
+      final SourceSession session = await _cache.acquire(next);
+      if (!mounted) {
+        _cache.release(next);
+        return;
+      }
+      if (_acquired) {
+        _cache.release(_media);
+      }
+      _acquired = true;
+      setState(() {
+        _media = next;
+        _session = session;
+      });
+    } catch (error) {
+      debugPrint('Could not switch episode: $error');
+    }
+  }
+
   @override
   void dispose() {
     if (_acquired) {
-      _cache.release(widget.media);
+      _cache.release(_media);
     }
     super.dispose();
   }
@@ -81,7 +109,7 @@ class _SourcePlayerScreenState extends ConsumerState<SourcePlayerScreen> {
     final SourceSession? session = _session;
     if (session == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.media.title)),
+        appBar: AppBar(title: Text(_media.title)),
         body: Center(
           child: _error == null
               ? const CircularProgressIndicator()
@@ -94,24 +122,29 @@ class _SourcePlayerScreenState extends ConsumerState<SourcePlayerScreen> {
       builder: (BuildContext context, Widget? child) {
         final SourceStream? stream = session.currentStream;
         if (stream == null) {
-          return _SearchingView(media: widget.media, session: session);
+          return _SearchingView(media: _media, session: session);
         }
         if (stream.isEmbed) {
-          return _EmbedWatchPage(media: widget.media, session: session, stream: stream);
+          return _EmbedWatchPage(
+            media: _media,
+            session: session,
+            stream: stream,
+            onSelectMedia: _switchTo,
+          );
         }
         return PlayerScreen(
           source: PlaybackSource(
             url: stream.url,
-            title: '${widget.media.title} • ${stream.label}',
+            title: '${_media.title} • ${stream.label}',
             headers: stream.headers,
             subtitles: <ExternalSubtitle>[
               for (int i = 0; i < stream.subtitles.length; i++)
                 ExternalSubtitle(url: stream.subtitles[i], label: 'Subtitle ${i + 1}'),
             ],
-            mediaId: widget.media.uid,
-            seasonNumber: widget.media.seasonNumber,
-            episodeNumber: widget.media.episodeNumber,
-            media: widget.media,
+            mediaId: _media.uid,
+            seasonNumber: _media.seasonNumber,
+            episodeNumber: _media.episodeNumber,
+            media: _media,
           ),
           sourceBar: SourceBar(
             session: session,
@@ -119,7 +152,7 @@ class _SourcePlayerScreenState extends ConsumerState<SourcePlayerScreen> {
               final String? currentId = session.currentId;
               showDownloadOptionsSheet(
                 context,
-                widget.media,
+                _media,
                 preResolvedStreams: currentId == null ? null : session.streamsOf(currentId),
               );
             },
@@ -199,11 +232,19 @@ class _SearchingView extends StatelessWidget {
 /// The watch page for an embedded server: the player on top, the source buttons under it
 /// (like the reference watch page). Wide windows keep the same layout, centred.
 class _EmbedWatchPage extends StatefulWidget {
-  const _EmbedWatchPage({required this.media, required this.session, required this.stream});
+  const _EmbedWatchPage({
+    required this.media,
+    required this.session,
+    required this.stream,
+    required this.onSelectMedia,
+  });
 
   final MediaModel media;
   final SourceSession session;
   final SourceStream stream;
+
+  /// Called when the user taps another season's episode.
+  final ValueChanged<MediaModel> onSelectMedia;
 
   @override
   State<_EmbedWatchPage> createState() => _EmbedWatchPageState();
@@ -212,14 +253,18 @@ class _EmbedWatchPage extends StatefulWidget {
 class _EmbedWatchPageState extends State<_EmbedWatchPage> {
   int _reloadToken = 0;
 
-  String get _episodeLabel {
-    final MediaModel media = widget.media;
-    if (media.type == MediaType.movie) {
-      return 'Movie';
-    }
-    final String season = media.seasonNumber == null ? '' : 'S${media.seasonNumber}';
-    final String episode = media.episodeNumber == null ? '' : 'E${media.episodeNumber}';
-    return '$season$episode'.isEmpty ? media.type.label : '$season$episode';
+  /// The season tab being looked at (null: the playing season).
+  final BrowseKey _browse = ValueNotifier<int?>(null);
+
+  @override
+  void dispose() {
+    _browse.dispose();
+    super.dispose();
+  }
+
+  void _pickEpisode(MediaModel next) {
+    _browse.value = null;
+    widget.onSelectMedia(next);
   }
 
   @override
@@ -266,7 +311,7 @@ class _EmbedWatchPageState extends State<_EmbedWatchPage> {
                           const _NoticeBar(),
                           const SizedBox(height: 14),
                           Text(
-                            '${widget.media.title}  •  $_episodeLabel',
+                            widget.media.title,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -277,7 +322,13 @@ class _EmbedWatchPageState extends State<_EmbedWatchPage> {
                             style: const TextStyle(color: AppColors.textSecondary),
                           ),
                           const SizedBox(height: 16),
+                          WatchSeasonTabs(media: widget.media, browse: _browse),
                           SourceBar(session: session),
+                          WatchEpisodeGrid(
+                            media: widget.media,
+                            browse: _browse,
+                            onSelect: _pickEpisode,
+                          ),
                         ],
                       ),
                     ),

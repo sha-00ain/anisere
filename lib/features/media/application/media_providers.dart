@@ -153,3 +153,9 @@ final FutureProvider<List<MediaModel>> heroItemsProvider =
   }
   return picked.take(8).toList();
 });
+
+/// The seasons, movies, OVAs and side stories of an anime, oldest first.
+final animeFranchiseProvider =
+    FutureProvider.family<List<AnimeEntry>, int>((Ref ref, int id) {
+  return ref.watch(anilistServiceProvider).franchise(id);
+});
