@@ -41,14 +41,6 @@ class SourceBar extends StatelessWidget {
       builder: (BuildContext context, Widget? child) {
         final String? currentId = session.currentId;
         final int fileCount = currentId == null ? 0 : session.streamsOf(currentId).length;
-        final List<SourceProvider> servers = session.providers
-            .where((SourceProvider p) => p.instant && !p.manualOnly && !inAudioRow.contains(p.id))
-            .toList();
-        final List<SourceProvider> library = session.providers
-            .where((SourceProvider p) => !p.instant && !p.manualOnly && !inAudioRow.contains(p.id))
-            .toList();
-        final List<SourceProvider> web =
-            session.providers.where((SourceProvider p) => p.manualOnly).toList();
         // Sources that offer a choice of audio (SUB, DUB, DUAL AUDIO...) are listed in one row per
         // audio, like the reference watch page. The others stay in the plain rows.
         final Map<String, List<SourceProvider>> byAudio = <String, List<SourceProvider>>{};
@@ -65,6 +57,14 @@ class SourceBar extends StatelessWidget {
             inAudioRow.add(provider.id);
           }
         }
+        final List<SourceProvider> servers = session.providers
+            .where((SourceProvider p) => p.instant && !p.manualOnly && !inAudioRow.contains(p.id))
+            .toList();
+        final List<SourceProvider> library = session.providers
+            .where((SourceProvider p) => !p.instant && !p.manualOnly && !inAudioRow.contains(p.id))
+            .toList();
+        final List<SourceProvider> web =
+            session.providers.where((SourceProvider p) => p.manualOnly).toList();
         final List<String> audioOrder = byAudio.keys.toList()
           ..sort((String a, String b) => _audioRank(a).compareTo(_audioRank(b)));
         final bool showDownload = onDownload != null &&
