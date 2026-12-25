@@ -6,7 +6,15 @@ import { formatBytes, formatSpeed } from '../utils/format';
 import { AddTorrentModal } from './modals/AddTorrentModal';
 
 export function TorrentsScreen() {
-  const { torrents, pauseTorrent, resumeTorrent, removeTorrent, pushOverlay, openDirectPlayer, showToast } = useApp();
+  const {
+    torrents,
+    pauseTorrent,
+    resumeTorrent,
+    removeTorrent,
+    pushOverlay,
+    openDirectPlayer,
+    showToast,
+  } = useApp();
   const [showAdd, setShowAdd] = useState(false);
 
   return (

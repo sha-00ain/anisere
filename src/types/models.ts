@@ -297,14 +297,7 @@ export interface TorrentLiveInfo {
   files?: Array<{ index: number; name: string; size: number; isVideo: boolean }>;
 }
 
-export type ActiveTab =
-  | 'home'
-  | 'search'
-  | 'drama'
-  | 'live_tv'
-  | 'library'
-  | 'bdix'
-  | 'torrents';
+export type ActiveTab = 'home' | 'search' | 'drama' | 'live_tv' | 'library' | 'bdix' | 'torrents';
 
 export type OverlayRoute =
   | { type: 'details'; media: MediaModel }

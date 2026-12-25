@@ -57,7 +57,10 @@ if (fs.existsSync(manifestPath)) {
   }
 
   if (!manifest.includes('android:banner=')) {
-    manifest = manifest.replace('<application', '<application android:banner="@drawable/tv_banner"');
+    manifest = manifest.replace(
+      '<application',
+      '<application android:banner="@drawable/tv_banner"'
+    );
   }
 
   if (isTv && !manifest.includes('LEANBACK_LAUNCHER')) {
@@ -109,12 +112,35 @@ if (fs.existsSync(stringsPath)) {
 
 // 5. Enhance MainActivity for remote D-pad Back handling & autoplay/mixed-content WebView
 const mainActivityCandidates = [
-  path.join(androidRoot, 'app', 'src', 'main', 'java', 'com', 'anisere', 'anisere', 'MainActivity.java'),
-  path.join(androidRoot, 'app', 'src', 'main', 'java', 'com', 'anisere', 'anisere', 'tv', 'MainActivity.java'),
+  path.join(
+    androidRoot,
+    'app',
+    'src',
+    'main',
+    'java',
+    'com',
+    'anisere',
+    'anisere',
+    'MainActivity.java'
+  ),
+  path.join(
+    androidRoot,
+    'app',
+    'src',
+    'main',
+    'java',
+    'com',
+    'anisere',
+    'anisere',
+    'tv',
+    'MainActivity.java'
+  ),
 ];
 const activityPath = mainActivityCandidates.find((p) => fs.existsSync(p));
 if (activityPath) {
-  const pkgLine = fs.readFileSync(activityPath, 'utf8').match(/^package\s+[^;]+;/m)?.[0] || 'package com.anisere.anisere;';
+  const pkgLine =
+    fs.readFileSync(activityPath, 'utf8').match(/^package\s+[^;]+;/m)?.[0] ||
+    'package com.anisere.anisere;';
   const javaSource = `${pkgLine}
 
 import android.os.Bundle;

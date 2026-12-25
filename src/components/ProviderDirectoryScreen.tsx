@@ -1,15 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ArrowLeft,
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  Globe,
-  Search,
-  Tv,
-  X,
-  Zap,
-} from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Copy, Globe, Search, Tv, X, Zap } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import type { ProviderCatalogItem } from '../types/models';
 

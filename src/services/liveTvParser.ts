@@ -94,7 +94,9 @@ export function parseLiveJson(body: string, defaultGroup = 'Other'): LiveChannel
   }
   const items = Array.isArray(decoded)
     ? decoded
-    : decoded && typeof decoded === 'object' && Array.isArray((decoded as { channels?: unknown[] }).channels)
+    : decoded &&
+        typeof decoded === 'object' &&
+        Array.isArray((decoded as { channels?: unknown[] }).channels)
       ? (decoded as { channels: unknown[] }).channels
       : [];
 
@@ -109,11 +111,7 @@ export function parseLiveJson(body: string, defaultGroup = 'Other'): LiveChannel
     const logoRaw = typeof obj.logo === 'string' ? obj.logo.trim() : '';
     const logo = logoRaw || undefined;
     const seen = new Set<string>();
-    const servers = Array.isArray(obj.servers)
-      ? obj.servers
-      : obj.url
-        ? [{ url: obj.url }]
-        : [];
+    const servers = Array.isArray(obj.servers) ? obj.servers : obj.url ? [{ url: obj.url }] : [];
     for (const server of servers) {
       if (!server || typeof server !== 'object') continue;
       const srv = server as Record<string, unknown>;

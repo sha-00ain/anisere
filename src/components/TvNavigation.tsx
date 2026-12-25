@@ -38,7 +38,11 @@ function getFocusableElements(scope: HTMLElement): HTMLElement[] {
   );
 }
 
-function findNextFocusable(current: HTMLElement, dir: Direction, candidates: HTMLElement[]): HTMLElement | null {
+function findNextFocusable(
+  current: HTMLElement,
+  dir: Direction,
+  candidates: HTMLElement[]
+): HTMLElement | null {
   const from = current.getBoundingClientRect();
   const fx = from.left + from.width / 2;
   const fy = from.top + from.height / 2;
@@ -100,10 +104,7 @@ export function TvNavigation() {
     const onKeyDown = (e: KeyboardEvent) => {
       const key = e.key;
       const isArrow =
-        key === 'ArrowUp' ||
-        key === 'ArrowDown' ||
-        key === 'ArrowLeft' ||
-        key === 'ArrowRight';
+        key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight';
       const isBack = key === 'Escape' || key === 'GoBack' || key === 'BrowserBack';
       const isOk = key === 'Enter' || key === 'NumpadEnter' || key === 'Select';
 

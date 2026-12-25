@@ -54,23 +54,15 @@ export function expandCidr(input: string, maxHosts = 64): string[] {
   const prefix = match[5] !== undefined ? Number(match[5]) : 32;
   if (prefix < 16 || prefix > 32) return [];
   const baseIp =
-    ((octets[0] << 24) >>> 0) +
-    ((octets[1] << 16) >>> 0) +
-    ((octets[2] << 8) >>> 0) +
-    octets[3];
+    ((octets[0] << 24) >>> 0) + ((octets[1] << 16) >>> 0) + ((octets[2] << 8) >>> 0) + octets[3];
   const hostBits = 32 - prefix;
   const count = Math.min(maxHosts, hostBits === 0 ? 1 : Math.pow(2, hostBits));
-  const mask = hostBits === 0 ? 0xffffffff : (~((1 << hostBits) - 1)) >>> 0;
+  const mask = hostBits === 0 ? 0xffffffff : ~((1 << hostBits) - 1) >>> 0;
   const network = (baseIp & mask) >>> 0;
   const results: string[] = [];
   for (let i = 0; i < count; i++) {
     const ip = (network + i) >>> 0;
-    const host = [
-      (ip >>> 24) & 255,
-      (ip >>> 16) & 255,
-      (ip >>> 8) & 255,
-      ip & 255,
-    ].join('.');
+    const host = [(ip >>> 24) & 255, (ip >>> 16) & 255, (ip >>> 8) & 255, ip & 255].join('.');
     results.push(`http://${host}/`);
   }
   return results;
