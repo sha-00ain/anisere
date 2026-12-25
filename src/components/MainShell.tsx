@@ -237,7 +237,7 @@ export function MainShell() {
 
         {/* Mobile bottom navigation bar */}
         {!topOverlay && (
-          <nav className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t border-[#2A3342]/70 bg-[#141821]/95 px-1 backdrop-blur-md min-[900px]:hidden">
+          <nav className="fixed inset-x-0 bottom-0 z-30 flex min-h-16 items-center justify-around border-t border-[#2A3342]/70 bg-[#141821]/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md min-[900px]:hidden">
             {MOBILE_TABS.map(({ id, label, icon: Icon }) => {
               const active = activeTab === id;
               return (

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { TorrentApi } from '../services/api';
+import { apiUrl, isBackendAvailable, resolveProxyUrl } from '../services/apiBase';
 import type { MediaModel } from '../types/media';
 import type { PlaybackRequest, TorrentLiveInfo } from '../types/models';
 import { formatSpeed } from '../utils/format';
@@ -35,12 +36,12 @@ interface TrackItem {
 
 function buildProxyUrl(url: string, headers?: Record<string, string>, isBdix?: boolean): string {
   if (isBdix) {
-    return `/api/bdix/stream?url=${encodeURIComponent(url)}`;
+    return resolveProxyUrl(`/api/bdix/stream?url=${encodeURIComponent(url)}`, url);
   }
   const params = new URLSearchParams({ url });
   if (headers?.Referer) params.set('referer', headers.Referer);
   if (headers?.['User-Agent']) params.set('ua', headers['User-Agent']);
-  return `/api/live/proxy?${params.toString()}`;
+  return resolveProxyUrl(`/api/live/proxy?${params.toString()}`, url);
 }
 
 export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
@@ -50,14 +51,14 @@ export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
   const retryCountRef = useRef(0);
   const reconnectTimerRef = useRef<number | null>(null);
 
-  const isAlreadyProxied = source.url.startsWith('/api/');
+  const isAlreadyProxied = source.url.startsWith('/api/') || source.url.includes('/api/torrent/stream');
   const isHttpOnHttps =
     typeof window !== 'undefined' &&
     window.location.protocol === 'https:' &&
     source.url.startsWith('http://');
 
   const [useRelay, setUseRelay] = useState<boolean>(
-    !source.isEmbed && !isAlreadyProxied && isHttpOnHttps
+    isBackendAvailable() && !source.isEmbed && !isAlreadyProxied && isHttpOnHttps
   );
   const [reloadNonce, setReloadNonce] = useState(0);
   const [statusNote, setStatusNote] = useState<string | null>(null);
@@ -77,7 +78,7 @@ export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
   const [activeQuality, setActiveQuality] = useState<number>(-1);
 
   const torrentHash = (() => {
-    if (!source.url.startsWith('/api/torrent/stream')) return null;
+    if (!source.url.includes('/api/torrent/stream')) return null;
     try {
       const qs = source.url.includes('?') ? source.url.slice(source.url.indexOf('?') + 1) : '';
       const magnet = new URLSearchParams(qs).get('magnet') || '';
@@ -124,9 +125,10 @@ export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
     setPlayerLogs((prev) => [...prev.slice(-60), `[${new Date().toISOString().slice(11, 19)}] ${line}`]);
   }, []);
 
+  const resolvedSourceUrl = source.url.startsWith('/api/') ? apiUrl(source.url) : source.url;
   const activeUrl =
-    source.isEmbed || isAlreadyProxied || !useRelay
-      ? source.url
+    source.isEmbed || isAlreadyProxied || !useRelay || !isBackendAvailable()
+      ? resolvedSourceUrl
       : buildProxyUrl(source.url, source.headers, !source.isLive && source.url.startsWith('http://'));
 
   const syncTracks = useCallback((hls: Hls | null, video: HTMLVideoElement | null) => {

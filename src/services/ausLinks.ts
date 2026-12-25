@@ -1,3 +1,5 @@
+import aethryonLogo from '../assets/aethryon-logo.png';
+
 export interface DeveloperCredit {
   name: string;
   role?: string;
@@ -5,7 +7,7 @@ export interface DeveloperCredit {
 
 export const AETHRYON_BRAND = {
   companyName: 'Aethryon Labs',
-  logoUrl: '/assets/aistudio/Aethryon_Labs_Logo_84808f8b.png',
+  logoUrl: aethryonLogo,
   // Structured as a list so additional developers can be added later without UI redesign
   developers: [{ name: 'Md. Shakil Hossain' }] as DeveloperCredit[],
   appSourceId: 'com.anisere.anisere',

@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { apiUrl, isBackendAvailable, parseJsonSafely } from '../../services/apiBase';
 import type { BdixCatalogEntry, BdixProbeResult, BdixServer } from '../../types/models';
 import { expandCidr, normalizeBaseUrl } from '../../utils/format';
 
@@ -254,13 +255,17 @@ export function CatalogScanModal({ onClose }: { onClose: () => void }) {
     if (!norm) return;
     setProbing((prev) => ({ ...prev, [norm]: true }));
     try {
-      const res = await fetch('/api/bdix/probe', {
+      if (!isBackendAvailable()) {
+        throw new Error('Server URL not configured');
+      }
+      const res = await fetch(apiUrl('/api/bdix/probe'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: norm }),
       });
-      const data = (await res.json()) as BdixProbeResult;
-      setProbeMap((prev) => ({ ...prev, [norm]: data }));
+      const parsed = await parseJsonSafely<BdixProbeResult>(res);
+      if (!parsed.ok) throw new Error('Probe failed');
+      setProbeMap((prev) => ({ ...prev, [norm]: parsed.data }));
     } catch {
       setProbeMap((prev) => ({
         ...prev,
@@ -484,13 +489,17 @@ export function ScanRangeModal({ onClose }: { onClose: () => void }) {
         const results = await Promise.all(
           batch.map(async (url) => {
             try {
-              const res = await fetch('/api/bdix/probe', {
+              if (!isBackendAvailable()) {
+                throw new Error('Server URL not configured');
+              }
+              const res = await fetch(apiUrl('/api/bdix/probe'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url }),
               });
-              const result = (await res.json()) as BdixProbeResult;
-              return { url, result };
+              const parsed = await parseJsonSafely<BdixProbeResult>(res);
+              if (!parsed.ok) throw new Error('Probe failed');
+              return { url, result: parsed.data };
             } catch {
               return {
                 url,
@@ -756,16 +765,22 @@ export function InspectServerModal({
     setLoading(true);
     setResult(null);
     try {
-      const res = await fetch('/api/bdix/inspect', {
+      if (!isBackendAvailable()) {
+        setError('Server inspection needs an AniSere server URL configured in Settings.');
+        return;
+      }
+      const res = await fetch(apiUrl('/api/bdix/inspect'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: normalized }),
       });
-      const data = (await res.json()) as InspectResult;
-      if (!res.ok) {
-        setError(data.error || 'Inspection failed.');
+      const parsed = await parseJsonSafely<InspectResult>(res);
+      if (!parsed.ok) {
+        setError('Inspection failed.');
+      } else if (!res.ok) {
+        setError(parsed.data.error || 'Inspection failed.');
       } else {
-        setResult(data);
+        setResult(parsed.data);
       }
     } catch {
       setError('Could not inspect server.');

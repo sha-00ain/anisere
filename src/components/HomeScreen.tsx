@@ -93,42 +93,46 @@ export function HomeScreen() {
 
   return (
     <div className="relative min-h-full pb-12">
-      {/* Transparent floating top header for mobile/tablet actions */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 py-3 sm:px-6 lg:hidden">
-        <div className="pointer-events-auto flex items-center gap-2">
+      {/* Solid sticky top header for mobile/tablet actions (never overlaps content) */}
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[#2A3342]/60 bg-[#090B10]/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-md sm:px-6 lg:hidden">
+        <div className="flex items-center gap-2">
           <PlayCircle className="h-6 w-6 fill-[#E5484D] text-[#090B10]" />
           <span className="text-lg font-extrabold tracking-tight text-[#F4F5F7]">AniSere</span>
         </div>
-        <div className="pointer-events-auto flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             title="BDIX servers"
+            aria-label="BDIX servers"
             onClick={() => setActiveTab('bdix')}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-black/35 text-white backdrop-blur-sm hover:bg-black/55"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#2A3342]/70 bg-[#141821] text-white hover:bg-[#1C2330]"
           >
             <HardDrive className="h-4.5 w-4.5" />
           </button>
           <button
             type="button"
             title="Downloads"
+            aria-label="Downloads"
             onClick={() => pushOverlay({ type: 'downloads' })}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-black/35 text-white backdrop-blur-sm hover:bg-black/55"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#2A3342]/70 bg-[#141821] text-white hover:bg-[#1C2330]"
           >
             <DownloadCloud className="h-4.5 w-4.5" />
           </button>
           <button
             type="button"
             title="Torrents"
+            aria-label="Torrents"
             onClick={() => setActiveTab('torrents')}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-black/35 text-white backdrop-blur-sm hover:bg-black/55"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#2A3342]/70 bg-[#141821] text-white hover:bg-[#1C2330]"
           >
             <Download className="h-4.5 w-4.5" />
           </button>
           <button
             type="button"
             title="Settings"
+            aria-label="Settings"
             onClick={() => pushOverlay({ type: 'settings' })}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-black/35 text-white backdrop-blur-sm hover:bg-black/55"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#2A3342]/70 bg-[#141821] text-white hover:bg-[#1C2330]"
           >
             <Settings className="h-4.5 w-4.5" />
           </button>

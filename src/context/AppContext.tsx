@@ -1,5 +1,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { fetchServerConfig } from '../services/api';
+import { fetchServerConfig, clearApiCache } from '../services/api';
+import {
+  apiUrl,
+  getCustomServerUrl,
+  isBackendAvailable,
+  markBackendOffline,
+  parseJsonSafely,
+  resolveProxyUrl,
+  setCustomServerUrl,
+} from '../services/apiBase';
 import { deduplicateChannels, parseLiveJson, parseM3u } from '../services/liveTvParser';
 import { OfflineStore } from '../services/offlineStore';
 import { Storage } from '../services/storage';
@@ -35,6 +44,9 @@ interface AppContextValue {
   // Server config
   appVersion: string;
   tmdbConfigured: boolean;
+  backendAvailable: boolean;
+  serverUrl: string;
+  updateServerUrl: (url: string) => Promise<void>;
 
   // Navigation
   activeTab: ActiveTab;
@@ -124,6 +136,8 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [appVersion, setAppVersion] = useState('0.7.0+8');
   const [tmdbConfigured, setTmdbConfigured] = useState(false);
+  const [backendAvailable, setBackendAvailable] = useState<boolean>(() => isBackendAvailable());
+  const [serverUrl, setServerUrlState] = useState<string>(() => getCustomServerUrl());
 
   const [activeTab, setActiveTabState] = useState<ActiveTab>('home');
   const [overlayStack, setOverlayStack] = useState<OverlayRoute[]>([]);
@@ -182,10 +196,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }, 2800);
   }, []);
 
+  const updateServerUrl = useCallback(
+    async (nextUrl: string) => {
+      const cleaned = nextUrl.trim().replace(/\/+$/, '');
+      setCustomServerUrl(cleaned);
+      setServerUrlState(cleaned);
+      clearApiCache();
+      const cfg = await fetchServerConfig();
+      setAppVersion(cfg.appVersion);
+      setTmdbConfigured(cfg.tmdbConfigured);
+      setBackendAvailable(cfg.backendAvailable);
+      if (cleaned && cfg.backendAvailable) {
+        showToast('Connected to AniSere server.');
+      } else if (cleaned) {
+        showToast('Could not reach that server URL.');
+      } else {
+        showToast('Using standalone mode.');
+      }
+    },
+    [showToast]
+  );
+
   useEffect(() => {
     fetchServerConfig().then((cfg) => {
       setAppVersion(cfg.appVersion);
       setTmdbConfigured(cfg.tmdbConfigured);
+      setBackendAvailable(cfg.backendAvailable);
     });
   }, []);
 
@@ -403,13 +439,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       await Promise.all(
         enabled.slice(0, 20).map(async (server) => {
           try {
-            const res = await fetch('/api/bdix/probe', {
+            if (!isBackendAvailable()) {
+              throw new Error('Server URL not configured');
+            }
+            const res = await fetch(apiUrl('/api/bdix/probe'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ url: server.baseUrl }),
             });
-            const data = (await res.json()) as BdixProbeResult;
-            results[server.baseUrl] = data;
+            const parsed = await parseJsonSafely<BdixProbeResult>(res);
+            if (!parsed.ok) {
+              throw new Error('Probe failed');
+            }
+            results[server.baseUrl] = parsed.data;
           } catch {
             results[server.baseUrl] = {
               reachable: false,
@@ -449,18 +491,89 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         },
       }));
       try {
-        const res = await fetch(`/api/live/source/${encodeURIComponent(sourceId)}`);
-        if (!res.ok) {
+        const directDefs: Record<string, { kind: 'm3u' | 'json'; urls: string[]; seedAsset?: string }> = {
+          s1: {
+            kind: 'm3u',
+            urls: ['https://raw.githubusercontent.com/abusaeeidx/Mrgify-BDIX-IPTV/main/playlist.m3u'],
+          },
+          s2: {
+            kind: 'json',
+            urls: ['https://raw.githubusercontent.com/priofytv/Priofy-Data/main/live_tv.json'],
+            seedAsset: './assets/live_tv_seed.json',
+          },
+          s3: {
+            kind: 'm3u',
+            urls: [
+              'https://iptv-org.github.io/iptv/countries/bd.m3u',
+              'https://iptv-org.github.io/iptv/categories/sports.m3u',
+            ],
+          },
+        };
+
+        let kind: 'm3u' | 'json' = def.kind;
+        let fromSeed = false;
+        let payloads: string[] = [];
+
+        if (isBackendAvailable()) {
+          try {
+            const res = await fetch(apiUrl(`/api/live/source/${encodeURIComponent(sourceId)}`));
+            const parsed = await parseJsonSafely<{
+              kind: 'm3u' | 'json';
+              fromSeed: boolean;
+              payloads: string[];
+            }>(res);
+            if (res.ok && parsed.ok && Array.isArray(parsed.data.payloads)) {
+              kind = parsed.data.kind;
+              fromSeed = parsed.data.fromSeed;
+              payloads = parsed.data.payloads;
+            } else if (!parsed.ok && parsed.isHtml) {
+              markBackendOffline();
+              setBackendAvailable(false);
+            }
+          } catch {
+            // fall through to direct fetch
+          }
+        }
+
+        if (payloads.length === 0) {
+          const directDef = directDefs[sourceId];
+          if (directDef) {
+            kind = directDef.kind;
+            for (const url of directDef.urls) {
+              try {
+                const r = await fetch(url);
+                if (r.ok) {
+                  const text = await r.text();
+                  if (text.trim().length > 0) payloads.push(text);
+                }
+              } catch {
+                // try next URL
+              }
+            }
+            if (payloads.length === 0 && directDef.seedAsset) {
+              try {
+                const seedRes = await fetch(directDef.seedAsset);
+                if (seedRes.ok) {
+                  const text = await seedRes.text();
+                  if (text.trim().length > 0) {
+                    payloads.push(text);
+                    fromSeed = true;
+                  }
+                }
+              } catch {
+                // ignore seed failure
+              }
+            }
+          }
+        }
+
+        if (payloads.length === 0) {
           throw new Error('Could not download this source.');
         }
-        const json = (await res.json()) as {
-          kind: 'm3u' | 'json';
-          fromSeed: boolean;
-          payloads: string[];
-        };
+
         const parsed: LiveChannel[] = [];
-        for (const body of json.payloads) {
-          if (json.kind === 'json') {
+        for (const body of payloads) {
+          if (kind === 'json') {
             parsed.push(...parseLiveJson(body, def.defaultGroup));
           } else {
             parsed.push(...parseM3u(body, def.defaultGroup));
@@ -474,7 +587,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             total: unique.length,
             checked: unique.length,
             syncing: false,
-            fromSeed: json.fromSeed,
+            fromSeed,
             lastSync: Date.now(),
             error: unique.length === 0 ? 'No channels found in this source.' : undefined,
           },
@@ -600,12 +713,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       );
 
       const toLiveProxy = (rawUrl: string): string => {
-        if (rawUrl.startsWith('/api/')) return rawUrl;
-        return `/api/live/proxy?url=${encodeURIComponent(rawUrl)}`;
+        if (rawUrl.startsWith('/api/')) return apiUrl(rawUrl);
+        return resolveProxyUrl(`/api/live/proxy?url=${encodeURIComponent(rawUrl)}`, rawUrl);
       };
 
       const unwrapOriginalUrl = (maybeProxied: string): string => {
-        if (maybeProxied.startsWith('/api/live/proxy') || maybeProxied.startsWith('/api/bdix/stream')) {
+        if (maybeProxied.includes('/api/live/proxy') || maybeProxied.includes('/api/bdix/stream')) {
           try {
             const qs = maybeProxied.includes('?') ? maybeProxied.slice(maybeProxied.indexOf('?') + 1) : '';
             const inner = new URLSearchParams(qs).get('url');
@@ -618,13 +731,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       };
 
       let fetchUrl = task.url;
-      if (fetchUrl.startsWith('/api/torrent/stream') && !fetchUrl.includes('download=1')) {
-        fetchUrl = `${fetchUrl}&download=1`;
+      if (fetchUrl.includes('/api/torrent/stream') && !fetchUrl.includes('download=1')) {
+        fetchUrl = `${fetchUrl.startsWith('/') ? apiUrl(fetchUrl) : fetchUrl}&download=1`;
       } else if (/^https?:\/\//i.test(fetchUrl)) {
         const isHlsUrl = fetchUrl.toLowerCase().includes('.m3u8');
         fetchUrl = isHlsUrl
           ? toLiveProxy(fetchUrl)
-          : `/api/bdix/stream?url=${encodeURIComponent(fetchUrl)}`;
+          : resolveProxyUrl(`/api/bdix/stream?url=${encodeURIComponent(fetchUrl)}`, fetchUrl);
       }
 
       try {
@@ -1049,6 +1162,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => ({
       appVersion,
       tmdbConfigured,
+      backendAvailable,
+      serverUrl,
+      updateServerUrl,
       activeTab,
       setActiveTab,
       overlayStack,
@@ -1110,6 +1226,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [
       appVersion,
       tmdbConfigured,
+      backendAvailable,
+      serverUrl,
+      updateServerUrl,
       activeTab,
       setActiveTab,
       overlayStack,

@@ -185,10 +185,9 @@ jobs:
         shell: bash
         run: |
           npm install --no-save @tauri-apps/cli@2
-          mkdir -p src-tauri/icons
-          if [ ! -f src-tauri/icons/icon.png ]; then
-            node -e "const fs=require('fs'),z=require('zlib');const W=512,H=512,raw=Buffer.alloc((W*4+1)*H);for(let y=0;y<H;y++){const row=y*(W*4+1);raw[row]=0;for(let x=0;x<W;x++){const px=row+1+x*4,dx=(x-256)/256,dy=(y-256)/256,r=Math.hypot(dx,dy);let R=9,G=11,B=16;if(Math.abs(dx)<0.85&&Math.abs(dy)<0.85){R=20;G=24;B=33;}if(dy>-0.42&&dy<0.42&&dx>-0.28&&dx<0.36&&dx+0.22>=0&&dx+0.22<=(0.38-Math.abs(dy))*1.45){R=229;G=72;B=77;}if(r>0.82&&r<0.89){R=255;G=181;B=71;}raw[px]=R;raw[px+1]=G;raw[px+2]=B;raw[px+3]=255;}}function crc(b){let c=~0;for(let i=0;i<b.length;i++){c^=b[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1));}return(~c)>>>0;}function ch(t,d){const l=Buffer.alloc(4);l.writeUInt32BE(d.length,0);const tb=Buffer.from(t),c=Buffer.alloc(4);c.writeUInt32BE(crc(Buffer.concat([tb,d])),0);return Buffer.concat([l,tb,d,c]);}const ih=Buffer.alloc(13);ih.writeUInt32BE(W,0);ih.writeUInt32BE(H,4);ih[8]=8;ih[9]=6;fs.writeFileSync('src-tauri/icons/icon.png',Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch('IHDR',ih),ch('IDAT',z.deflateSync(raw)),ch('IEND',Buffer.alloc(0))]));"
-          fi
+          rm -rf src-tauri/icons
+          node scripts/generate-tauri-icon.mjs
+          ls -la src-tauri/icons/icon.png
           npx tauri icon src-tauri/icons/icon.png
 
       - name: Build lightweight Tauri v2 app (${{ matrix.label }})

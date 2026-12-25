@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link2, Play, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { apiUrl, isBackendAvailable, parseJsonSafely, resolveProxyUrl } from '../../services/apiBase';
 import type { MediaModel } from '../../types/media';
 
 interface StreamPickerModalProps {
@@ -168,27 +169,37 @@ export function StreamPickerModal({ media, onClose }: StreamPickerModalProps) {
                 }
                 try {
                   setError(null);
-                  const res = await fetch('/api/sources/unwrap', {
+                  if (!isBackendAvailable()) {
+                    setError('Link extraction needs an AniSere server URL configured in Settings.');
+                    return;
+                  }
+                  const res = await fetch(apiUrl('/api/sources/unwrap'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ url: trimmed }),
                   });
-                  const data = (await res.json()) as {
+                  const parsed = await parseJsonSafely<{
                     streams?: Array<{ url: string; label: string; kind: 'hls' | 'mp4' | 'embed'; referer?: string }>;
                     error?: string;
-                  };
-                  if (!res.ok || !data.streams || data.streams.length === 0) {
-                    setError(data.error || 'No playable video found inside that page.');
+                  }>(res);
+                  if (!res.ok || !parsed.ok || !parsed.data.streams || parsed.data.streams.length === 0) {
+                    setError((parsed.ok ? parsed.data.error : undefined) || 'No playable video found inside that page.');
                     return;
                   }
-                  const best = data.streams[0];
+                  const best = parsed.data.streams[0];
                   onClose();
                   openDirectPlayer({
                     url:
                       best.kind === 'hls'
-                        ? `/api/live/proxy?${new URLSearchParams({ url: best.url, ...(best.referer ? { referer: best.referer } : {}) }).toString()}`
+                        ? resolveProxyUrl(
+                            `/api/live/proxy?${new URLSearchParams({ url: best.url, ...(best.referer ? { referer: best.referer } : {}) }).toString()}`,
+                            best.url
+                          )
                         : best.kind === 'mp4'
-                          ? `/api/bdix/stream?${new URLSearchParams({ url: best.url, ...(best.referer ? { referer: best.referer } : {}) }).toString()}`
+                          ? resolveProxyUrl(
+                              `/api/bdix/stream?${new URLSearchParams({ url: best.url, ...(best.referer ? { referer: best.referer } : {}) }).toString()}`,
+                              best.url
+                            )
                           : best.url,
                     title: best.label || title.trim() || media.title,
                     isEmbed: best.kind === 'embed',
