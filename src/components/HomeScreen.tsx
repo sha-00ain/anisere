@@ -17,7 +17,12 @@ interface RowDef {
 
 const HOME_ROWS: RowDef[] = [
   { id: 'trending_anime', title: 'Trending Anime', load: MediaApi.trendingAnime },
-  { id: 'trending_movies', title: 'Trending Movies', tmdbOnly: true, load: MediaApi.trendingMovies },
+  {
+    id: 'trending_movies',
+    title: 'Trending Movies',
+    tmdbOnly: true,
+    load: MediaApi.trendingMovies,
+  },
   { id: 'popular_series', title: 'Popular Series', load: MediaApi.popularSeries },
   { id: 'popular_anime', title: 'Popular Anime', load: MediaApi.popularAnime },
   { id: 'seasonal_anime', title: 'Airing This Season', load: MediaApi.seasonalAnime },
@@ -28,8 +33,18 @@ const HOME_ROWS: RowDef[] = [
   { id: 'j_drama', title: 'J-Drama', tmdbOnly: true, load: () => MediaApi.discoverDrama('JP') },
   { id: 'top_movies', title: 'Top Rated Movies', tmdbOnly: true, load: MediaApi.topRatedMovies },
   { id: 'th_drama', title: 'Thai Drama', tmdbOnly: true, load: () => MediaApi.discoverDrama('TH') },
-  { id: 'tr_drama', title: 'Turkish Drama', tmdbOnly: true, load: () => MediaApi.discoverDrama('TR') },
-  { id: 'pk_drama', title: 'Pakistani Drama', tmdbOnly: true, load: () => MediaApi.discoverDrama('PK') },
+  {
+    id: 'tr_drama',
+    title: 'Turkish Drama',
+    tmdbOnly: true,
+    load: () => MediaApi.discoverDrama('TR'),
+  },
+  {
+    id: 'pk_drama',
+    title: 'Pakistani Drama',
+    tmdbOnly: true,
+    load: () => MediaApi.discoverDrama('PK'),
+  },
   { id: 'upcoming_anime', title: 'Upcoming Anime', load: MediaApi.upcomingAnime },
 ];
 

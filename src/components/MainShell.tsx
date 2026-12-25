@@ -227,11 +227,7 @@ export function MainShell() {
 
       {/* Main viewport */}
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        <div
-          className={`flex-1 overflow-y-auto ${
-            topOverlay ? 'pb-0' : 'pb-16 min-[900px]:pb-0'
-          }`}
-        >
+        <div className={`flex-1 overflow-y-auto ${topOverlay ? 'pb-0' : 'pb-16 min-[900px]:pb-0'}`}>
           {topOverlay ? renderOverlay() : renderTab()}
         </div>
 
@@ -267,9 +263,7 @@ export function MainShell() {
         )}
       </main>
 
-      {showWelcome && (
-        <WelcomeModal appVersion={appVersion} onGetStarted={handleWelcomeDone} />
-      )}
+      {showWelcome && <WelcomeModal appVersion={appVersion} onGetStarted={handleWelcomeDone} />}
     </div>
   );
 }

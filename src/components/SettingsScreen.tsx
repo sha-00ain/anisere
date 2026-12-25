@@ -17,15 +17,8 @@ import { AETHRYON_BRAND, getCurrentAusLinks, openSafeExternalUrl } from '../serv
 import { FeedbackModal } from './modals/FeedbackModal';
 
 export function SettingsScreen({ onBack }: { onBack: () => void }) {
-  const {
-    appVersion,
-    tmdbConfigured,
-    clearBdixCaches,
-    logs,
-    clearLogs,
-    pushOverlay,
-    showToast,
-  } = useApp();
+  const { appVersion, tmdbConfigured, clearBdixCaches, logs, clearLogs, pushOverlay, showToast } =
+    useApp();
   const [showFeedback, setShowFeedback] = useState(false);
 
   const openAusLink = (which: 'get_in_touch_url' | 'support_url') => {
@@ -130,7 +123,9 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         >
           <DownloadCloud className="h-5 w-5 shrink-0 text-[#9AA4B2]" />
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-[#F4F5F7]">Downloads &amp; offline storage</div>
+            <div className="text-sm font-semibold text-[#F4F5F7]">
+              Downloads &amp; offline storage
+            </div>
             <div className="text-xs text-[#9AA4B2]">Queue, offline library, and concurrency</div>
           </div>
           <ChevronRight className="h-4 w-4 text-[#9AA4B2]" />
@@ -192,7 +187,8 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                 </div>
 
                 <div className="text-xs text-[#9AA4B2] tabular-nums">
-                  Application Version: <span className="font-semibold text-[#F4F5F7]">{appVersion}</span>
+                  Application Version:{' '}
+                  <span className="font-semibold text-[#F4F5F7]">{appVersion}</span>
                 </div>
               </div>
             </div>

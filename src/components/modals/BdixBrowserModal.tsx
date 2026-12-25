@@ -1,13 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ArrowLeft,
-  ExternalLink,
-  Film,
-  Folder,
-  Loader2,
-  Play,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, ExternalLink, Film, Folder, Loader2, Play, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { BdixApi } from '../../services/api';
 import type { BdixDirEntry, BdixServer } from '../../types/models';

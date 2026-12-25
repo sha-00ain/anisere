@@ -1,4 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { fetchServerConfig } from '../services/api';
 import { deduplicateChannels, parseLiveJson, parseM3u } from '../services/liveTvParser';
 import { OfflineStore } from '../services/offlineStore';
@@ -139,7 +147,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [bdixChecking, setBdixChecking] = useState(false);
   const [bdixLastChecked, setBdixLastChecked] = useState<number | null>(null);
 
-  const [liveSelectedSource, setLiveSelectedSource] = useState<string>(() => Storage.loadLiveSource());
+  const [liveSelectedSource, setLiveSelectedSource] = useState<string>(() =>
+    Storage.loadLiveSource()
+  );
   const [liveStates, setLiveStates] = useState<Record<string, LiveSourceState>>({});
   const [liveFavorites, setLiveFavorites] = useState<string[]>(() => Storage.loadLiveFavorites());
   const [liveRecents, setLiveRecents] = useState<string[]>(() => Storage.loadLiveRecents());
@@ -254,7 +264,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...prev,
         ];
       });
-      showToast(becameFav ? `Added "${media.title}" to favorites.` : `Removed "${media.title}" from favorites.`);
+      showToast(
+        becameFav
+          ? `Added "${media.title}" to favorites.`
+          : `Removed "${media.title}" from favorites.`
+      );
     },
     [saveLib, showToast]
   );
@@ -291,13 +305,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...prev,
         ];
       });
-      showToast(added ? `Saved "${media.title}" to watchlist.` : `Removed "${media.title}" from watchlist.`);
+      showToast(
+        added ? `Saved "${media.title}" to watchlist.` : `Removed "${media.title}" from watchlist.`
+      );
     },
     [saveLib, showToast]
   );
 
   const isInWatchlist = useCallback(
-    (uid: string) => library.some((item) => mediaUid(item.media) === uid && item.status === 'planToWatch'),
+    (uid: string) =>
+      library.some((item) => mediaUid(item.media) === uid && item.status === 'planToWatch'),
     [library]
   );
 
@@ -605,9 +622,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       };
 
       const unwrapOriginalUrl = (maybeProxied: string): string => {
-        if (maybeProxied.startsWith('/api/live/proxy') || maybeProxied.startsWith('/api/bdix/stream')) {
+        if (
+          maybeProxied.startsWith('/api/live/proxy') ||
+          maybeProxied.startsWith('/api/bdix/stream')
+        ) {
           try {
-            const qs = maybeProxied.includes('?') ? maybeProxied.slice(maybeProxied.indexOf('?') + 1) : '';
+            const qs = maybeProxied.includes('?')
+              ? maybeProxied.slice(maybeProxied.indexOf('?') + 1)
+              : '';
             const inner = new URLSearchParams(qs).get('url');
             if (inner) return inner;
           } catch {
@@ -635,8 +657,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const totalHeader = Number(res.headers.get('content-length') || 0);
         const contentType = res.headers.get('content-type') || 'video/mp4';
         const isHlsPlaylist =
-          task.url.toLowerCase().includes('.m3u8') ||
-          contentType.toLowerCase().includes('mpegurl');
+          task.url.toLowerCase().includes('.m3u8') || contentType.toLowerCase().includes('mpegurl');
 
         if (isHlsPlaylist) {
           let playlistUrl = unwrapOriginalUrl(task.url);
@@ -698,7 +719,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             const now = Date.now();
             const elapsed = now - lastTickTime;
             if (elapsed >= 350 || i === segLines.length - 1) {
-              const speed = elapsed > 0 ? Math.round(((received - lastTickBytes) / elapsed) * 1000) : 0;
+              const speed =
+                elapsed > 0 ? Math.round(((received - lastTickBytes) / elapsed) * 1000) : 0;
               lastTickTime = now;
               lastTickBytes = received;
               const estTotal = Math.round((received / (i + 1)) * segLines.length);
@@ -843,9 +865,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         addLog(`Download failed (${task.title}): ${message}`);
         saveDownloads((prev) =>
           prev.map((t) =>
-            t.id === task.id
-              ? { ...t, status: 'failed', error: message, speedBytesPerSec: 0 }
-              : t
+            t.id === task.id ? { ...t, status: 'failed', error: message, speedBytesPerSec: 0 } : t
           )
         );
         showToast(`Download failed: ${task.title}`);
@@ -888,9 +908,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (id: string) => {
       saveDownloads((prev) =>
         prev.map((t) =>
-          t.id === id
-            ? { ...t, status: 'pending', error: undefined, speedBytesPerSec: 0 }
-            : t
+          t.id === id ? { ...t, status: 'pending', error: undefined, speedBytesPerSec: 0 } : t
         )
       );
     },
@@ -973,7 +991,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const btihMatch = trimmed.match(/btih:([a-fA-F0-9]{40}|[a-zA-Z2-7]{32})/i);
       const decodedName = dnMatch
         ? decodeURIComponent(dnMatch[1].replace(/\+/g, ' '))
-        : titleHint || (trimmed.split('/').pop()?.replace(/\.torrent.*$/i, '') || 'Torrent');
+        : titleHint ||
+          trimmed
+            .split('/')
+            .pop()
+            ?.replace(/\.torrent.*$/i, '') ||
+          'Torrent';
       const item: TorrentStatus = {
         id: Date.now(),
         name: decodedName,
