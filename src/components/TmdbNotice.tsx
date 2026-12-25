@@ -23,11 +23,11 @@ export function TmdbNotice() {
           </>
         ) : (
           <>
-            <span className="font-semibold text-[#F4F5F7]">Standalone mode active.</span>{' '}
-            Anime (AniList, Jikan, Kitsu), TV series (TVmaze), and Live TV work directly on your
-            device. Optionally add an AniSere server URL in{' '}
-            <span className="font-semibold text-[#F4F5F7]">Settings</span> to enable movies,
-            dramas, BDIX proxy, and server extraction.
+            <span className="font-semibold text-[#F4F5F7]">Standalone mode active.</span> Anime
+            (AniList, Jikan, Kitsu), TV series (TVmaze), and Live TV work directly on your device.
+            Optionally add an AniSere server URL in{' '}
+            <span className="font-semibold text-[#F4F5F7]">Settings</span> to enable movies, dramas,
+            BDIX proxy, and server extraction.
           </>
         )}
       </div>

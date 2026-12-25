@@ -169,7 +169,8 @@ app.get('/api/tvmaze/{*splat}', async (req: Request, res: Response) => {
 app.get('/api/tmdb/{*splat}', async (req: Request, res: Response) => {
   if (!TMDB_API_KEY) {
     res.status(503).json({
-      error: 'TMDB API key is missing. Set TMDB_API_KEY in the server environment to enable movies, TMDB series details, and dramas.',
+      error:
+        'TMDB API key is missing. Set TMDB_API_KEY in the server environment to enable movies, TMDB series details, and dramas.',
       code: 'MISSING_API_KEY',
     });
     return;
@@ -257,14 +258,16 @@ app.get('/api/live/source/:id', async (req: Request, res: Response) => {
 // Live TV stream probe (checks if stream URL responds)
 app.post('/api/live/probe', async (req: Request, res: Response) => {
   const url = String(req.body?.url || '').trim();
-  const headersObj = req.body?.headers && typeof req.body.headers === 'object' ? req.body.headers : {};
+  const headersObj =
+    req.body?.headers && typeof req.body.headers === 'object' ? req.body.headers : {};
   if (!isHttpUrl(url) || isDisallowedMetadataHost(url)) {
     res.json({ alive: false, status: 0, error: 'Invalid URL' });
     return;
   }
   const safeHeaders: Record<string, string> = {};
   if (typeof headersObj.Referer === 'string') safeHeaders.Referer = headersObj.Referer;
-  if (typeof headersObj['User-Agent'] === 'string') safeHeaders['User-Agent'] = headersObj['User-Agent'];
+  if (typeof headersObj['User-Agent'] === 'string')
+    safeHeaders['User-Agent'] = headersObj['User-Agent'];
 
   try {
     const started = Date.now();
@@ -319,7 +322,11 @@ app.post('/api/bdix/probe', async (req: Request, res: Response) => {
       statusCode: upstream.status,
       score,
       kind: isMediaServer ? 'mediaServer' : 'listing',
-      serverHint: isMediaServer ? 'Jellyfin / Emby' : isListing ? 'HTTP Directory / Portal' : 'HTTP Server',
+      serverHint: isMediaServer
+        ? 'Jellyfin / Emby'
+        : isListing
+          ? 'HTTP Directory / Portal'
+          : 'HTTP Server',
     });
   } catch (err) {
     const message = err instanceof Error && err.name === 'AbortError' ? 'Timed out' : 'Unreachable';
@@ -351,7 +358,11 @@ app.post('/api/bdix/inspect', async (req: Request, res: Response) => {
       if (infoRes.ok) {
         const infoText = await infoRes.text();
         if (infoText.includes('ServerName') && infoText.includes('Version')) {
-          const parsed = JSON.parse(infoText) as { ServerName?: string; Version?: string; ProductName?: string };
+          const parsed = JSON.parse(infoText) as {
+            ServerName?: string;
+            Version?: string;
+            ProductName?: string;
+          };
           detectedKind = 'mediaServer';
           summary = `${parsed.ProductName || 'Jellyfin/Emby'}: ${parsed.ServerName || 'Server'} (v${parsed.Version || '?'})`;
           res.json({
@@ -397,7 +408,8 @@ app.post('/api/bdix/inspect', async (req: Request, res: Response) => {
       linksFound: hrefMatches.length,
     });
   } catch (err) {
-    const message = err instanceof Error && err.name === 'AbortError' ? 'Timed out' : 'Could not reach server';
+    const message =
+      err instanceof Error && err.name === 'AbortError' ? 'Timed out' : 'Could not reach server';
     res.json({
       url: normalized,
       reachable: false,
@@ -453,7 +465,10 @@ async function fetchWithRetry(
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const res = await fetchWithTimeout(url, init, timeoutMs);
-      if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429)) {
+      if (
+        res.ok ||
+        (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429)
+      ) {
         return res;
       }
       lastErr = new Error(`HTTP ${res.status}`);
@@ -527,7 +542,10 @@ app.get('/api/live/proxy', async (req: Request, res: Response) => {
         res.status(upstream.status).type('application/vnd.apple.mpegurl').send(rewritten);
         return;
       }
-      res.status(upstream.status).type(contentType || 'text/plain').send(text);
+      res
+        .status(upstream.status)
+        .type(contentType || 'text/plain')
+        .send(text);
       return;
     }
 
@@ -541,7 +559,9 @@ app.get('/api/live/proxy', async (req: Request, res: Response) => {
     if (acceptRanges) res.setHeader('Accept-Ranges', acceptRanges);
 
     if (upstream.body) {
-      const nodeStream = Readable.fromWeb(upstream.body as unknown as import('node:stream/web').ReadableStream);
+      const nodeStream = Readable.fromWeb(
+        upstream.body as unknown as import('node:stream/web').ReadableStream
+      );
       nodeStream.on('error', () => {
         if (!res.headersSent) res.status(502).end();
         else res.end();
@@ -615,14 +635,27 @@ function parseDirectoryLinks(html: string, baseUrl: string): ParsedLink[] {
   let match: RegExpExecArray | null;
   while ((match = re.exec(html)) !== null) {
     const rawHref = decodeHtmlEntities(match[1] ?? match[2] ?? match[3] ?? '').trim();
-    const rawLabel = decodeHtmlEntities((match[4] ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '));
-    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:')) {
+    const rawLabel = decodeHtmlEntities(
+      (match[4] ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
+    );
+    if (
+      !rawHref ||
+      rawHref.startsWith('#') ||
+      rawHref.startsWith('javascript:') ||
+      rawHref.startsWith('mailto:')
+    ) {
       continue;
     }
     if (rawHref.startsWith('?')) continue; // Apache sort links like ?C=N;O=D
     if (rawHref === '../' || rawHref === './' || rawHref === '..') continue;
     const lowerLabel = rawLabel.toLowerCase();
-    if (lowerLabel === 'parent directory' || lowerLabel === 'name' || lowerLabel === 'last modified' || lowerLabel === 'size' || lowerLabel === 'description') {
+    if (
+      lowerLabel === 'parent directory' ||
+      lowerLabel === 'name' ||
+      lowerLabel === 'last modified' ||
+      lowerLabel === 'size' ||
+      lowerLabel === 'description'
+    ) {
       continue;
     }
 
@@ -637,7 +670,11 @@ function parseDirectoryLinks(html: string, baseUrl: string): ParsedLink[] {
     if (resolved.href === baseUrl) continue;
     // Prevent climbing upwards into parent directory
     const baseClean = baseUrl.split('?')[0].split('#')[0];
-    if (rawHref.startsWith('/') && !resolved.href.startsWith(baseClean) && baseClean.length > origin.length + 1) {
+    if (
+      rawHref.startsWith('/') &&
+      !resolved.href.startsWith(baseClean) &&
+      baseClean.length > origin.length + 1
+    ) {
       // Allow root navigation only from server root
     }
 
@@ -675,7 +712,19 @@ function normalizeTokenText(s: string): string {
     .trim();
 }
 
-const STOP_WORDS = new Set(['the', 'and', 'for', 'with', 'from', 'part', 'season', 'episode', 'movie', 'series', 'vol']);
+const STOP_WORDS = new Set([
+  'the',
+  'and',
+  'for',
+  'with',
+  'from',
+  'part',
+  'season',
+  'episode',
+  'movie',
+  'series',
+  'vol',
+]);
 
 function buildTitleTokens(titles: string[]): string[] {
   const set = new Set<string>();
@@ -691,12 +740,50 @@ function buildTitleTokens(titles: string[]): string[] {
 }
 
 const CATEGORY_HINTS: Record<string, string[]> = {
-  movie: ['movie', 'movies', 'film', 'films', 'hollywood', 'bollywood', 'hindi', 'english', 'dual', 'bangla', 'south', 'animation', '4k', '1080', '720', 'bdrip', 'web'],
-  series: ['series', 'tv', 'show', 'shows', 'web series', 'drama', 'kdrama', 'korean', 'season', 'hindi', 'english', 'bangla'],
+  movie: [
+    'movie',
+    'movies',
+    'film',
+    'films',
+    'hollywood',
+    'bollywood',
+    'hindi',
+    'english',
+    'dual',
+    'bangla',
+    'south',
+    'animation',
+    '4k',
+    '1080',
+    '720',
+    'bdrip',
+    'web',
+  ],
+  series: [
+    'series',
+    'tv',
+    'show',
+    'shows',
+    'web series',
+    'drama',
+    'kdrama',
+    'korean',
+    'season',
+    'hindi',
+    'english',
+    'bangla',
+  ],
   anime: ['anime', 'animation', 'cartoon', 'japan', 'japanese', 'sub', 'dub', 'ova', 'series'],
 };
 
-function scoreFolderPriority(name: string, url: string, tokens: string[], mediaType: string, year?: number, season?: number): number {
+function scoreFolderPriority(
+  name: string,
+  url: string,
+  tokens: string[],
+  mediaType: string,
+  year?: number,
+  season?: number
+): number {
   const text = normalizeTokenText(`${name} ${url.split('/').pop() || ''}`);
   let score = 0;
 
@@ -713,7 +800,12 @@ function scoreFolderPriority(name: string, url: string, tokens: string[], mediaT
   if (year && text.includes(String(year))) {
     score += 22;
   }
-  if (season && (text.includes(`season ${season}`) || text.includes(`s${String(season).padStart(2, '0')}`) || text.includes(`s${season}`))) {
+  if (
+    season &&
+    (text.includes(`season ${season}`) ||
+      text.includes(`s${String(season).padStart(2, '0')}`) ||
+      text.includes(`s${season}`))
+  ) {
     score += 35;
   }
 
@@ -728,7 +820,11 @@ function scoreFolderPriority(name: string, url: string, tokens: string[], mediaT
     score += 18;
   }
   // Avoid irrelevant directories
-  if (/(software|games?|iso|pc|android|apk|music|audio|mp3|ebook|books?|wallpapers?|tutorial|course|drivers?|fonts?|plugin)/i.test(text)) {
+  if (
+    /(software|games?|iso|pc|android|apk|music|audio|mp3|ebook|books?|wallpapers?|tutorial|course|drivers?|fonts?|plugin)/i.test(
+      text
+    )
+  ) {
     score -= 60;
   }
   return score;
@@ -848,7 +944,8 @@ async function searchJellyfinServer(
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-Emby-Authorization': 'MediaBrowser Client="AniSere", Device="Web", DeviceId="anisere-web", Version="1.0"',
+            'X-Emby-Authorization':
+              'MediaBrowser Client="AniSere", Device="Web", DeviceId="anisere-web", Version="1.0"',
           },
           body: JSON.stringify({ Username: server.username, Pw: server.password || '' }),
         },
@@ -898,7 +995,8 @@ async function searchJellyfinServer(
         url: `${base}Videos/${item.Id}/stream?static=true${apiKeyParam}`,
         kind: 'mediaServer',
         pathLabel: item.SeriesName ? `${item.SeriesName} (Jellyfin/Emby)` : 'Jellyfin/Emby',
-        score: scored.score + (item.ProductionYear && year && item.ProductionYear === year ? 20 : 0),
+        score:
+          scored.score + (item.ProductionYear && year && item.ProductionYear === year ? 20 : 0),
         season: item.ParentIndexNumber ?? scored.season,
         episode: item.IndexNumber ?? scored.episode,
       });
@@ -941,7 +1039,12 @@ async function crawlHttpListingServer(
   const maxDepth = 5;
   let pagesFetched = 0;
 
-  while (queue.length > 0 && pagesFetched < maxPages && Date.now() < deadline && matches.length < 18) {
+  while (
+    queue.length > 0 &&
+    pagesFetched < maxPages &&
+    Date.now() < deadline &&
+    matches.length < 18
+  ) {
     // Sort by highest folder score first so we dive into relevant nested folders immediately
     queue.sort((a, b) => b.priority - a.priority);
     const batch = queue.splice(0, Math.min(4, maxPages - pagesFetched));
@@ -953,7 +1056,8 @@ async function crawlHttpListingServer(
           const res = await fetchWithTimeout(entry.url, { headers: { Connection: 'close' } }, 3500);
           if (!res.ok) return { entry, links: [] as ParsedLink[] };
           const ct = (res.headers.get('content-type') || '').toLowerCase();
-          if (!ct.includes('html') && !ct.includes('text')) return { entry, links: [] as ParsedLink[] };
+          if (!ct.includes('html') && !ct.includes('text'))
+            return { entry, links: [] as ParsedLink[] };
           const html = (await res.text()).slice(0, 120000);
           return { entry, links: parseDirectoryLinks(html, res.url || entry.url) };
         } catch {
@@ -965,7 +1069,15 @@ async function crawlHttpListingServer(
     for (const { entry, links } of results) {
       for (const link of links) {
         if (link.isVideo) {
-          const scored = scoreVideoMatch(link.name, link.url, titles, tokens, year, season, episode);
+          const scored = scoreVideoMatch(
+            link.name,
+            link.url,
+            titles,
+            tokens,
+            year,
+            season,
+            episode
+          );
           if (scored.score >= 55) {
             const pathLabel = safeDecode(new URL(link.url).pathname).replace(/^\//, '');
             matches.push({
@@ -982,7 +1094,14 @@ async function crawlHttpListingServer(
           }
         } else if (link.isDir && entry.depth < maxDepth && !visited.has(link.url)) {
           visited.add(link.url);
-          const priority = scoreFolderPriority(link.name, link.url, tokens, mediaType, year, season);
+          const priority = scoreFolderPriority(
+            link.name,
+            link.url,
+            tokens,
+            mediaType,
+            year,
+            season
+          );
           if (priority >= -20) {
             queue.push({ url: link.url, depth: entry.depth + 1, priority });
           }
@@ -1009,23 +1128,34 @@ app.post('/api/bdix/browse', async (req: Request, res: Response) => {
     }
     const html = (await upstream.text()).slice(0, 200000);
     const links = parseDirectoryLinks(html, upstream.url || target);
-    const dirs = links.filter((l) => l.isDir).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    const videos = links.filter((l) => l.isVideo).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const dirs = links
+      .filter((l) => l.isDir)
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const videos = links
+      .filter((l) => l.isVideo)
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     res.json({
       url: upstream.url || target,
       entries: [...dirs, ...videos],
     });
   } catch (err) {
-    const message = err instanceof Error && err.name === 'AbortError' ? 'Timed out reaching server.' : 'Could not load directory.';
+    const message =
+      err instanceof Error && err.name === 'AbortError'
+        ? 'Timed out reaching server.'
+        : 'Could not load directory.';
     res.status(502).json({ error: message });
   }
 });
 
 app.post('/api/bdix/search', async (req: Request, res: Response) => {
-  const serversRaw = Array.isArray(req.body?.servers) ? (req.body.servers as BdixServerInput[]) : [];
+  const serversRaw = Array.isArray(req.body?.servers)
+    ? (req.body.servers as BdixServerInput[])
+    : [];
   const primaryTitle = String(req.body?.title || '').trim();
   const altTitles = Array.isArray(req.body?.altTitles)
-    ? req.body.altTitles.filter((t: unknown): t is string => typeof t === 'string' && t.trim().length > 0)
+    ? req.body.altTitles.filter(
+        (t: unknown): t is string => typeof t === 'string' && t.trim().length > 0
+      )
     : [];
   const year = typeof req.body?.year === 'number' ? req.body.year : undefined;
   const mediaType = typeof req.body?.type === 'string' ? req.body.type : 'movie';
@@ -1038,7 +1168,13 @@ app.post('/api/bdix/search', async (req: Request, res: Response) => {
   }
 
   const validServers = serversRaw
-    .filter((s) => s && typeof s.baseUrl === 'string' && isHttpUrl(s.baseUrl) && !isDisallowedMetadataHost(s.baseUrl))
+    .filter(
+      (s) =>
+        s &&
+        typeof s.baseUrl === 'string' &&
+        isHttpUrl(s.baseUrl) &&
+        !isDisallowedMetadataHost(s.baseUrl)
+    )
     .slice(0, 12);
 
   if (validServers.length === 0) {
@@ -1111,8 +1247,10 @@ app.get('/api/bdix/stream', async (req: Request, res: Response) => {
     const ct = upstream.headers.get('content-type');
     if (ct) res.setHeader('Content-Type', ct);
     else if (targetUrl.toLowerCase().endsWith('.mp4')) res.setHeader('Content-Type', 'video/mp4');
-    else if (targetUrl.toLowerCase().endsWith('.mkv')) res.setHeader('Content-Type', 'video/x-matroska');
-    else if (targetUrl.toLowerCase().endsWith('.m3u8')) res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
+    else if (targetUrl.toLowerCase().endsWith('.mkv'))
+      res.setHeader('Content-Type', 'video/x-matroska');
+    else if (targetUrl.toLowerCase().endsWith('.m3u8'))
+      res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
 
     const contentLength = upstream.headers.get('content-length');
     if (contentLength) res.setHeader('Content-Length', contentLength);
@@ -1122,7 +1260,9 @@ app.get('/api/bdix/stream', async (req: Request, res: Response) => {
     res.setHeader('Accept-Ranges', acceptRanges);
 
     if (upstream.body) {
-      const nodeStream = Readable.fromWeb(upstream.body as unknown as import('node:stream/web').ReadableStream);
+      const nodeStream = Readable.fromWeb(
+        upstream.body as unknown as import('node:stream/web').ReadableStream
+      );
       nodeStream.on('error', () => {
         if (!res.headersSent) res.status(502).end();
         else res.end();
@@ -1170,7 +1310,13 @@ function unpackDeanEdwards(source: string): string {
     const radix = Number(m[2]);
     const count = Number(m[3]);
     const dict = m[4].split('|');
-    if (!Number.isFinite(radix) || radix < 2 || radix > 36 || !Number.isFinite(count) || count > 20000) {
+    if (
+      !Number.isFinite(radix) ||
+      radix < 2 ||
+      radix > 36 ||
+      !Number.isFinite(count) ||
+      count > 20000
+    ) {
       continue;
     }
     const baseEncode = (num: number): string => num.toString(radix);
@@ -1186,16 +1332,26 @@ function unpackDeanEdwards(source: string): string {
   return unpacked;
 }
 
-function extractDirectUrlsFromText(text: string, baseUrl: string, provider: string): ExtractedStreamItem[] {
+function extractDirectUrlsFromText(
+  text: string,
+  baseUrl: string,
+  provider: string
+): ExtractedStreamItem[] {
   const combined = `${text}\n${unpackDeanEdwards(text)}`;
   const results: ExtractedStreamItem[] = [];
   const seen = new Set<string>();
   const mediaRegex = /https?:\/\/[^\s"'<>\\`]+?\.(?:m3u8|mp4|webm|mpd)(?:\?[^\s"'<>\\`]*)?/gi;
   let match: RegExpExecArray | null;
   while ((match = mediaRegex.exec(combined)) !== null) {
-    const raw = match[0].replace(/\\u0026/gi, '&').replace(/\\\//g, '/').trim();
+    const raw = match[0]
+      .replace(/\\u0026/gi, '&')
+      .replace(/\\\//g, '/')
+      .trim();
     if (seen.has(raw) || !isHttpUrl(raw) || isDisallowedMetadataHost(raw)) continue;
-    if (/(favicon|logo|banner|thumb|trailer|preview|sprite|analytics|ads?\.|doubleclick)/i.test(raw)) continue;
+    if (
+      /(favicon|logo|banner|thumb|trailer|preview|sprite|analytics|ads?\.|doubleclick)/i.test(raw)
+    )
+      continue;
     seen.add(raw);
     const isHls = /\.m3u8(\?|$)/i.test(raw);
     const qualityMatch = raw.match(/(2160p|1080p|720p|480p|360p|4k)/i);
@@ -1326,7 +1482,9 @@ async function scrapeMovieBox(
           quality: resLabel,
           referer: `${host}/`,
           subtitles: captions.length > 0 ? captions : undefined,
-          score: 115 + (String(s.resolutions) === '1080' ? 15 : String(s.resolutions) === '720' ? 10 : 0),
+          score:
+            115 +
+            (String(s.resolutions) === '1080' ? 15 : String(s.resolutions) === '720' ? 10 : 0),
         });
       }
       for (const s of playJson.data?.hls || []) {
@@ -1415,7 +1573,11 @@ app.post('/api/sources/unwrap', async (req: Request, res: Response) => {
               6000
             );
             const subHtml = (await subRes.text()).slice(0, 250000);
-            const subStreams = extractDirectUrlsFromText(subHtml, iframeUrl, new URL(iframeUrl).hostname);
+            const subStreams = extractDirectUrlsFromText(
+              subHtml,
+              iframeUrl,
+              new URL(iframeUrl).hostname
+            );
             if (subStreams.length > 0) return subStreams;
             return [
               {
@@ -1442,7 +1604,9 @@ app.post('/api/sources/unwrap', async (req: Request, res: Response) => {
     }
     res.json({ streams: Array.from(dedup.values()).sort((a, b) => b.score - a.score) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : 'Failed to extract media from link.' });
+    res
+      .status(502)
+      .json({ error: err instanceof Error ? err.message : 'Failed to extract media from link.' });
   }
 });
 
@@ -1460,23 +1624,68 @@ const EXTRACT_SITE_REGISTRY: Array<{
   { id: '7movies-ac', name: '7Movies.ac', base: 'https://7movies.ac', category: 'movie_series' },
   { id: '7movies-ws', name: '7Movies.ws', base: 'https://7movies.ws', category: 'movie_series' },
   { id: 'atlantic', name: 'Atlantic', base: 'https://atlantic.st', category: 'movie_series' },
-  { id: 'shuttletv-su', name: 'ShuttleTV.su', base: 'https://shuttletv.su', category: 'movie_series' },
-  { id: 'shuttletv-pk', name: 'ShuttleTV.pk', base: 'https://shuttletv.pk', category: 'movie_series' },
-  { id: 'shuttletv-me', name: 'ShuttleTV.me', base: 'https://shuttletv.me', category: 'movie_series' },
+  {
+    id: 'shuttletv-su',
+    name: 'ShuttleTV.su',
+    base: 'https://shuttletv.su',
+    category: 'movie_series',
+  },
+  {
+    id: 'shuttletv-pk',
+    name: 'ShuttleTV.pk',
+    base: 'https://shuttletv.pk',
+    category: 'movie_series',
+  },
+  {
+    id: 'shuttletv-me',
+    name: 'ShuttleTV.me',
+    base: 'https://shuttletv.me',
+    category: 'movie_series',
+  },
   { id: 'flystream', name: 'FlyStream', base: 'https://flystream.net', category: 'movie_series' },
   { id: 'vivarium', name: 'Vivarium', base: 'https://vivarium.su', category: 'movie_series' },
-  { id: 'rivestream-app', name: 'RiveStream.app', base: 'https://www.rivestream.app', category: 'both' },
+  {
+    id: 'rivestream-app',
+    name: 'RiveStream.app',
+    base: 'https://www.rivestream.app',
+    category: 'both',
+  },
   { id: 'rivestream-ru', name: 'RiveStream.ru', base: 'https://rivestream.ru', category: 'both' },
-  { id: 'rivestream-win', name: 'RiveStream.win', base: 'https://rivestream.win', category: 'both' },
-  { id: 'corsflix-watch', name: 'CorsFlix Watch', base: 'https://watch.corsflix.net', category: 'movie_series' },
-  { id: 'corsflix-net', name: 'CorsFlix.net', base: 'https://corsflix.net', category: 'movie_series' },
-  { id: 'corsflix-dpdns', name: 'CorsFlix Alt', base: 'https://watch.corsflix.dpdns.org', category: 'movie_series' },
+  {
+    id: 'rivestream-win',
+    name: 'RiveStream.win',
+    base: 'https://rivestream.win',
+    category: 'both',
+  },
+  {
+    id: 'corsflix-watch',
+    name: 'CorsFlix Watch',
+    base: 'https://watch.corsflix.net',
+    category: 'movie_series',
+  },
+  {
+    id: 'corsflix-net',
+    name: 'CorsFlix.net',
+    base: 'https://corsflix.net',
+    category: 'movie_series',
+  },
+  {
+    id: 'corsflix-dpdns',
+    name: 'CorsFlix Alt',
+    base: 'https://watch.corsflix.dpdns.org',
+    category: 'movie_series',
+  },
   { id: 'flixer-gd', name: 'Flixer.gd', base: 'https://flixer.gd', category: 'movie_series' },
   { id: 'flixer-su', name: 'Flixer.su', base: 'https://flixer.su', category: 'movie_series' },
   { id: 'flixer-cx', name: 'Flixer.cx', base: 'https://flixer.cx', category: 'movie_series' },
   { id: 'hexa', name: 'Hexa.su', base: 'https://hexa.su', category: 'movie_series' },
   { id: 'meowtv', name: 'MeowTV', base: 'https://meowtv.ru', category: 'movie_series' },
-  { id: 'flickystream', name: 'FlickyStream', base: 'https://flickystream.mov', category: 'movie_series' },
+  {
+    id: 'flickystream',
+    name: 'FlickyStream',
+    base: 'https://flickystream.mov',
+    category: 'movie_series',
+  },
   { id: 'arrowtv', name: 'ArrowTV', base: 'https://arrowtv.net', category: 'movie_series' },
   { id: 'neonflix', name: 'NeonFlix', base: 'https://neonflix.st', category: 'movie_series' },
   { id: 'flikhub', name: 'FlikHub', base: 'https://www.flikhub.net', category: 'movie_series' },
@@ -1487,8 +1696,18 @@ const EXTRACT_SITE_REGISTRY: Array<{
   { id: 'streamo', name: 'Streamo', base: 'https://streamo.st', category: 'movie_series' },
   { id: 'dulo', name: 'Dulo.mov', base: 'https://dulo.mov', category: 'movie_series' },
   { id: 'movienight', name: 'MovieNight', base: 'https://movienig.ht', category: 'movie_series' },
-  { id: 'way2movies-beta', name: 'Way2Movies Beta', base: 'https://beta.way2movies.live', category: 'movie_series' },
-  { id: 'way2movies', name: 'Way2Movies', base: 'https://way2movies.live', category: 'movie_series' },
+  {
+    id: 'way2movies-beta',
+    name: 'Way2Movies Beta',
+    base: 'https://beta.way2movies.live',
+    category: 'movie_series',
+  },
+  {
+    id: 'way2movies',
+    name: 'Way2Movies',
+    base: 'https://way2movies.live',
+    category: 'movie_series',
+  },
   { id: 'reelix', name: 'Reelix', base: 'https://reelix.ac', category: 'movie_series' },
   { id: 'coreflix', name: 'CoreFlix', base: 'https://coreflix.tv', category: 'movie_series' },
   { id: 'spacedom', name: 'SpaceDom', base: 'https://spacedom.live', category: 'movie_series' },
@@ -1581,10 +1800,20 @@ function parseBestFreeStreamingHtml(html: string): BestFreeStreamingSite[] {
 async function fetchBestFreeStreamingDirectory(
   type: string,
   forceRefresh = false
-): Promise<{ category: string; updatedAt: number; sites: BestFreeStreamingSite[]; fromFallback: boolean }> {
+): Promise<{
+  category: string;
+  updatedAt: number;
+  sites: BestFreeStreamingSite[];
+  fromFallback: boolean;
+}> {
   const category = type === 'anime' ? 'anime' : type === 'series' ? 'tv-shows' : 'movies';
   const cached = BFS_CACHE.get(category);
-  if (!forceRefresh && cached && Date.now() - cached.updatedAt < BFS_CACHE_TTL_MS && cached.sites.length > 0) {
+  if (
+    !forceRefresh &&
+    cached &&
+    Date.now() - cached.updatedAt < BFS_CACHE_TTL_MS &&
+    cached.sites.length > 0
+  ) {
     return { category, updatedAt: cached.updatedAt, sites: cached.sites, fromFallback: false };
   }
 
@@ -1659,7 +1888,9 @@ async function scrapeGenericSite(
 
   if (opts.type === 'anime') {
     if (opts.anilistId) {
-      candidateUrls.push(`${site.base}/embed?type=anime&id=${opts.anilistId}&episode=${opts.episode}`);
+      candidateUrls.push(
+        `${site.base}/embed?type=anime&id=${opts.anilistId}&episode=${opts.episode}`
+      );
       candidateUrls.push(`${site.base}/watch/${opts.anilistId}/${opts.episode}`);
       candidateUrls.push(`${site.base}/anime/${opts.anilistId}`);
     }
@@ -1702,7 +1933,11 @@ async function scrapeGenericSite(
       if (direct.length > 0) return direct;
 
       // 2. Follow first matching watch/movie/tv/anime link from search pages
-      if (finalUrl.includes('search') || finalUrl.includes('keyword=') || finalUrl.includes('?s=')) {
+      if (
+        finalUrl.includes('search') ||
+        finalUrl.includes('keyword=') ||
+        finalUrl.includes('?s=')
+      ) {
         const hrefRe = /href\s*=\s*(?:"([^"]+)"|'([^']+)')/gi;
         let hm: RegExpExecArray | null;
         let matchedWatchUrl: string | null = null;
@@ -1712,8 +1947,7 @@ async function scrapeGenericSite(
           if (!/\/(watch|movie|movies|tv|series|anime|episode|embed)\//i.test(rawHref)) continue;
           const lowerHref = rawHref.toLowerCase();
           const tokenHit =
-            titleTokens.length === 0 ||
-            titleTokens.some((tok) => lowerHref.includes(tok));
+            titleTokens.length === 0 || titleTokens.some((tok) => lowerHref.includes(tok));
           if (!tokenHit) continue;
           try {
             const abs = new URL(rawHref, finalUrl).toString();
@@ -1734,10 +1968,16 @@ async function scrapeGenericSite(
             );
             if (wRes.ok) {
               const wHtml = (await wRes.text()).slice(0, 260000);
-              const wDirect = extractDirectUrlsFromText(wHtml, wRes.url || matchedWatchUrl, site.name);
+              const wDirect = extractDirectUrlsFromText(
+                wHtml,
+                wRes.url || matchedWatchUrl,
+                site.name
+              );
               if (wDirect.length > 0) return wDirect;
               const wIframe = wHtml.match(/<iframe[^>]+src\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
-              const wRawSrc = wIframe ? decodeHtmlEntities(wIframe[1] || wIframe[2] || '').trim() : '';
+              const wRawSrc = wIframe
+                ? decodeHtmlEntities(wIframe[1] || wIframe[2] || '').trim()
+                : '';
               if (wRawSrc && !wRawSrc.startsWith('data:') && !wRawSrc.startsWith('about:')) {
                 const absIframe = new URL(wRawSrc, wRes.url || matchedWatchUrl).toString();
                 if (isHttpUrl(absIframe) && !isDisallowedMetadataHost(absIframe)) {
@@ -1762,9 +2002,16 @@ async function scrapeGenericSite(
       }
 
       // 3. Check for a clean embedded player iframe on watch/embed pages
-      if (url.includes('/embed') || url.includes('/watch') || url.includes('/movie/') || url.includes('/tv/')) {
+      if (
+        url.includes('/embed') ||
+        url.includes('/watch') ||
+        url.includes('/movie/') ||
+        url.includes('/tv/')
+      ) {
         const iframeMatch = html.match(/<iframe[^>]+src\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
-        const rawSrc = iframeMatch ? decodeHtmlEntities(iframeMatch[1] || iframeMatch[2] || '').trim() : '';
+        const rawSrc = iframeMatch
+          ? decodeHtmlEntities(iframeMatch[1] || iframeMatch[2] || '').trim()
+          : '';
         if (rawSrc && !rawSrc.startsWith('data:') && !rawSrc.startsWith('about:')) {
           try {
             const abs = new URL(rawSrc, finalUrl).toString();
@@ -1837,7 +2084,9 @@ app.post('/api/sources/extract-site', async (req: Request, res: Response) => {
     await fetchBestFreeStreamingDirectory(type, false);
   }
   if (!isAllowedDynamicSiteUrl(siteUrl)) {
-    res.status(403).json({ error: 'Site URL is not in the BestFreeStreaming directory allowlist.' });
+    res
+      .status(403)
+      .json({ error: 'Site URL is not in the BestFreeStreaming directory allowlist.' });
     return;
   }
 
@@ -1872,15 +2121,19 @@ app.post('/api/sources/extract', async (req: Request, res: Response) => {
   const year = typeof req.body?.year === 'number' ? req.body.year : undefined;
   const type = typeof req.body?.type === 'string' ? req.body.type : 'movie';
   const mode = typeof req.body?.mode === 'string' ? req.body.mode : 'bestfreestreaming';
-  const startIndex = typeof req.body?.startIndex === 'number' && req.body.startIndex >= 0 ? req.body.startIndex : 0;
-  const maxSites = typeof req.body?.maxSites === 'number' ? Math.min(20, Math.max(1, req.body.maxSites)) : 12;
+  const startIndex =
+    typeof req.body?.startIndex === 'number' && req.body.startIndex >= 0 ? req.body.startIndex : 0;
+  const maxSites =
+    typeof req.body?.maxSites === 'number' ? Math.min(20, Math.max(1, req.body.maxSites)) : 12;
   const tmdbId = typeof req.body?.tmdbId === 'number' ? req.body.tmdbId : undefined;
   const anilistId = typeof req.body?.anilistId === 'number' ? req.body.anilistId : undefined;
   const malId = typeof req.body?.malId === 'number' ? req.body.malId : undefined;
   const season = typeof req.body?.season === 'number' ? req.body.season : 1;
   const episode = typeof req.body?.episode === 'number' ? req.body.episode : 1;
   const requestedSiteIds = Array.isArray(req.body?.siteIds)
-    ? req.body.siteIds.filter((s: unknown): s is string => typeof s === 'string' && s.trim().length > 0)
+    ? req.body.siteIds.filter(
+        (s: unknown): s is string => typeof s === 'string' && s.trim().length > 0
+      )
     : [];
 
   if (!title) {
@@ -1926,7 +2179,9 @@ app.post('/api/sources/extract', async (req: Request, res: Response) => {
     }
 
     res.json({
-      streams: Array.from(dedup.values()).sort((a, b) => b.score - a.score).slice(0, 24),
+      streams: Array.from(dedup.values())
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 24),
       checkedProviders,
       attempts,
       totalSites: dir.sites.length,
@@ -1973,7 +2228,9 @@ app.post('/api/sources/extract', async (req: Request, res: Response) => {
   }
 
   res.json({
-    streams: Array.from(dedup.values()).sort((a, b) => b.score - a.score).slice(0, 24),
+    streams: Array.from(dedup.values())
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 24),
     checkedProviders,
     notes: [],
   });
@@ -2086,7 +2343,10 @@ function enhanceMagnet(rawMagnet: string): string {
   let enhanced = rawMagnet.trim();
   const lower = enhanced.toLowerCase();
   for (const tr of TORRENT_TRACKERS) {
-    if (!lower.includes(encodeURIComponent(tr).toLowerCase()) && !lower.includes(tr.toLowerCase())) {
+    if (
+      !lower.includes(encodeURIComponent(tr).toLowerCase()) &&
+      !lower.includes(tr.toLowerCase())
+    ) {
       enhanced += `&tr=${encodeURIComponent(tr)}`;
     }
   }
@@ -2180,7 +2440,10 @@ async function getWebTorrentClient(): Promise<WtClient> {
         lsd: false,
       });
       client.on('error', (err) => {
-        console.warn('[WebTorrent] client warning:', err instanceof Error ? err.message : String(err));
+        console.warn(
+          '[WebTorrent] client warning:',
+          err instanceof Error ? err.message : String(err)
+        );
       });
       return client;
     })();
@@ -2201,14 +2464,17 @@ function evictTorrent(infoHash: string) {
   }
 }
 
-setInterval(() => {
-  const now = Date.now();
-  for (const [hash, entry] of activeTorrents.entries()) {
-    if (now - entry.lastUsed > TORRENT_IDLE_MS) {
-      evictTorrent(hash);
+setInterval(
+  () => {
+    const now = Date.now();
+    for (const [hash, entry] of activeTorrents.entries()) {
+      if (now - entry.lastUsed > TORRENT_IDLE_MS) {
+        evictTorrent(hash);
+      }
     }
-  }
-}, 2 * 60 * 1000).unref();
+  },
+  2 * 60 * 1000
+).unref();
 
 async function ensureTorrentReady(rawMagnet: string): Promise<WtTorrent> {
   const infoHash = extractInfoHash(rawMagnet);
@@ -2250,7 +2516,10 @@ async function ensureTorrentReady(rawMagnet: string): Promise<WtTorrent> {
     });
 
   torrent.on('error', (err) => {
-    console.warn(`[WebTorrent] ${infoHash} error:`, err instanceof Error ? err.message : String(err));
+    console.warn(
+      `[WebTorrent] ${infoHash} error:`,
+      err instanceof Error ? err.message : String(err)
+    );
   });
 
   const readyPromise = new Promise<WtTorrent>((resolve, reject) => {
@@ -2259,7 +2528,11 @@ async function ensureTorrentReady(rawMagnet: string): Promise<WtTorrent> {
       return;
     }
     const timer = setTimeout(() => {
-      reject(new Error('Timed out waiting for torrent metadata/peers (22s). Try a result with more seeds.'));
+      reject(
+        new Error(
+          'Timed out waiting for torrent metadata/peers (22s). Try a result with more seeds.'
+        )
+      );
     }, 22000);
     torrent.once('ready', () => {
       clearTimeout(timer);
@@ -2286,10 +2559,7 @@ async function ensureTorrentReady(rawMagnet: string): Promise<WtTorrent> {
   }
 }
 
-async function searchYtsTorrents(
-  title: string,
-  year?: number
-): Promise<TorrentSearchResultItem[]> {
+async function searchYtsTorrents(title: string, year?: number): Promise<TorrentSearchResultItem[]> {
   const query = year ? `${title}` : title;
   try {
     const res = await fetchWithTimeout(
@@ -2436,7 +2706,9 @@ async function searchNyaaTorrents(query: string): Promise<TorrentSearchResultIte
 app.post('/api/torrent/search', async (req: Request, res: Response) => {
   const title = String(req.body?.title || '').trim();
   const altTitles = Array.isArray(req.body?.altTitles)
-    ? req.body.altTitles.filter((t: unknown): t is string => typeof t === 'string' && t.trim().length > 0)
+    ? req.body.altTitles.filter(
+        (t: unknown): t is string => typeof t === 'string' && t.trim().length > 0
+      )
     : [];
   const year = typeof req.body?.year === 'number' ? req.body.year : undefined;
   const mediaType = typeof req.body?.type === 'string' ? req.body.type : 'movie';
@@ -2480,10 +2752,25 @@ app.post('/api/torrent/search', async (req: Request, res: Response) => {
   for (const s of settled) {
     if (s.status !== 'fulfilled') continue;
     for (const item of s.value) {
-      const base = scoreVideoMatch(item.title, item.title, allTitles, tokens, year, season, episode);
+      const base = scoreVideoMatch(
+        item.title,
+        item.title,
+        allTitles,
+        tokens,
+        year,
+        season,
+        episode
+      );
       const seedBoost = Math.min(45, Math.round(Math.log10(Math.max(1, item.seeds + 1)) * 18));
       const mp4Boost = /mp4|x264|h\.?264|web-?dl|webrip/i.test(item.title) ? 8 : 0;
-      const qualityBoost = item.quality === '1080p' ? 10 : item.quality === '720p' ? 7 : item.quality === '2160p' ? 5 : 0;
+      const qualityBoost =
+        item.quality === '1080p'
+          ? 10
+          : item.quality === '720p'
+            ? 7
+            : item.quality === '2160p'
+              ? 5
+              : 0;
       const totalScore = base.score + seedBoost + mp4Boost + qualityBoost;
       if (base.score < 20 && item.seeds < 2) continue;
 
@@ -2508,7 +2795,9 @@ app.post('/api/torrent/search', async (req: Request, res: Response) => {
 });
 
 app.get('/api/torrent/status', (req: Request, res: Response) => {
-  const hash = String(req.query.hash || '').trim().toLowerCase();
+  const hash = String(req.query.hash || '')
+    .trim()
+    .toLowerCase();
   if (!hash || !/^[a-z0-9]{32,40}$/i.test(hash)) {
     res.json({ ready: false, progress: 0, downloadSpeed: 0, numPeers: 0 });
     return;
@@ -2554,7 +2843,8 @@ app.get('/api/torrent/stream', async (req: Request, res: Response) => {
   const fileIndexRaw = req.query.fileIndex != null ? Number(req.query.fileIndex) : undefined;
   const season = seasonRaw != null && Number.isFinite(seasonRaw) ? seasonRaw : undefined;
   const episode = episodeRaw != null && Number.isFinite(episodeRaw) ? episodeRaw : undefined;
-  const fileIndex = fileIndexRaw != null && Number.isInteger(fileIndexRaw) ? fileIndexRaw : undefined;
+  const fileIndex =
+    fileIndexRaw != null && Number.isInteger(fileIndexRaw) ? fileIndexRaw : undefined;
 
   let clientClosed = false;
   req.on('close', () => {
@@ -2599,8 +2889,14 @@ app.get('/api/torrent/stream', async (req: Request, res: Response) => {
       const parts = rangeHeader.replace(/bytes=/, '').split('-');
       const parsedStart = Number.parseInt(parts[0] || '', 10);
       const parsedEnd = parts[1] ? Number.parseInt(parts[1], 10) : fileSize - 1;
-      start = Number.isFinite(parsedStart) && parsedStart >= 0 ? Math.min(parsedStart, Math.max(0, fileSize - 1)) : 0;
-      end = Number.isFinite(parsedEnd) && parsedEnd >= start ? Math.min(parsedEnd, Math.max(0, fileSize - 1)) : Math.max(0, fileSize - 1);
+      start =
+        Number.isFinite(parsedStart) && parsedStart >= 0
+          ? Math.min(parsedStart, Math.max(0, fileSize - 1))
+          : 0;
+      end =
+        Number.isFinite(parsedEnd) && parsedEnd >= start
+          ? Math.min(parsedEnd, Math.max(0, fileSize - 1))
+          : Math.max(0, fileSize - 1);
       status = 206;
       res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
     }

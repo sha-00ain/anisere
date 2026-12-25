@@ -78,7 +78,9 @@ export function resolveProxyUrl(proxyPath: string, rawUrl: string): string {
 /**
  * Checks whether a Response looks like JSON (and not an SPA HTML fallback page).
  */
-export async function parseJsonSafely<T>(res: Response): Promise<{ ok: true; data: T } | { ok: false; isHtml: boolean }> {
+export async function parseJsonSafely<T>(
+  res: Response
+): Promise<{ ok: true; data: T } | { ok: false; isHtml: boolean }> {
   const ct = (res.headers.get('content-type') || '').toLowerCase();
   const text = await res.text();
   const trimmed = text.trimStart();

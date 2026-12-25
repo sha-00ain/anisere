@@ -97,7 +97,9 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
   const [extractNextIndex, setExtractNextIndex] = useState<number>(0);
   const [extractTotalSites, setExtractTotalSites] = useState<number>(0);
-  const [extractDirCache, setExtractDirCache] = useState<Array<{ id: string; name: string; url: string; base: string }>>([]);
+  const [extractDirCache, setExtractDirCache] = useState<
+    Array<{ id: string; name: string; url: string; base: string }>
+  >([]);
   const [selectedExtraSiteId, setSelectedExtraSiteId] = useState<string | null>(null);
   const extractAbortRef = useRef(false);
 
@@ -153,7 +155,9 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
   // In-player native HLS/HTML5 audio & subtitle tracks when playing a direct stream
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
-  const [nativeAudioTracks, setNativeAudioTracks] = useState<Array<{ id: number; label: string }>>([]);
+  const [nativeAudioTracks, setNativeAudioTracks] = useState<Array<{ id: number; label: string }>>(
+    []
+  );
   const [nativeAudioId, setNativeAudioId] = useState(-1);
   const [nativeSubTracks, setNativeSubTracks] = useState<Array<{ id: number; label: string }>>([]);
   const [nativeSubId, setNativeSubId] = useState(-1);
@@ -161,8 +165,12 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
   // Seasons / Spin-offs / Specials / Episodes
   const [browseTab, setBrowseTab] = useState<BrowseTab>('seasons');
   const [tmdbSeasons, setTmdbSeasons] = useState<TmdbSeason[]>([]);
-  const [selectedSeasonNum, setSelectedSeasonNum] = useState<number>(initialMedia.seasonNumber ?? 1);
-  const [tmdbEpisodesBySeason, setTmdbEpisodesBySeason] = useState<Record<number, TmdbEpisode[]>>({});
+  const [selectedSeasonNum, setSelectedSeasonNum] = useState<number>(
+    initialMedia.seasonNumber ?? 1
+  );
+  const [tmdbEpisodesBySeason, setTmdbEpisodesBySeason] = useState<Record<number, TmdbEpisode[]>>(
+    {}
+  );
   const [loadingEpisodes, setLoadingEpisodes] = useState(false);
   const [animeEpisodeInfos, setAnimeEpisodeInfos] = useState<AnimeEpisodeInfo[]>([]);
 
@@ -234,7 +242,13 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
     return () => {
       active = false;
     };
-  }, [activeMedia.source, activeMedia.sourceId, activeMedia.type, selectedSeasonNum, tmdbEpisodesBySeason]);
+  }, [
+    activeMedia.source,
+    activeMedia.sourceId,
+    activeMedia.type,
+    selectedSeasonNum,
+    tmdbEpisodesBySeason,
+  ]);
 
   // Keep selected provider valid when switching media types
   useEffect(() => {
@@ -249,9 +263,9 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
   );
 
   const selectedAudio = selectedProvider
-    ? audioByProvider[selectedProvider.id] ?? (activeMedia.type === 'anime' ? 'sub' : 'default')
+    ? (audioByProvider[selectedProvider.id] ?? (activeMedia.type === 'anime' ? 'sub' : 'default'))
     : 'default';
-  const selectedSub = selectedProvider ? subByProvider[selectedProvider.id] ?? 'off' : 'off';
+  const selectedSub = selectedProvider ? (subByProvider[selectedProvider.id] ?? 'off') : 'off';
 
   const currentStreams: SourceStream[] = useMemo(() => {
     if (!selectedProvider) return [];
@@ -282,13 +296,17 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
 
   // Available audio & subtitle options scoped strictly to the currently selected server/provider
   const providerAudioList = useMemo(() => {
-    if (activeBdixMatch) return nativeAudioTracks.map((t) => ({ code: String(t.id), label: t.label }));
+    if (activeBdixMatch)
+      return nativeAudioTracks.map((t) => ({ code: String(t.id), label: t.label }));
     return activeStream?.audioOptions ?? selectedProvider?.supportsAudio ?? [];
   }, [activeBdixMatch, nativeAudioTracks, activeStream, selectedProvider]);
 
   const providerSubtitleList = useMemo(() => {
     if (activeBdixMatch) {
-      return [{ code: '-1', label: 'Off' }, ...nativeSubTracks.map((t) => ({ code: String(t.id), label: t.label }))];
+      return [
+        { code: '-1', label: 'Off' },
+        ...nativeSubTracks.map((t) => ({ code: String(t.id), label: t.label })),
+      ];
     }
     return activeStream?.subtitleOptions ?? selectedProvider?.supportsSubtitles ?? [];
   }, [activeBdixMatch, nativeSubTracks, activeStream, selectedProvider]);
@@ -366,17 +384,25 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
       hls.loadSource(proxiedUrl);
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        setNativeAudioTracks(hls!.audioTracks.map((t, i) => ({ id: i, label: t.name || t.lang || `Audio ${i + 1}` })));
+        setNativeAudioTracks(
+          hls!.audioTracks.map((t, i) => ({ id: i, label: t.name || t.lang || `Audio ${i + 1}` }))
+        );
         setNativeAudioId(hls!.audioTrack);
-        setNativeSubTracks(hls!.subtitleTracks.map((t, i) => ({ id: i, label: t.name || t.lang || `Sub ${i + 1}` })));
+        setNativeSubTracks(
+          hls!.subtitleTracks.map((t, i) => ({ id: i, label: t.name || t.lang || `Sub ${i + 1}` }))
+        );
         setNativeSubId(hls!.subtitleTrack);
         video.play().catch(() => {});
       });
       hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => {
-        setNativeAudioTracks(hls!.audioTracks.map((t, i) => ({ id: i, label: t.name || t.lang || `Audio ${i + 1}` })));
+        setNativeAudioTracks(
+          hls!.audioTracks.map((t, i) => ({ id: i, label: t.name || t.lang || `Audio ${i + 1}` }))
+        );
       });
       hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => {
-        setNativeSubTracks(hls!.subtitleTracks.map((t, i) => ({ id: i, label: t.name || t.lang || `Sub ${i + 1}` })));
+        setNativeSubTracks(
+          hls!.subtitleTracks.map((t, i) => ({ id: i, label: t.name || t.lang || `Sub ${i + 1}` }))
+        );
       });
     } else {
       video.src = proxiedUrl;
@@ -395,7 +421,15 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
       hls?.destroy();
       hlsRef.current = null;
     };
-  }, [isDirectVideoMode, activeTorrent, activeBdixMatch, activeExtracted, activeMedia, recordPlayback, reloadNonce]);
+  }, [
+    isDirectVideoMode,
+    activeTorrent,
+    activeBdixMatch,
+    activeExtracted,
+    activeMedia,
+    recordPlayback,
+    reloadNonce,
+  ]);
 
   const selectProvider = (p: SourceProviderDef) => {
     setActiveTorrent(null);
@@ -457,7 +491,9 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
       });
       setBdixMatches(res.matches);
       if (res.matches.length === 0) {
-        setBdixError(`No matches found across ${res.searchedServers} enabled server${res.searchedServers === 1 ? '' : 's'}.`);
+        setBdixError(
+          `No matches found across ${res.searchedServers} enabled server${res.searchedServers === 1 ? '' : 's'}.`
+        );
       }
     } catch (err) {
       setBdixError(err instanceof Error ? err.message : 'BDIX search failed.');
@@ -510,7 +546,9 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
           setExtractStatus(`Playing direct stream from ${directFirst.provider}`);
           showToast(`Playing from ${directFirst.provider}`);
         } else {
-          setExtractStatus(`Found ${res.streams.length} stream${res.streams.length === 1 ? '' : 's'} from ${site.name}`);
+          setExtractStatus(
+            `Found ${res.streams.length} stream${res.streams.length === 1 ? '' : 's'} from ${site.name}`
+          );
           showToast(`Found stream from ${site.name}`);
         }
       }
@@ -539,7 +577,10 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
       let sites = extractDirCache;
       if (!continueFromNext || sites.length === 0) {
         setExtractStatus('Fetching latest links from BestFreeStreaming.org...');
-        const dir = await ExtractorApi.bestFreeStreamingDirectory(activeMedia.type, !continueFromNext);
+        const dir = await ExtractorApi.bestFreeStreamingDirectory(
+          activeMedia.type,
+          !continueFromNext
+        );
         sites = dir.sites;
         setExtractDirCache(sites);
         setExtractTotalSites(sites.length);
@@ -677,7 +718,7 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
           : activeExtracted.kind === 'mp4'
             ? BdixApi.streamProxyUrl(activeExtracted.url, activeExtracted.referer)
             : activeExtracted.url
-        : activeStream?.url ?? '';
+        : (activeStream?.url ?? '');
 
   // Group relations for Anime (or TMDB seasons/specials for series)
   const relations: MediaRelation[] = fullMeta.relations ?? [];
@@ -689,7 +730,10 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
   const tmdbSpecialSeasons = tmdbSeasons.filter((s) => s.seasonNumber === 0);
   const activeTmdbEpisodes = tmdbEpisodesBySeason[selectedSeasonNum] ?? [];
 
-  const totalAnimeEps = Math.min(200, Math.max(1, fullMeta.episodeCount ?? animeEpisodeInfos.length ?? 12));
+  const totalAnimeEps = Math.min(
+    200,
+    Math.max(1, fullMeta.episodeCount ?? animeEpisodeInfos.length ?? 12)
+  );
   const currentEpisodeNum = activeMedia.episodeNumber ?? 1;
 
   const sandboxEnabled = adGuard && (selectedProvider?.sandboxSafe ?? true);
@@ -716,7 +760,7 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                   ? `BDIX • ${activeBdixMatch.serverName}`
                   : activeExtracted
                     ? activeExtracted.label
-                    : activeStream?.label ?? 'Select a server below'}
+                    : (activeStream?.label ?? 'Select a server below')}
             </div>
           </div>
         </div>
@@ -755,16 +799,8 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                   title: activeMedia.title,
                   posterUrl: activeMedia.posterUrl,
                   quality: activeTorrent?.quality || activeExtracted?.quality,
-                  sourceType: activeTorrent
-                    ? 'torrent'
-                    : activeBdixMatch
-                      ? 'bdix'
-                      : 'http',
-                  format: lower.includes('.m3u8')
-                    ? 'm3u8'
-                    : lower.includes('.mkv')
-                      ? 'mkv'
-                      : 'mp4',
+                  sourceType: activeTorrent ? 'torrent' : activeBdixMatch ? 'bdix' : 'http',
+                  format: lower.includes('.m3u8') ? 'm3u8' : lower.includes('.mkv') ? 'mkv' : 'mp4',
                   media: activeMedia,
                 });
               } else {
@@ -811,9 +847,7 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
             allowFullScreen
             referrerPolicy="no-referrer"
             sandbox={
-              adGuard
-                ? 'allow-scripts allow-same-origin allow-presentation allow-forms'
-                : undefined
+              adGuard ? 'allow-scripts allow-same-origin allow-presentation allow-forms' : undefined
             }
             className="h-full w-full border-0"
           />
@@ -836,8 +870,8 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center text-sm text-[#9AA4B2]">
             <PlayCircle className="h-10 w-10 text-[#2A3342]" />
             <p>
-              No instant embed matches {activeMedia.source.toUpperCase()}. Use the BDIX search
-              below to play directly from your ISP servers.
+              No instant embed matches {activeMedia.source.toUpperCase()}. Use the BDIX search below
+              to play directly from your ISP servers.
             </p>
           </div>
         )}
@@ -905,7 +939,11 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
             </div>
             <div className="flex flex-wrap gap-2">
               {instantProviders.map((p) => {
-                const active = !activeTorrent && !activeBdixMatch && !activeExtracted && p.id === selectedProvider?.id;
+                const active =
+                  !activeTorrent &&
+                  !activeBdixMatch &&
+                  !activeExtracted &&
+                  p.id === selectedProvider?.id;
                 return (
                   <button
                     key={p.id}
@@ -925,50 +963,51 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
           </div>
 
           {/* 2. Anime SUB / DUB selector right beneath providers (English Dub / Hindi Dub listed separately) */}
-          {activeMedia.type === 'anime' && (animeAudioGroups.sub.length > 0 || animeAudioGroups.dub.length > 0) && (
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-              <div className="flex w-28 shrink-0 items-center gap-1.5 pt-2 text-xs font-bold tracking-wider text-[#9AA4B2]">
-                <Volume2 className="h-4 w-4" />
-                SUB / DUB
+          {activeMedia.type === 'anime' &&
+            (animeAudioGroups.sub.length > 0 || animeAudioGroups.dub.length > 0) && (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                <div className="flex w-28 shrink-0 items-center gap-1.5 pt-2 text-xs font-bold tracking-wider text-[#9AA4B2]">
+                  <Volume2 className="h-4 w-4" />
+                  SUB / DUB
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {animeAudioGroups.sub.map((opt) => {
+                    const active = !activeBdixMatch && selectedAudio === opt.code;
+                    return (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        onClick={() => selectAudio(opt.code)}
+                        className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+                          active
+                            ? 'border-[#FFB547] bg-[#FFB547]/20 text-[#FFB547]'
+                            : 'border-[#2A3342] bg-[#141821] text-[#F4F5F7] hover:border-[#9AA4B2]'
+                        }`}
+                      >
+                        SUB · {opt.label}
+                      </button>
+                    );
+                  })}
+                  {animeAudioGroups.dub.map((opt) => {
+                    const active = !activeBdixMatch && selectedAudio === opt.code;
+                    return (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        onClick={() => selectAudio(opt.code)}
+                        className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+                          active
+                            ? 'border-[#E5484D] bg-[#E5484D]/20 text-[#E5484D]'
+                            : 'border-[#2A3342] bg-[#141821] text-[#F4F5F7] hover:border-[#9AA4B2]'
+                        }`}
+                      >
+                        DUB · {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {animeAudioGroups.sub.map((opt) => {
-                  const active = !activeBdixMatch && selectedAudio === opt.code;
-                  return (
-                    <button
-                      key={opt.code}
-                      type="button"
-                      onClick={() => selectAudio(opt.code)}
-                      className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
-                        active
-                          ? 'border-[#FFB547] bg-[#FFB547]/20 text-[#FFB547]'
-                          : 'border-[#2A3342] bg-[#141821] text-[#F4F5F7] hover:border-[#9AA4B2]'
-                      }`}
-                    >
-                      SUB · {opt.label}
-                    </button>
-                  );
-                })}
-                {animeAudioGroups.dub.map((opt) => {
-                  const active = !activeBdixMatch && selectedAudio === opt.code;
-                  return (
-                    <button
-                      key={opt.code}
-                      type="button"
-                      onClick={() => selectAudio(opt.code)}
-                      className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
-                        active
-                          ? 'border-[#E5484D] bg-[#E5484D]/20 text-[#E5484D]'
-                          : 'border-[#2A3342] bg-[#141821] text-[#F4F5F7] hover:border-[#9AA4B2]'
-                      }`}
-                    >
-                      DUB · {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+            )}
 
           {/* 3. Dedicated BDIX Option directly beneath provider list */}
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
@@ -1078,7 +1117,8 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                     onClick={() => void runBestFreeStreamingExtractor(true)}
                     className="rounded-xl border border-[#2A3342] bg-[#141821] px-3 py-2 text-xs font-semibold text-[#F4F5F7] hover:border-[#FFB547]/60"
                   >
-                    Scan next mirrors ({extractNextIndex + 1}–{Math.min(extractTotalSites, extractNextIndex + 15)} of {extractTotalSites})
+                    Scan next mirrors ({extractNextIndex + 1}–
+                    {Math.min(extractTotalSites, extractNextIndex + 15)} of {extractTotalSites})
                   </button>
                 )}
               </div>
@@ -1187,7 +1227,8 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                 </button>
                 {activeTorrent && (
                   <span className="text-[11px] text-sky-300 tabular-nums">
-                    {torrentLive?.numPeers ?? 0} peers · {formatSpeed(torrentLive?.downloadSpeed ?? 0)}
+                    {torrentLive?.numPeers ?? 0} peers ·{' '}
+                    {formatSpeed(torrentLive?.downloadSpeed ?? 0)}
                     {torrentLive?.ready
                       ? ` · ${Math.round((torrentLive.progress ?? 0) * 100)}% buffered`
                       : ' · Connecting...'}
@@ -1278,7 +1319,9 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                     : 'border-[#2A3342] bg-[#141821] text-[#9AA4B2] hover:text-[#F4F5F7]'
                 }`}
               >
-                Seasons ({activeMedia.type === 'anime' ? animeSeasons.length + 1 : tmdbRegularSeasons.length})
+                Seasons (
+                {activeMedia.type === 'anime' ? animeSeasons.length + 1 : tmdbRegularSeasons.length}
+                )
               </button>
               <button
                 type="button"
@@ -1300,51 +1343,56 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                     : 'border-[#2A3342] bg-[#141821] text-[#9AA4B2] hover:text-[#F4F5F7]'
                 }`}
               >
-                Specials ({activeMedia.type === 'anime' ? animeSpecials.length : tmdbSpecialSeasons.length})
+                Specials (
+                {activeMedia.type === 'anime' ? animeSpecials.length : tmdbSpecialSeasons.length})
               </button>
             </div>
 
             {/* Season selector cards/chips */}
-            {browseTab === 'seasons' && activeMedia.type === 'series' && tmdbRegularSeasons.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {tmdbRegularSeasons.map((s) => {
-                  const active = selectedSeasonNum === s.seasonNumber;
-                  return (
+            {browseTab === 'seasons' &&
+              activeMedia.type === 'series' &&
+              tmdbRegularSeasons.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {tmdbRegularSeasons.map((s) => {
+                    const active = selectedSeasonNum === s.seasonNumber;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setSelectedSeasonNum(s.seasonNumber)}
+                        className={`rounded-xl border px-3.5 py-2 text-xs font-bold tabular-nums transition-colors ${
+                          active
+                            ? 'border-[#FFB547] bg-[#FFB547]/15 text-[#FFB547]'
+                            : 'border-[#2A3342] bg-[#141821] text-[#F4F5F7] hover:border-[#9AA4B2]'
+                        }`}
+                      >
+                        {s.name} · {s.episodeCount} ep
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+            {browseTab === 'specials' &&
+              activeMedia.type === 'series' &&
+              tmdbSpecialSeasons.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {tmdbSpecialSeasons.map((s) => (
                     <button
                       key={s.id}
                       type="button"
                       onClick={() => setSelectedSeasonNum(s.seasonNumber)}
-                      className={`rounded-xl border px-3.5 py-2 text-xs font-bold tabular-nums transition-colors ${
-                        active
+                      className={`rounded-xl border px-3.5 py-2 text-xs font-bold tabular-nums ${
+                        selectedSeasonNum === s.seasonNumber
                           ? 'border-[#FFB547] bg-[#FFB547]/15 text-[#FFB547]'
-                          : 'border-[#2A3342] bg-[#141821] text-[#F4F5F7] hover:border-[#9AA4B2]'
+                          : 'border-[#2A3342] bg-[#141821] text-[#F4F5F7]'
                       }`}
                     >
                       {s.name} · {s.episodeCount} ep
                     </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {browseTab === 'specials' && activeMedia.type === 'series' && tmdbSpecialSeasons.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {tmdbSpecialSeasons.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSelectedSeasonNum(s.seasonNumber)}
-                    className={`rounded-xl border px-3.5 py-2 text-xs font-bold tabular-nums ${
-                      selectedSeasonNum === s.seasonNumber
-                        ? 'border-[#FFB547] bg-[#FFB547]/15 text-[#FFB547]'
-                        : 'border-[#2A3342] bg-[#141821] text-[#F4F5F7]'
-                    }`}
-                  >
-                    {s.name} · {s.episodeCount} ep
-                  </button>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
 
             {activeMedia.type === 'anime' && browseTab === 'seasons' && animeSeasons.length > 0 && (
               <div className="flex gap-3 overflow-x-auto pb-2">
@@ -1359,7 +1407,9 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                       <NetworkPoster url={rel.media.posterUrl} alt={rel.media.title} />
                     </div>
                     <div className="p-2.5">
-                      <div className="text-[10px] font-bold uppercase text-[#FFB547]">{rel.label}</div>
+                      <div className="text-[10px] font-bold uppercase text-[#FFB547]">
+                        {rel.label}
+                      </div>
                       <div className="mt-0.5 line-clamp-2 text-xs font-semibold text-[#F4F5F7]">
                         {rel.media.title}
                       </div>
@@ -1369,8 +1419,8 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
               </div>
             )}
 
-            {browseTab === 'spinoffs' && (
-              animeSpinoffs.length === 0 ? (
+            {browseTab === 'spinoffs' &&
+              (animeSpinoffs.length === 0 ? (
                 <p className="text-xs text-[#9AA4B2]">No spin-offs listed for this title.</p>
               ) : (
                 <div className="flex gap-3 overflow-x-auto pb-2">
@@ -1385,7 +1435,9 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                         <NetworkPoster url={rel.media.posterUrl} alt={rel.media.title} />
                       </div>
                       <div className="p-2.5">
-                        <div className="text-[10px] font-bold uppercase text-[#FFB547]">{rel.label}</div>
+                        <div className="text-[10px] font-bold uppercase text-[#FFB547]">
+                          {rel.label}
+                        </div>
                         <div className="mt-0.5 line-clamp-2 text-xs font-semibold text-[#F4F5F7]">
                           {rel.media.title}
                         </div>
@@ -1393,11 +1445,11 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                     </button>
                   ))}
                 </div>
-              )
-            )}
+              ))}
 
-            {browseTab === 'specials' && activeMedia.type === 'anime' && (
-              animeSpecials.length === 0 ? (
+            {browseTab === 'specials' &&
+              activeMedia.type === 'anime' &&
+              (animeSpecials.length === 0 ? (
                 <p className="text-xs text-[#9AA4B2]">No specials, OVAs, or movies listed.</p>
               ) : (
                 <div className="flex gap-3 overflow-x-auto pb-2">
@@ -1412,7 +1464,9 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                         <NetworkPoster url={rel.media.posterUrl} alt={rel.media.title} />
                       </div>
                       <div className="p-2.5">
-                        <div className="text-[10px] font-bold uppercase text-[#FFB547]">{rel.label}</div>
+                        <div className="text-[10px] font-bold uppercase text-[#FFB547]">
+                          {rel.label}
+                        </div>
                         <div className="mt-0.5 line-clamp-2 text-xs font-semibold text-[#F4F5F7]">
                           {rel.media.title}
                         </div>
@@ -1420,8 +1474,7 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
                     </button>
                   ))}
                 </div>
-              )
-            )}
+              ))}
 
             {/* 5. Selected Season Episode List (current episode clearly highlighted!) */}
             <div className="space-y-3 pt-2">

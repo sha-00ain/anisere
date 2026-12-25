@@ -104,7 +104,9 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           <div className="flex items-start gap-4">
             <Server className="mt-0.5 h-5 w-5 shrink-0 text-[#9AA4B2]" />
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-[#F4F5F7]">Backend server URL (optional)</div>
+              <div className="text-sm font-semibold text-[#F4F5F7]">
+                Backend server URL (optional)
+              </div>
               <div className="text-xs text-[#9AA4B2]">
                 {backendAvailable
                   ? 'Connected — TMDB, BDIX proxy, site extraction & torrent streaming enabled.'
@@ -184,7 +186,9 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         >
           <DownloadCloud className="h-5 w-5 shrink-0 text-[#9AA4B2]" />
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-[#F4F5F7]">Downloads &amp; offline storage</div>
+            <div className="text-sm font-semibold text-[#F4F5F7]">
+              Downloads &amp; offline storage
+            </div>
             <div className="text-xs text-[#9AA4B2]">Queue, offline library, and concurrency</div>
           </div>
           <ChevronRight className="h-4 w-4 text-[#9AA4B2]" />
@@ -270,4 +274,3 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
     </div>
   );
 }
-

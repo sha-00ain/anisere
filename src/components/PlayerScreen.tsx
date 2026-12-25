@@ -51,7 +51,8 @@ export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
   const retryCountRef = useRef(0);
   const reconnectTimerRef = useRef<number | null>(null);
 
-  const isAlreadyProxied = source.url.startsWith('/api/') || source.url.includes('/api/torrent/stream');
+  const isAlreadyProxied =
+    source.url.startsWith('/api/') || source.url.includes('/api/torrent/stream');
   const isHttpOnHttps =
     typeof window !== 'undefined' &&
     window.location.protocol === 'https:' &&
@@ -122,14 +123,21 @@ export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
   };
 
   const pushLog = useCallback((line: string) => {
-    setPlayerLogs((prev) => [...prev.slice(-60), `[${new Date().toISOString().slice(11, 19)}] ${line}`]);
+    setPlayerLogs((prev) => [
+      ...prev.slice(-60),
+      `[${new Date().toISOString().slice(11, 19)}] ${line}`,
+    ]);
   }, []);
 
   const resolvedSourceUrl = source.url.startsWith('/api/') ? apiUrl(source.url) : source.url;
   const activeUrl =
     source.isEmbed || isAlreadyProxied || !useRelay || !isBackendAvailable()
       ? resolvedSourceUrl
-      : buildProxyUrl(source.url, source.headers, !source.isLive && source.url.startsWith('http://'));
+      : buildProxyUrl(
+          source.url,
+          source.headers,
+          !source.isLive && source.url.startsWith('http://')
+        );
 
   const syncTracks = useCallback((hls: Hls | null, video: HTMLVideoElement | null) => {
     if (hls) {
@@ -234,7 +242,9 @@ export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         if (disposed) return;
-        pushLog(`Manifest ready (${hls?.levels.length ?? 0} video, ${hls?.audioTracks.length ?? 0} audio tracks).`);
+        pushLog(
+          `Manifest ready (${hls?.levels.length ?? 0} video, ${hls?.audioTracks.length ?? 0} audio tracks).`
+        );
         setError(null);
         setStatusNote(useRelay ? 'Playing via stable relay' : null);
         syncTracks(hls, video);
@@ -320,7 +330,8 @@ export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
     const onLoadedMeta = () => syncTracks(hls, video);
     const onErr = () => {
       if (triggerFallbackRelay('media error')) return;
-      const msg = 'Playback failed. The stream may be offline, require Relay Proxy, or use an unsupported codec.';
+      const msg =
+        'Playback failed. The stream may be offline, require Relay Proxy, or use an unsupported codec.';
       setError(msg);
       pushLog(msg);
     };
@@ -572,9 +583,7 @@ export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
             allowFullScreen
             referrerPolicy="no-referrer"
             sandbox={
-              adGuard
-                ? 'allow-scripts allow-same-origin allow-presentation allow-forms'
-                : undefined
+              adGuard ? 'allow-scripts allow-same-origin allow-presentation allow-forms' : undefined
             }
             className="h-full min-h-[70vh] w-full border-0"
           />

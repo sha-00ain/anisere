@@ -1,7 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Link2, Play, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { apiUrl, isBackendAvailable, parseJsonSafely, resolveProxyUrl } from '../../services/apiBase';
+import {
+  apiUrl,
+  isBackendAvailable,
+  parseJsonSafely,
+  resolveProxyUrl,
+} from '../../services/apiBase';
 import type { MediaModel } from '../../types/media';
 
 interface StreamPickerModalProps {
@@ -70,9 +75,7 @@ export function StreamPickerModal({ media, onClose }: StreamPickerModalProps) {
             </div>
             <div>
               <h2 className="text-base font-bold text-[#F4F5F7]">Play custom link</h2>
-              <p className="text-xs text-[#9AA4B2]">
-                Direct .m3u8/.mp4 streams or web embed pages
-              </p>
+              <p className="text-xs text-[#9AA4B2]">Direct .m3u8/.mp4 streams or web embed pages</p>
             </div>
           </div>
           <button
@@ -117,9 +120,7 @@ export function StreamPickerModal({ media, onClose }: StreamPickerModalProps) {
           </div>
 
           <div>
-            <span className="mb-1.5 block text-xs font-semibold text-[#9AA4B2]">
-              Playback mode
-            </span>
+            <span className="mb-1.5 block text-xs font-semibold text-[#9AA4B2]">Playback mode</span>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
@@ -179,11 +180,24 @@ export function StreamPickerModal({ media, onClose }: StreamPickerModalProps) {
                     body: JSON.stringify({ url: trimmed }),
                   });
                   const parsed = await parseJsonSafely<{
-                    streams?: Array<{ url: string; label: string; kind: 'hls' | 'mp4' | 'embed'; referer?: string }>;
+                    streams?: Array<{
+                      url: string;
+                      label: string;
+                      kind: 'hls' | 'mp4' | 'embed';
+                      referer?: string;
+                    }>;
                     error?: string;
                   }>(res);
-                  if (!res.ok || !parsed.ok || !parsed.data.streams || parsed.data.streams.length === 0) {
-                    setError((parsed.ok ? parsed.data.error : undefined) || 'No playable video found inside that page.');
+                  if (
+                    !res.ok ||
+                    !parsed.ok ||
+                    !parsed.data.streams ||
+                    parsed.data.streams.length === 0
+                  ) {
+                    setError(
+                      (parsed.ok ? parsed.data.error : undefined) ||
+                        'No playable video found inside that page.'
+                    );
                     return;
                   }
                   const best = parsed.data.streams[0];

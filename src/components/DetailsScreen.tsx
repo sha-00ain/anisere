@@ -267,7 +267,9 @@ export function DetailsScreen({ media, onBack }: DetailsScreenProps) {
                     {isOpen && (
                       <div className="border-t border-[#2A3342] divide-y divide-[#2A3342]/60">
                         {loadingSeason === season.seasonNumber ? (
-                          <div className="px-4 py-4 text-xs text-[#9AA4B2]">Loading episodes...</div>
+                          <div className="px-4 py-4 text-xs text-[#9AA4B2]">
+                            Loading episodes...
+                          </div>
                         ) : (
                           eps.map((ep) => (
                             <button
