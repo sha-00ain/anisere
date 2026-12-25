@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AniSere",
+  "version": "0.7.0",
+  "identifier": "com.anisere.desktop",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "AniSere",
+        "width": 1200,
+        "height": 760,
+        "minWidth": 800,
+        "minHeight": 540,
+        "backgroundColor": "#090B10"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "appimage", "dmg"],
+    "resources": ["../dist-server/server.mjs", "../dist"]
+  }
+}
