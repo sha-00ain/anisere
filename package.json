@@ -1,0 +1,35 @@
+{
+  "name": "anisere",
+  "private": true,
+  "version": "0.7.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "vite build",
+    "build:server": "npx --yes esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-server/server.mjs",
+    "start": "node server.ts",
+    "lint": "tsc --noEmit",
+    "format": "npx --yes prettier@3.5.3 --write \"src/**/*.{ts,tsx,css,json}\" server.ts scripts/*.mjs",
+    "format:check": "npx --yes prettier@3.5.3 --check \"src/**/*.{ts,tsx,css,json}\" server.ts scripts/*.mjs"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.12",
+    "express": "^5.1.0",
+    "hls.js": "^1.6.13",
+    "lucide-react": "^0.542.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "tailwindcss": "^4.1.12",
+    "webtorrent": "^3.0.21"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

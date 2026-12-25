@@ -1,0 +1,14 @@
+{
+  "appId": "com.anisere.anisere",
+  "appName": "AniSere",
+  "webDir": "dist",
+  "server": {
+    "cleartext": true,
+    "androidScheme": "http"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "backgroundColor": "#090B10"
+  }
+}
