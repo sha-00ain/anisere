@@ -41,7 +41,9 @@ export function BdixScreen() {
   const enabledCount = bdixServers.filter((s) => s.enabled).length;
   const reachableList = Object.values(bdixHealth).filter((r) => r.reachable);
   const fastestMs =
-    reachableList.length > 0 ? Math.min(...reachableList.map((r) => r.latencyMs ?? 9999)) : null;
+    reachableList.length > 0
+      ? Math.min(...reachableList.map((r) => r.latencyMs ?? 9999))
+      : null;
 
   const summary = bdixChecking
     ? 'Checking servers...'

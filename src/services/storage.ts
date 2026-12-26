@@ -1,10 +1,4 @@
-import type {
-  BdixServer,
-  DownloadTask,
-  LibraryItem,
-  TorrentStatus,
-  UserPreferences,
-} from '../types/models';
+import type { BdixServer, DownloadTask, LibraryItem, TorrentStatus, UserPreferences } from '../types/models';
 
 const KEYS = {
   library: 'anisere_library_v1',

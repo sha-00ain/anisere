@@ -205,9 +205,7 @@ function TaskCard({
               : `${task.status.toUpperCase()}${task.error ? ` · ${task.error}` : ''}`}
           {task.quality ? ` · ${task.quality}` : ''}
         </div>
-        {(task.status === 'downloading' ||
-          task.status === 'paused' ||
-          task.status === 'pending') && (
+        {(task.status === 'downloading' || task.status === 'paused' || task.status === 'pending') && (
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div
               className={`h-full rounded-full transition-all ${
@@ -274,9 +272,7 @@ function TaskCard({
                 )}
               </button>
             )}
-            {(task.status === 'pending' ||
-              task.status === 'downloading' ||
-              task.status === 'paused') && (
+            {(task.status === 'pending' || task.status === 'downloading' || task.status === 'paused') && (
               <button
                 type="button"
                 onClick={onCancel}

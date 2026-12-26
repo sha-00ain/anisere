@@ -338,7 +338,6 @@ export function MainShell() {
       </aside>
 
       {/* Main viewport */}
-<<<<<<< HEAD
       <main
         className="relative flex min-w-0 flex-1 flex-col overflow-hidden"
         onTouchStart={handleMainTouchStart}
@@ -349,10 +348,6 @@ export function MainShell() {
             topOverlay ? 'pb-0' : 'pb-16 min-[900px]:pb-0'
           }`}
         >
-=======
-      <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        <div className={`flex-1 overflow-y-auto ${topOverlay ? 'pb-0' : 'pb-16 min-[900px]:pb-0'}`}>
->>>>>>> f3d4ea5793ffa2056cc495035110ffd52889fbb1
           {topOverlay ? renderOverlay() : renderTab()}
         </div>
 
@@ -388,7 +383,6 @@ export function MainShell() {
         )}
       </main>
 
-<<<<<<< HEAD
       {quickSearchOpen && (
         <QuickSearchModal onClose={() => setQuickSearchOpen(false)} />
       )}
@@ -396,9 +390,6 @@ export function MainShell() {
       {showWelcome && (
         <WelcomeModal appVersion={appVersion} onGetStarted={handleWelcomeDone} />
       )}
-=======
-      {showWelcome && <WelcomeModal appVersion={appVersion} onGetStarted={handleWelcomeDone} />}
->>>>>>> f3d4ea5793ffa2056cc495035110ffd52889fbb1
     </div>
   );
 }

@@ -80,42 +80,6 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           </div>
         </div>
 
-<<<<<<< HEAD
-=======
-        <div className="py-4">
-          <div className="flex items-start gap-4">
-            <Server className="mt-0.5 h-5 w-5 shrink-0 text-[#9AA4B2]" />
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-[#F4F5F7]">
-                Backend server URL (optional)
-              </div>
-              <div className="text-xs text-[#9AA4B2]">
-                {backendAvailable
-                  ? 'Connected — TMDB, BDIX proxy, site extraction & torrent streaming enabled.'
-                  : 'Standalone mode — Anime, TV series & Live TV work directly. Add a hosted AniSere server URL to enable Movies, BDIX proxy & extraction.'}
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                <input
-                  type="url"
-                  value={serverDraft}
-                  onChange={(e) => setServerDraft(e.target.value)}
-                  placeholder="https://your-anisere-server.example.com"
-                  className="min-w-[200px] flex-1 rounded-lg border border-[#2A3342] bg-[#141821] px-3 py-1.5 text-xs text-[#F4F5F7] placeholder:text-[#9AA4B2]/70 focus:border-[#E5484D] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  disabled={savingServer}
-                  onClick={() => void handleSaveServerUrl()}
-                  className="rounded-lg border border-[#2A3342] bg-[#1C2330] px-3 py-1.5 text-xs font-semibold text-[#F4F5F7] hover:bg-[#2A3342] disabled:opacity-50"
-                >
-                  {savingServer ? 'Checking…' : 'Save'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
->>>>>>> f3d4ea5793ffa2056cc495035110ffd52889fbb1
         <div className="flex items-center gap-4 py-4">
           <KeyRound className="h-5 w-5 shrink-0 text-[#9AA4B2]" />
           <div className="min-w-0 flex-1">
@@ -167,9 +131,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         >
           <DownloadCloud className="h-5 w-5 shrink-0 text-[#9AA4B2]" />
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-[#F4F5F7]">
-              Downloads &amp; offline storage
-            </div>
+            <div className="text-sm font-semibold text-[#F4F5F7]">Downloads &amp; offline storage</div>
             <div className="text-xs text-[#9AA4B2]">Queue, offline library, and concurrency</div>
           </div>
           <ChevronRight className="h-4 w-4 text-[#9AA4B2]" />

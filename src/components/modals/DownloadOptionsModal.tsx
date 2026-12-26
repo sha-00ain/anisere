@@ -68,9 +68,7 @@ export function DownloadOptionsModal({
         if (direct.quality) setQuality(direct.quality);
         showToast(`Found downloadable stream from ${direct.provider}`);
       } else {
-        setError(
-          'No direct stream found in top BestFreeStreaming mirrors. Paste a direct URL or try BDIX/Torrent.'
-        );
+        setError('No direct stream found in top BestFreeStreaming mirrors. Paste a direct URL or try BDIX/Torrent.');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to scan mirrors.');
@@ -149,7 +147,9 @@ export function DownloadOptionsModal({
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <label className="text-xs font-semibold text-[#9AA4B2]">Direct Stream URL</label>
+              <label className="text-xs font-semibold text-[#9AA4B2]">
+                Direct Stream URL
+              </label>
               <button
                 type="button"
                 disabled={finding}
@@ -179,7 +179,9 @@ export function DownloadOptionsModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#9AA4B2]">Quality</label>
+              <label className="mb-1.5 block text-xs font-semibold text-[#9AA4B2]">
+                Quality
+              </label>
               <select
                 value={quality}
                 onChange={(e) => setQuality(e.target.value)}
@@ -194,7 +196,9 @@ export function DownloadOptionsModal({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#9AA4B2]">Format</label>
+              <label className="mb-1.5 block text-xs font-semibold text-[#9AA4B2]">
+                Format
+              </label>
               <select
                 value={format}
                 onChange={(e) => setFormat(e.target.value)}
@@ -210,7 +214,9 @@ export function DownloadOptionsModal({
           </div>
 
           <div>
-            <span className="mb-1.5 block text-xs font-semibold text-[#9AA4B2]">Priority</span>
+            <span className="mb-1.5 block text-xs font-semibold text-[#9AA4B2]">
+              Priority
+            </span>
             <div className="grid grid-cols-3 gap-2">
               {PRIORITIES.map((item) => (
                 <button
@@ -230,8 +236,8 @@ export function DownloadOptionsModal({
           </div>
 
           <p className="rounded-xl border border-[#2A3342] bg-[#090B10] px-3 py-2 text-[11px] leading-relaxed text-[#9AA4B2]">
-            Downloads run automatically in the background right inside AniSere — no browser
-            redirect. Watch offline anytime from the Downloads tab.
+            Downloads run automatically in the background right inside AniSere — no browser redirect.
+            Watch offline anytime from the Downloads tab.
           </p>
 
           {error && <p className="text-xs font-medium text-[#E5484D]">{error}</p>}

@@ -424,10 +424,7 @@ export const SOURCE_PROVIDERS: SourceProviderDef[] = [
       return [
         {
           label: `${episodeLabel(m)} • AutoEmbed`,
-          url: appendParams(base, {
-            server: opts?.audio === 'hi' ? '3' : undefined,
-            sub: opts?.subtitle,
-          }),
+          url: appendParams(base, { server: opts?.audio === 'hi' ? '3' : undefined, sub: opts?.subtitle }),
           isEmbed: true,
           audio: opts?.audio ?? 'default',
           audioOptions: STANDARD_MOVIE_AUDIO,

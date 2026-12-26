@@ -57,7 +57,9 @@ export function QuickSearchModal({ onClose }: QuickSearchModalProps) {
         : ['anime', 'series'];
 
       try {
-        const batches = await Promise.allSettled(types.map((t) => MediaApi.search(t, trimmed)));
+        const batches = await Promise.allSettled(
+          types.map((t) => MediaApi.search(t, trimmed))
+        );
         if (reqIdRef.current !== myReqId) return;
 
         const merged: MediaModel[] = [];
@@ -227,9 +229,7 @@ export function QuickSearchModal({ onClose }: QuickSearchModalProps) {
           {query.trim().length < 2 ? (
             <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
               <Search className="h-8 w-8 text-[#9AA4B2]/40" />
-              <p className="text-sm font-medium text-[#D0D5DD]">
-                Start typing for instant live results
-              </p>
+              <p className="text-sm font-medium text-[#D0D5DD]">Start typing for instant live results</p>
               <p className="text-xs text-[#9AA4B2]">
                 {tmdbConfigured
                   ? 'Searches Anime, Series, Movies, and Asian Drama simultaneously'
@@ -240,12 +240,8 @@ export function QuickSearchModal({ onClose }: QuickSearchModalProps) {
             <p className="py-10 text-center text-xs text-[#FFB547]">{errorMsg}</p>
           ) : !loading && filtered.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-sm font-semibold text-[#F4F5F7]">
-                No matches for &ldquo;{query.trim()}&rdquo;
-              </p>
-              <p className="mt-1 text-xs text-[#9AA4B2]">
-                Try a shorter title or alternate spelling.
-              </p>
+              <p className="text-sm font-semibold text-[#F4F5F7]">No matches for &ldquo;{query.trim()}&rdquo;</p>
+              <p className="mt-1 text-xs text-[#9AA4B2]">Try a shorter title or alternate spelling.</p>
             </div>
           ) : (
             <div className="space-y-1">
@@ -300,9 +296,7 @@ export function QuickSearchModal({ onClose }: QuickSearchModalProps) {
         {/* Footer quick link */}
         <div className="flex items-center justify-between border-t border-white/10 px-4 py-2.5 text-[11px] text-[#9AA4B2] sm:px-5">
           <span className="truncate">
-            {filtered.length > 0
-              ? `${filtered.length} live result${filtered.length === 1 ? '' : 's'}`
-              : 'Instant Live Search'}
+            {filtered.length > 0 ? `${filtered.length} live result${filtered.length === 1 ? '' : 's'}` : 'Instant Live Search'}
           </span>
           <button
             type="button"

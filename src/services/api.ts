@@ -43,13 +43,7 @@ const TMDB_BACKDROP_BASE = 'https://image.tmdb.org/t/p/w780';
 
 export class MissingApiKeyError extends Error {
   constructor(service: string) {
-<<<<<<< HEAD
     super(`${service} API key is not configured for this build.`);
-=======
-    super(
-      `${service} API key is not configured on the server. Set TMDB_API_KEY in .env to enable movies and TMDB dramas.`
-    );
->>>>>>> f3d4ea5793ffa2056cc495035110ffd52889fbb1
     this.name = 'MissingApiKeyError';
   }
 }
@@ -132,11 +126,7 @@ function classifyRelation(relationType: string, format?: string): MediaRelationK
     if (format === 'OVA' || format === 'SPECIAL' || format === 'ONA') return 'special';
     return 'season';
   }
-  if (
-    relationType === 'SIDE_STORY' ||
-    relationType === 'SPIN_OFF' ||
-    relationType === 'ALTERNATIVE'
-  ) {
+  if (relationType === 'SIDE_STORY' || relationType === 'SPIN_OFF' || relationType === 'ALTERNATIVE') {
     return 'spinoff';
   }
   if (
@@ -165,18 +155,13 @@ function parseTmdb(json: Record<string, unknown>, type: MediaType): MediaModel {
   const title = String((isMovie ? json.title : json.name) ?? 'Untitled');
   const originalTitle = (isMovie ? json.original_title : json.original_name) as string | undefined;
   const date = (isMovie ? json.release_date : json.first_air_date) as string | undefined;
-  const year =
-    date && date.length >= 4 ? Number.parseInt(date.slice(0, 4), 10) || undefined : undefined;
+  const year = date && date.length >= 4 ? Number.parseInt(date.slice(0, 4), 10) || undefined : undefined;
   const genresRaw = Array.isArray(json.genres) ? json.genres : [];
   const genres = genresRaw
     .map((g) => (g && typeof g === 'object' ? String((g as { name?: unknown }).name ?? '') : ''))
     .filter(Boolean);
-  const poster =
-    typeof json.poster_path === 'string' ? `${TMDB_POSTER_BASE}${json.poster_path}` : undefined;
-  const backdrop =
-    typeof json.backdrop_path === 'string'
-      ? `${TMDB_BACKDROP_BASE}${json.backdrop_path}`
-      : undefined;
+  const poster = typeof json.poster_path === 'string' ? `${TMDB_POSTER_BASE}${json.poster_path}` : undefined;
+  const backdrop = typeof json.backdrop_path === 'string' ? `${TMDB_BACKDROP_BASE}${json.backdrop_path}` : undefined;
 
   return {
     source: 'tmdb',
@@ -211,9 +196,7 @@ function parseAniList(json: Record<string, unknown>): MediaModel {
   }
 
   let relations: MediaRelation[] | undefined;
-  const relObj = json.relations as
-    | { edges?: Array<{ relationType?: string; node?: Record<string, unknown> }> }
-    | undefined;
+  const relObj = json.relations as { edges?: Array<{ relationType?: string; node?: Record<string, unknown> }> } | undefined;
   if (relObj && Array.isArray(relObj.edges)) {
     const parsedRels: MediaRelation[] = [];
     for (const edge of relObj.edges) {
@@ -226,10 +209,9 @@ function parseAniList(json: Record<string, unknown>): MediaModel {
       parsedRels.push({
         kind,
         relationType: relType,
-        label:
-          fmt && (fmt === 'MOVIE' || fmt === 'OVA' || fmt === 'SPECIAL' || fmt === 'ONA')
-            ? `${prettyRelation(relType)} · ${fmt}`
-            : prettyRelation(relType),
+        label: fmt && (fmt === 'MOVIE' || fmt === 'OVA' || fmt === 'SPECIAL' || fmt === 'ONA')
+          ? `${prettyRelation(relType)} · ${fmt}`
+          : prettyRelation(relType),
         media: parseAniList(node),
       });
     }
@@ -302,16 +284,14 @@ function parseKitsu(item: Record<string, unknown>): MediaModel {
     sourceId: Number.parseInt(String(item.id ?? '0'), 10) || 0,
     title,
     originalTitle: typeof titles.ja_jp === 'string' ? titles.ja_jp : undefined,
-    altTitles: [titles.en, titles.en_jp, attr.canonicalTitle, titles.ja_jp].filter(
-      (v): v is string => typeof v === 'string' && v.trim().length > 0 && v !== title
-    ),
+    altTitles: [titles.en, titles.en_jp, attr.canonicalTitle, titles.ja_jp]
+      .filter((v): v is string => typeof v === 'string' && v.trim().length > 0 && v !== title),
     overview: typeof attr.synopsis === 'string' ? attr.synopsis : '',
     posterUrl: posterObj.large || posterObj.original,
     backdropUrl: coverObj.large || coverObj.original,
     rating: Number.isFinite(ratingNum) ? ratingNum / 10 : 0,
     genres: [],
-    year:
-      start && start.length >= 4 ? Number.parseInt(start.slice(0, 4), 10) || undefined : undefined,
+    year: start && start.length >= 4 ? Number.parseInt(start.slice(0, 4), 10) || undefined : undefined,
     episodeCount: typeof attr.episodeCount === 'number' ? attr.episodeCount : undefined,
     status: prettyStatus(attr.status as string | undefined),
     format: typeof attr.subtype === 'string' ? attr.subtype.toUpperCase() : undefined,
@@ -637,17 +617,13 @@ export const MediaApi = {
 
   popularMovies: () =>
     withCache('popularMovies', async () => {
-      const json = await fetchJson<{ results?: Record<string, unknown>[] }>(
-        '/api/tmdb/movie/popular'
-      );
+      const json = await fetchJson<{ results?: Record<string, unknown>[] }>('/api/tmdb/movie/popular');
       return (json.results ?? []).map((r) => parseTmdb(r, 'movie'));
     }),
 
   topRatedMovies: () =>
     withCache('topRatedMovies', async () => {
-      const json = await fetchJson<{ results?: Record<string, unknown>[] }>(
-        '/api/tmdb/movie/top_rated'
-      );
+      const json = await fetchJson<{ results?: Record<string, unknown>[] }>('/api/tmdb/movie/top_rated');
       return (json.results ?? []).map((r) => parseTmdb(r, 'movie'));
     }),
 
@@ -655,9 +631,7 @@ export const MediaApi = {
     withCache('popularSeries', () =>
       firstSuccess<MediaModel[]>([
         async () => {
-          const json = await fetchJson<{ results?: Record<string, unknown>[] }>(
-            '/api/tmdb/tv/popular'
-          );
+          const json = await fetchJson<{ results?: Record<string, unknown>[] }>('/api/tmdb/tv/popular');
           return (json.results ?? []).map((r) => parseTmdb(r, 'series'));
         },
         async () => {
@@ -673,9 +647,7 @@ export const MediaApi = {
 
   topRatedSeries: () =>
     withCache('topRatedSeries', async () => {
-      const json = await fetchJson<{ results?: Record<string, unknown>[] }>(
-        '/api/tmdb/tv/top_rated'
-      );
+      const json = await fetchJson<{ results?: Record<string, unknown>[] }>('/api/tmdb/tv/top_rated');
       return (json.results ?? []).map((r) => parseTmdb(r, 'series'));
     }),
 
@@ -710,10 +682,7 @@ export const MediaApi = {
         name: String(ep.name ?? 'Episode'),
         episodeNumber: Number(ep.episode_number ?? 0),
         overview: String(ep.overview ?? ''),
-        stillUrl:
-          typeof ep.still_path === 'string'
-            ? `https://image.tmdb.org/t/p/w300${ep.still_path}`
-            : undefined,
+        stillUrl: typeof ep.still_path === 'string' ? `https://image.tmdb.org/t/p/w300${ep.still_path}` : undefined,
       }));
     }),
 
@@ -721,9 +690,9 @@ export const MediaApi = {
     withCache(
       `animeEpisodes:${malId}`,
       async () => {
-        const json = await fetchJson<{
-          data?: Array<{ mal_id?: number; title?: string; filler?: boolean }>;
-        }>(`/api/jikan/anime/${malId}/episodes`);
+        const json = await fetchJson<{ data?: Array<{ mal_id?: number; title?: string; filler?: boolean }> }>(
+          `/api/jikan/anime/${malId}/episodes`
+        );
         return (json.data ?? []).map((ep, idx) => ({
           number: ep.mal_id ?? idx + 1,
           title: ep.title || `Episode ${idx + 1}`,
@@ -735,96 +704,83 @@ export const MediaApi = {
 
   search: (type: MediaType, query: string): Promise<MediaModel[]> => {
     const encoded = encodeURIComponent(query);
-    return withCache(
-      `search:${type}:${query.toLowerCase()}`,
-      () => {
-        if (type === 'movie') {
-          return fetchJson<{ results?: Record<string, unknown>[] }>(
-            `/api/tmdb/search/movie?query=${encoded}`
-          ).then((j) => (j.results ?? []).map((r) => parseTmdb(r, 'movie')));
-        }
-        if (type === 'series') {
-          return firstSuccess<MediaModel[]>([
-            async () => {
-              const j = await fetchJson<{ results?: Record<string, unknown>[] }>(
-                `/api/tmdb/search/tv?query=${encoded}`
-              );
-              return (j.results ?? []).map((r) => parseTmdb(r, 'series'));
-            },
-            async () => {
-              const list = await fetchJson<Array<{ show?: Record<string, unknown> }>>(
-                `/api/tvmaze/search/shows?q=${encoded}`
-              );
-              return list
-                .map((item) => item.show)
-                .filter((s): s is Record<string, unknown> => Boolean(s))
-                .map(parseTvmaze);
-            },
-          ]);
-        }
+    return withCache(`search:${type}:${query.toLowerCase()}`, () => {
+      if (type === 'movie') {
+        return fetchJson<{ results?: Record<string, unknown>[] }>(
+          `/api/tmdb/search/movie?query=${encoded}`
+        ).then((j) => (j.results ?? []).map((r) => parseTmdb(r, 'movie')));
+      }
+      if (type === 'series') {
         return firstSuccess<MediaModel[]>([
           async () => {
-            const data = await postAniList(
-              `query ($search: String, $perPage: Int) { Page(page: 1, perPage: $perPage) { media(type: ANIME, search: $search, sort: SEARCH_MATCH, isAdult: false) { ${ANILIST_FIELDS} } } }`,
-              { search: query, perPage: 20 }
+            const j = await fetchJson<{ results?: Record<string, unknown>[] }>(
+              `/api/tmdb/search/tv?query=${encoded}`
             );
-            return (data.Page?.media ?? []).map(parseAniList);
+            return (j.results ?? []).map((r) => parseTmdb(r, 'series'));
           },
           async () => {
-            const j = await fetchJson<{ data?: Record<string, unknown>[] }>(
-              `/api/jikan/anime?q=${encoded}&limit=20&sfw=true`
+            const list = await fetchJson<Array<{ show?: Record<string, unknown> }>>(
+              `/api/tvmaze/search/shows?q=${encoded}`
             );
-            return (j.data ?? []).map(parseJikan);
-          },
-          async () => {
-            const j = await fetchJson<{ data?: Record<string, unknown>[] }>(
-              `/api/kitsu/anime?filter[text]=${encoded}&page[limit]=20`
-            );
-            return (j.data ?? []).map(parseKitsu);
+            return list
+              .map((item) => item.show)
+              .filter((s): s is Record<string, unknown> => Boolean(s))
+              .map(parseTvmaze);
           },
         ]);
-      },
-      3 * 60 * 1000
-    );
+      }
+      return firstSuccess<MediaModel[]>([
+        async () => {
+          const data = await postAniList(
+            `query ($search: String, $perPage: Int) { Page(page: 1, perPage: $perPage) { media(type: ANIME, search: $search, sort: SEARCH_MATCH, isAdult: false) { ${ANILIST_FIELDS} } } }`,
+            { search: query, perPage: 20 }
+          );
+          return (data.Page?.media ?? []).map(parseAniList);
+        },
+        async () => {
+          const j = await fetchJson<{ data?: Record<string, unknown>[] }>(
+            `/api/jikan/anime?q=${encoded}&limit=20&sfw=true`
+          );
+          return (j.data ?? []).map(parseJikan);
+        },
+        async () => {
+          const j = await fetchJson<{ data?: Record<string, unknown>[] }>(
+            `/api/kitsu/anime?filter[text]=${encoded}&page[limit]=20`
+          );
+          return (j.data ?? []).map(parseKitsu);
+        },
+      ]);
+    }, 3 * 60 * 1000);
   },
 
   details: (ref: MediaRef): Promise<MediaModel> =>
-    withCache(
-      `details:${ref.source}:${ref.type}:${ref.id}`,
-      async () => {
-        if (ref.source === 'tmdb') {
-          const path =
-            ref.type === 'movie' ? `/api/tmdb/movie/${ref.id}` : `/api/tmdb/tv/${ref.id}`;
-          const json = await fetchJson<Record<string, unknown>>(path);
-          return parseTmdb(json, ref.type);
-        }
-        if (ref.source === 'anilist') {
-          const data = await postAniList(
-            `query ($id: Int) { Media(id: $id, type: ANIME) { ${ANILIST_FIELDS} ${ANILIST_RELATIONS} } }`,
-            { id: ref.id }
-          );
-          if (!data.Media) throw new Error('Anime not found.');
-          return parseAniList(data.Media);
-        }
-        if (ref.source === 'jikan') {
-          const j = await fetchJson<{ data?: Record<string, unknown> }>(
-            `/api/jikan/anime/${ref.id}`
-          );
-          if (!j.data) throw new Error('Anime not found.');
-          return parseJikan(j.data);
-        }
-        if (ref.source === 'kitsu') {
-          const j = await fetchJson<{ data?: Record<string, unknown> }>(
-            `/api/kitsu/anime/${ref.id}`
-          );
-          if (!j.data) throw new Error('Anime not found.');
-          return parseKitsu(j.data);
-        }
-        const json = await fetchJson<Record<string, unknown>>(`/api/tvmaze/shows/${ref.id}`);
-        return parseTvmaze(json);
-      },
-      10 * 60 * 1000
-    ),
+    withCache(`details:${ref.source}:${ref.type}:${ref.id}`, async () => {
+      if (ref.source === 'tmdb') {
+        const path = ref.type === 'movie' ? `/api/tmdb/movie/${ref.id}` : `/api/tmdb/tv/${ref.id}`;
+        const json = await fetchJson<Record<string, unknown>>(path);
+        return parseTmdb(json, ref.type);
+      }
+      if (ref.source === 'anilist') {
+        const data = await postAniList(
+          `query ($id: Int) { Media(id: $id, type: ANIME) { ${ANILIST_FIELDS} ${ANILIST_RELATIONS} } }`,
+          { id: ref.id }
+        );
+        if (!data.Media) throw new Error('Anime not found.');
+        return parseAniList(data.Media);
+      }
+      if (ref.source === 'jikan') {
+        const j = await fetchJson<{ data?: Record<string, unknown> }>(`/api/jikan/anime/${ref.id}`);
+        if (!j.data) throw new Error('Anime not found.');
+        return parseJikan(j.data);
+      }
+      if (ref.source === 'kitsu') {
+        const j = await fetchJson<{ data?: Record<string, unknown> }>(`/api/kitsu/anime/${ref.id}`);
+        if (!j.data) throw new Error('Anime not found.');
+        return parseKitsu(j.data);
+      }
+      const json = await fetchJson<Record<string, unknown>>(`/api/tvmaze/shows/${ref.id}`);
+      return parseTvmaze(json);
+    }, 10 * 60 * 1000),
 };
 
 export const BdixApi = {
@@ -892,24 +848,7 @@ export const BdixApi = {
         // Fall through to built-in native browser
       }
     }
-<<<<<<< HEAD
     return nativeBdixBrowse(url);
-=======
-    const res = await fetch(apiUrl('/api/bdix/browse'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
-    });
-    const parsed = await parseJsonSafely<{
-      url?: string;
-      entries?: BdixDirEntry[];
-      error?: string;
-    }>(res);
-    if (!res.ok || !parsed.ok) {
-      throw new Error((parsed.ok ? parsed.data.error : undefined) || 'Could not browse directory.');
-    }
-    return { url: parsed.data.url || url, entries: parsed.data.entries || [] };
->>>>>>> f3d4ea5793ffa2056cc495035110ffd52889fbb1
   },
 
   streamProxyUrl(rawUrl: string, referer?: string): string {
@@ -978,27 +917,7 @@ export const ExtractorApi = {
         // Fall through to built-in extractor
       }
     }
-<<<<<<< HEAD
     return nativeExtractSite(site, opts);
-=======
-    const res = await fetch(apiUrl('/api/sources/extract-site'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        siteUrl: site.url,
-        siteName: site.name,
-        ...opts,
-      }),
-    });
-    const parsed = await parseJsonSafely<{
-      site: BestFreeStreamingSite;
-      streams: ExtractedStream[];
-    }>(res);
-    if (!res.ok || !parsed.ok) {
-      return { site, streams: [] };
-    }
-    return parsed.data;
->>>>>>> f3d4ea5793ffa2056cc495035110ffd52889fbb1
   },
 
   async extract(opts: {
@@ -1057,22 +976,7 @@ export const ExtractorApi = {
         // Fall through to built-in unwrapper
       }
     }
-<<<<<<< HEAD
     return nativeUnwrapUrl(url);
-=======
-    const res = await fetch(apiUrl('/api/sources/unwrap'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
-    });
-    const parsed = await parseJsonSafely<{ streams?: ExtractedStream[]; error?: string }>(res);
-    if (!res.ok || !parsed.ok) {
-      throw new Error(
-        (parsed.ok ? parsed.data.error : undefined) || 'Could not extract media from that link.'
-      );
-    }
-    return parsed.data.streams || [];
->>>>>>> f3d4ea5793ffa2056cc495035110ffd52889fbb1
   },
 
   liveProxyUrl(rawUrl: string, referer?: string): string {
@@ -1093,7 +997,6 @@ export const TorrentApi = {
   }): Promise<TorrentSearchResult[]> {
     if (isBackendAvailable()) {
       try {
-<<<<<<< HEAD
         const res = await fetch(apiUrl('/api/torrent/search'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1105,46 +1008,6 @@ export const TorrentApi = {
         }
         if (!parsed.ok && parsed.isHtml) {
           markBackendOffline();
-=======
-        const res = await fetch(
-          `https://yts.mx/api/v2/list_movies.json?query_term=${encodeURIComponent(opts.title)}&limit=10`
-        );
-        const parsed = await parseJsonSafely<{
-          data?: {
-            movies?: Array<{
-              id: number;
-              title_long: string;
-              torrents?: Array<{
-                hash: string;
-                quality: string;
-                size: string;
-                seeds: number;
-                peers: number;
-              }>;
-            }>;
-          };
-        }>(res);
-        if (parsed.ok) {
-          const out: TorrentSearchResult[] = [];
-          for (const mv of parsed.data.data?.movies ?? []) {
-            for (const t of mv.torrents ?? []) {
-              const magnet = `magnet:?xt=urn:btih:${t.hash}&dn=${encodeURIComponent(mv.title_long)}`;
-              out.push({
-                id: `yts-${mv.id}-${t.hash}`,
-                source: 'YTS',
-                title: `${mv.title_long} [${t.quality}]`,
-                infoHash: t.hash.toLowerCase(),
-                magnet,
-                quality: t.quality,
-                sizeLabel: t.size,
-                seeds: t.seeds || 0,
-                peers: t.peers || 0,
-                score: t.seeds || 0,
-              });
-            }
-          }
-          if (out.length > 0) return out;
->>>>>>> f3d4ea5793ffa2056cc495035110ffd52889fbb1
         }
       } catch {
         // Fall through to built-in multi-index search
@@ -1153,10 +1016,7 @@ export const TorrentApi = {
     return nativeTorrentSearch(opts);
   },
 
-  streamUrl(
-    magnet: string,
-    opts?: { season?: number; episode?: number; fileIndex?: number }
-  ): string {
+  streamUrl(magnet: string, opts?: { season?: number; episode?: number; fileIndex?: number }): string {
     const params = new URLSearchParams({ magnet });
     if (opts?.season != null) params.set('season', String(opts.season));
     if (opts?.episode != null) params.set('episode', String(opts.episode));

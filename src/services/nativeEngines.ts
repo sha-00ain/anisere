@@ -91,20 +91,10 @@ function parseAutoIndexEntries(html: string, baseUrl: string): BdixDirEntry[] {
   while ((match = linkRe.exec(html)) !== null) {
     const rawHref = decodeHtmlEntity(match[1].trim());
     const rawLabel = decodeHtmlEntity(match[2].replace(/<[^>]*>/g, '').trim());
-    if (
-      !rawHref ||
-      rawHref.startsWith('#') ||
-      rawHref.startsWith('javascript:') ||
-      rawHref.startsWith('mailto:')
-    ) {
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:')) {
       continue;
     }
-    if (
-      rawHref.startsWith('?') ||
-      rawHref === '../' ||
-      rawHref === './' ||
-      rawLabel.toLowerCase() === 'parent directory'
-    ) {
+    if (rawHref.startsWith('?') || rawHref === '../' || rawHref === './' || rawLabel.toLowerCase() === 'parent directory') {
       continue;
     }
     let resolved: string;
@@ -118,8 +108,7 @@ function parseAutoIndexEntries(html: string, baseUrl: string): BdixDirEntry[] {
 
     const isVideo = VIDEO_EXT_RE.test(resolved);
     const isDir = !isVideo && (rawHref.endsWith('/') || !/\.[a-z0-9]{2,5}(\?|$)/i.test(resolved));
-    const displayName =
-      rawLabel || decodeURIComponent(rawHref.split('/').filter(Boolean).pop() || rawHref);
+    const displayName = rawLabel || decodeURIComponent(rawHref.split('/').filter(Boolean).pop() || rawHref);
 
     if (isVideo || isDir) {
       entries.push({
@@ -133,11 +122,7 @@ function parseAutoIndexEntries(html: string, baseUrl: string): BdixDirEntry[] {
   return entries;
 }
 
-async function fetchWithTimeout(
-  url: string,
-  timeoutMs = 8000,
-  init?: RequestInit
-): Promise<Response> {
+async function fetchWithTimeout(url: string, timeoutMs = 8000, init?: RequestInit): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -173,9 +158,7 @@ export async function nativeBdixProbe(url: string): Promise<BdixProbeResult> {
   }
 }
 
-export async function nativeBdixBrowse(
-  url: string
-): Promise<{ url: string; entries: BdixDirEntry[] }> {
+export async function nativeBdixBrowse(url: string): Promise<{ url: string; entries: BdixDirEntry[] }> {
   const res = await fetchWithTimeout(url, 9000);
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} while opening directory`);
@@ -208,10 +191,7 @@ export async function nativeBdixInspect(url: string): Promise<{
     kind: isMedia ? 'mediaServer' : 'listing',
     title,
     serverHeader: res.headers.get('server') || undefined,
-    detectedPaths: entries
-      .filter((e) => e.isDir)
-      .slice(0, 8)
-      .map((e) => e.url),
+    detectedPaths: entries.filter((e) => e.isDir).slice(0, 8).map((e) => e.url),
     sampleEntries: entries.slice(0, 12).map((e) => e.name),
   };
 }
@@ -233,19 +213,14 @@ export async function nativeBdixSearch(opts: {
   await Promise.all(
     targets.map(async (server) => {
       const startPaths = server.paths.length > 0 ? server.paths : ['/'];
-      const queue: Array<{ url: string; depth: number; label: string }> = startPaths
-        .slice(0, 3)
-        .map((p) => {
-          try {
-            const full = new URL(
-              p,
-              server.baseUrl.endsWith('/') ? server.baseUrl : `${server.baseUrl}/`
-            ).toString();
-            return { url: full, depth: 0, label: p };
-          } catch {
-            return { url: server.baseUrl, depth: 0, label: '/' };
-          }
-        });
+      const queue: Array<{ url: string; depth: number; label: string }> = startPaths.slice(0, 3).map((p) => {
+        try {
+          const full = new URL(p, server.baseUrl.endsWith('/') ? server.baseUrl : `${server.baseUrl}/`).toString();
+          return { url: full, depth: 0, label: p };
+        } catch {
+          return { url: server.baseUrl, depth: 0, label: '/' };
+        }
+      });
 
       const visited = new Set<string>();
       let fetched = 0;
@@ -260,10 +235,7 @@ export async function nativeBdixSearch(opts: {
           const res = await fetchWithTimeout(node.url, 5500);
           if (!res.ok) continue;
           const html = await res.text();
-          const entries = parseAutoIndexEntries(
-            html,
-            node.url.endsWith('/') ? node.url : `${node.url}/`
-          );
+          const entries = parseAutoIndexEntries(html, node.url.endsWith('/') ? node.url : `${node.url}/`);
 
           for (const entry of entries) {
             const sc = scoreName(entry.name, opts.title, altTitles, opts.year);
@@ -279,16 +251,9 @@ export async function nativeBdixSearch(opts: {
                 score: sc,
               });
             } else if (entry.isDir && node.depth < 2) {
-              const folderHint =
-                /movie|film|series|tv|anime|bangla|hindi|english|dual|4k|1080|720/i.test(
-                  entry.name
-                );
+              const folderHint = /movie|film|series|tv|anime|bangla|hindi|english|dual|4k|1080|720/i.test(entry.name);
               if (sc >= 40 || (node.depth === 0 && folderHint)) {
-                queue.push({
-                  url: entry.url,
-                  depth: node.depth + 1,
-                  label: `${node.label}/${entry.name}`.replace(/\/+/g, '/'),
-                });
+                queue.push({ url: entry.url, depth: node.depth + 1, label: `${node.label}/${entry.name}`.replace(/\/+/g, '/') });
               }
             }
           }
@@ -399,11 +364,7 @@ export async function nativeBestFreeStreamingDirectory(
   };
 }
 
-function extractStreamsFromHtml(
-  html: string,
-  pageUrl: string,
-  siteName: string
-): ExtractedStream[] {
+function extractStreamsFromHtml(html: string, pageUrl: string, siteName: string): ExtractedStream[] {
   const out: ExtractedStream[] = [];
   const seen = new Set<string>();
   const add = (url: string, kind: 'hls' | 'mp4' | 'embed', label: string, score: number) => {
@@ -451,7 +412,10 @@ export async function nativeExtractSite(
   }
 ): Promise<{ site: BestFreeStreamingSite; streams: ExtractedStream[] }> {
   const q = encodeURIComponent(opts.title);
-  const candidates = [`${site.base}/search?q=${q}`, `${site.base}/?s=${q}`];
+  const candidates = [
+    `${site.base}/search?q=${q}`,
+    `${site.base}/?s=${q}`,
+  ];
   const streams: ExtractedStream[] = [];
 
   for (const url of candidates) {
@@ -470,28 +434,10 @@ export async function nativeExtractSite(
 
 export async function nativeUnwrapUrl(url: string): Promise<ExtractedStream[]> {
   if (/\.(m3u8)(\?|#|$)/i.test(url)) {
-    return [
-      {
-        id: `direct-hls`,
-        provider: 'Direct',
-        label: 'Direct HLS stream',
-        url,
-        kind: 'hls',
-        score: 100,
-      },
-    ];
+    return [{ id: `direct-hls`, provider: 'Direct', label: 'Direct HLS stream', url, kind: 'hls', score: 100 }];
   }
   if (/\.(mp4|mkv|webm)(\?|#|$)/i.test(url)) {
-    return [
-      {
-        id: `direct-mp4`,
-        provider: 'Direct',
-        label: 'Direct video stream',
-        url,
-        kind: 'mp4',
-        score: 100,
-      },
-    ];
+    return [{ id: `direct-mp4`, provider: 'Direct', label: 'Direct video stream', url, kind: 'mp4', score: 100 }];
   }
   const res = await fetchWithTimeout(url, 9000);
   if (!res.ok) {
@@ -581,9 +527,7 @@ export async function nativeTorrentSearch(opts: {
   const seenHash = new Set<string>();
   const qParts = [opts.title];
   if (opts.type === 'series' && opts.season != null && opts.episode != null) {
-    qParts.push(
-      `S${String(opts.season).padStart(2, '0')}E${String(opts.episode).padStart(2, '0')}`
-    );
+    qParts.push(`S${String(opts.season).padStart(2, '0')}E${String(opts.episode).padStart(2, '0')}`);
   } else if (opts.type === 'anime' && opts.episode != null) {
     qParts.push(String(opts.episode).padStart(2, '0'));
   }
@@ -605,13 +549,7 @@ export async function nativeTorrentSearch(opts: {
               movies?: Array<{
                 id: number;
                 title_long: string;
-                torrents?: Array<{
-                  hash: string;
-                  quality: string;
-                  size: string;
-                  seeds: number;
-                  peers: number;
-                }>;
+                torrents?: Array<{ hash: string; quality: string; size: string; seeds: number; peers: number }>;
               }>;
             };
           };
@@ -695,15 +633,8 @@ export async function nativeTorrentSearch(opts: {
           const xml = await res.text();
           const items = xml.match(/<item>[\s\S]*?<\/item>/gi) || [];
           for (const block of items.slice(0, 12)) {
-            const title =
-              block
-                .match(/<title>(.*?)<\/title>/i)?.[1]
-                ?.replace(/<!\[CDATA\[|\]\]>/g, '')
-                .trim() || '';
-            const hash =
-              block
-                .match(/<nyaa:infoHash>([a-fA-F0-9]{40})<\/nyaa:infoHash>/i)?.[1]
-                ?.toLowerCase() || '';
+            const title = block.match(/<title>(.*?)<\/title>/i)?.[1]?.replace(/<!\[CDATA\[|\]\]>/g, '').trim() || '';
+            const hash = block.match(/<nyaa:infoHash>([a-fA-F0-9]{40})<\/nyaa:infoHash>/i)?.[1]?.toLowerCase() || '';
             const seeds = Number(block.match(/<nyaa:seeders>(\d+)<\/nyaa:seeders>/i)?.[1] || 0);
             const peers = Number(block.match(/<nyaa:leechers>(\d+)<\/nyaa:leechers>/i)?.[1] || 0);
             const sizeLabel = block.match(/<nyaa:size>(.*?)<\/nyaa:size>/i)?.[1]?.trim() || '—';
