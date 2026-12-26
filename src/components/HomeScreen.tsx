@@ -56,7 +56,8 @@ interface RowState {
 }
 
 export function HomeScreen() {
-  const { tmdbConfigured, openDetails, setActiveTab, pushOverlay, setQuickSearchOpen, addLog } = useApp();
+  const { tmdbConfigured, openDetails, setActiveTab, pushOverlay, setQuickSearchOpen, addLog } =
+    useApp();
   const [rows, setRows] = useState<Record<string, RowState>>({});
 
   const loadRow = useCallback(

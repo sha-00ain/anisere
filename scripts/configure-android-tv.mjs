@@ -303,5 +303,7 @@ public class MainActivity extends BridgeActivity {
 }
 `;
   fs.writeFileSync(activityPath, javaSource, 'utf8');
-  console.log('Updated MainActivity.java with smart Back gesture, custom icon & native ad-blocker.');
+  console.log(
+    'Updated MainActivity.java with smart Back gesture, custom icon & native ad-blocker.'
+  );
 }
