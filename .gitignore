@@ -21,3 +21,4 @@ key.properties
 
 # Project zips you receive
 *.zip
+node_modules/
