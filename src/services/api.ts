@@ -21,19 +21,29 @@ import type {
 } from '../types/models';
 import {
   apiUrl,
+  getEmbeddedTmdbKey,
   isBackendAvailable,
   markBackendOffline,
   markBackendOnline,
   parseJsonSafely,
   resolveProxyUrl,
 } from './apiBase';
+import {
+  nativeBdixBrowse,
+  nativeBdixSearch,
+  nativeBestFreeStreamingDirectory,
+  nativeExtractBatch,
+  nativeExtractSite,
+  nativeTorrentSearch,
+  nativeUnwrapUrl,
+} from './nativeEngines';
 
 const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p/w342';
 const TMDB_BACKDROP_BASE = 'https://image.tmdb.org/t/p/w780';
 
 export class MissingApiKeyError extends Error {
   constructor(service: string) {
-    super(`${service} API key is not configured on the server. Set TMDB_API_KEY in .env to enable movies and TMDB dramas.`);
+    super(`${service} API key is not configured for this build.`);
     this.name = 'MissingApiKeyError';
   }
 }
@@ -360,6 +370,22 @@ function directUpstreamUrl(apiPath: string): string | null {
   if (apiPath.startsWith('/api/tvmaze/')) {
     return `https://api.tvmaze.com/${apiPath.slice('/api/tvmaze/'.length)}`;
   }
+  if (apiPath.startsWith('/api/tmdb/')) {
+    const key = getEmbeddedTmdbKey();
+    if (!key) return null;
+    const rawSub = apiPath.slice('/api/tmdb/'.length);
+    const [subPath, qs] = rawSub.split('?');
+    const target = new URL(`https://api.themoviedb.org/3/${subPath}`);
+    if (qs) {
+      new URLSearchParams(qs).forEach((v, k) => {
+        if (k !== 'api_key') target.searchParams.set(k, v);
+      });
+    }
+    target.searchParams.set('api_key', key);
+    if (!target.searchParams.has('language')) target.searchParams.set('language', 'en-US');
+    if (!target.searchParams.has('include_adult')) target.searchParams.set('include_adult', 'false');
+    return target.toString();
+  }
   return null;
 }
 
@@ -436,12 +462,15 @@ async function fetchJson<T>(url: string): Promise<T> {
         if (direct) {
           return fetchJsonDirect<T>(direct);
         }
-        throw new Error('No AniSere backend server connected. Configure a server URL in Settings.');
+        if (url.startsWith('/api/tmdb/')) {
+          throw new MissingApiKeyError('TMDB');
+        }
+        throw new Error('Could not reach upstream data source.');
       }
       if (!res.ok) {
         throw new Error(`Request failed (${res.status})`);
       }
-      throw new Error('Server returned an unexpected response.');
+      throw new Error('Unexpected response received.');
     } catch (err) {
       if (err instanceof MissingApiKeyError) throw err;
       if (direct) {
@@ -457,7 +486,7 @@ async function fetchJson<T>(url: string): Promise<T> {
   if (url.startsWith('/api/tmdb/')) {
     throw new MissingApiKeyError('TMDB');
   }
-  throw new Error('No AniSere backend server connected. Configure a server URL in Settings.');
+  throw new Error('Could not reach upstream data source.');
 }
 
 async function firstSuccess<T>(attempts: Array<() => Promise<T>>): Promise<T> {
@@ -484,29 +513,30 @@ export async function fetchServerConfig(): Promise<{
   tmdbConfigured: boolean;
   backendAvailable: boolean;
 }> {
+  const embeddedTmdb = Boolean(getEmbeddedTmdbKey());
   if (!isBackendAvailable()) {
-    return { appVersion: '0.7.0+8', tmdbConfigured: false, backendAvailable: false };
+    return { appVersion: '0.7.0+8', tmdbConfigured: embeddedTmdb, backendAvailable: false };
   }
   try {
     const res = await fetch(apiUrl('/api/config'), { headers: { Accept: 'application/json' } });
     if (!res.ok) {
       markBackendOffline();
-      return { appVersion: '0.7.0+8', tmdbConfigured: false, backendAvailable: false };
+      return { appVersion: '0.7.0+8', tmdbConfigured: embeddedTmdb, backendAvailable: false };
     }
     const parsed = await parseJsonSafely<{ appVersion: string; tmdbConfigured: boolean }>(res);
     if (!parsed.ok || typeof parsed.data?.appVersion !== 'string') {
       markBackendOffline();
-      return { appVersion: '0.7.0+8', tmdbConfigured: false, backendAvailable: false };
+      return { appVersion: '0.7.0+8', tmdbConfigured: embeddedTmdb, backendAvailable: false };
     }
     markBackendOnline();
     return {
       appVersion: parsed.data.appVersion,
-      tmdbConfigured: Boolean(parsed.data.tmdbConfigured),
+      tmdbConfigured: Boolean(parsed.data.tmdbConfigured) || embeddedTmdb,
       backendAvailable: true,
     };
   } catch {
     markBackendOffline();
-    return { appVersion: '0.7.0+8', tmdbConfigured: false, backendAvailable: false };
+    return { appVersion: '0.7.0+8', tmdbConfigured: embeddedTmdb, backendAvailable: false };
   }
 }
 
@@ -763,50 +793,62 @@ export const BdixApi = {
     season?: number;
     episode?: number;
   }): Promise<{ matches: BdixMatch[]; searchedServers: number }> {
-    if (!isBackendAvailable()) {
-      throw new Error('BDIX deep scanning needs an AniSere server URL configured in Settings.');
+    if (isBackendAvailable()) {
+      try {
+        const res = await fetch(apiUrl('/api/bdix/search'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            servers: opts.servers.map((s) => ({
+              name: s.name,
+              baseUrl: s.baseUrl,
+              paths: s.paths,
+              kind: s.kind,
+              username: s.username,
+              password: s.password,
+            })),
+            title: opts.title,
+            altTitles: opts.altTitles ?? [],
+            year: opts.year,
+            type: opts.type,
+            season: opts.season,
+            episode: opts.episode,
+          }),
+        });
+        const parsed = await parseJsonSafely<{ matches: BdixMatch[]; searchedServers: number }>(res);
+        if (res.ok && parsed.ok) {
+          return parsed.data;
+        }
+        if (!parsed.ok && parsed.isHtml) {
+          markBackendOffline();
+        }
+      } catch {
+        // Fall through to built-in native crawler
+      }
     }
-    const res = await fetch(apiUrl('/api/bdix/search'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        servers: opts.servers.map((s) => ({
-          name: s.name,
-          baseUrl: s.baseUrl,
-          paths: s.paths,
-          kind: s.kind,
-          username: s.username,
-          password: s.password,
-        })),
-        title: opts.title,
-        altTitles: opts.altTitles ?? [],
-        year: opts.year,
-        type: opts.type,
-        season: opts.season,
-        episode: opts.episode,
-      }),
-    });
-    const parsed = await parseJsonSafely<{ matches: BdixMatch[]; searchedServers: number }>(res);
-    if (!res.ok || !parsed.ok) {
-      throw new Error('Could not search BDIX servers.');
-    }
-    return parsed.data;
+    return nativeBdixSearch(opts);
   },
 
   async browse(url: string): Promise<{ url: string; entries: BdixDirEntry[] }> {
-    if (!isBackendAvailable()) {
-      throw new Error('BDIX browsing needs an AniSere server URL configured in Settings.');
+    if (isBackendAvailable()) {
+      try {
+        const res = await fetch(apiUrl('/api/bdix/browse'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+        const parsed = await parseJsonSafely<{ url?: string; entries?: BdixDirEntry[]; error?: string }>(res);
+        if (res.ok && parsed.ok) {
+          return { url: parsed.data.url || url, entries: parsed.data.entries || [] };
+        }
+        if (!parsed.ok && parsed.isHtml) {
+          markBackendOffline();
+        }
+      } catch {
+        // Fall through to built-in native browser
+      }
     }
-    const res = await fetch(apiUrl('/api/bdix/browse'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
-    });
-    const parsed = await parseJsonSafely<{ url?: string; entries?: BdixDirEntry[]; error?: string }>(res);
-    if (!res.ok || !parsed.ok) {
-      throw new Error((parsed.ok ? parsed.data.error : undefined) || 'Could not browse directory.');
-    }
-    return { url: parsed.data.url || url, entries: parsed.data.entries || [] };
+    return nativeBdixBrowse(url);
   },
 
   streamProxyUrl(rawUrl: string, referer?: string): string {
@@ -821,17 +863,23 @@ export const ExtractorApi = {
     type: MediaType,
     refresh = false
   ): Promise<BestFreeStreamingDirectory> {
-    if (!isBackendAvailable()) {
-      throw new Error('Site extraction needs an AniSere server URL configured in Settings.');
+    if (isBackendAvailable()) {
+      try {
+        const qs = new URLSearchParams({ type });
+        if (refresh) qs.set('refresh', '1');
+        const res = await fetch(apiUrl(`/api/sources/bestfreestreaming?${qs.toString()}`));
+        const parsed = await parseJsonSafely<BestFreeStreamingDirectory>(res);
+        if (res.ok && parsed.ok) {
+          return parsed.data;
+        }
+        if (!parsed.ok && parsed.isHtml) {
+          markBackendOffline();
+        }
+      } catch {
+        // Fall through to built-in directory fetcher
+      }
     }
-    const qs = new URLSearchParams({ type });
-    if (refresh) qs.set('refresh', '1');
-    const res = await fetch(apiUrl(`/api/sources/bestfreestreaming?${qs.toString()}`));
-    const parsed = await parseJsonSafely<BestFreeStreamingDirectory>(res);
-    if (!res.ok || !parsed.ok) {
-      throw new Error('Could not load BestFreeStreaming.org directory.');
-    }
-    return parsed.data;
+    return nativeBestFreeStreamingDirectory(type, refresh);
   },
 
   async extractSite(
@@ -847,23 +895,29 @@ export const ExtractorApi = {
       episode?: number;
     }
   ): Promise<{ site: BestFreeStreamingSite; streams: ExtractedStream[] }> {
-    if (!isBackendAvailable()) {
-      return { site, streams: [] };
+    if (isBackendAvailable()) {
+      try {
+        const res = await fetch(apiUrl('/api/sources/extract-site'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            siteUrl: site.url,
+            siteName: site.name,
+            ...opts,
+          }),
+        });
+        const parsed = await parseJsonSafely<{ site: BestFreeStreamingSite; streams: ExtractedStream[] }>(res);
+        if (res.ok && parsed.ok) {
+          return parsed.data;
+        }
+        if (!parsed.ok && parsed.isHtml) {
+          markBackendOffline();
+        }
+      } catch {
+        // Fall through to built-in extractor
+      }
     }
-    const res = await fetch(apiUrl('/api/sources/extract-site'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        siteUrl: site.url,
-        siteName: site.name,
-        ...opts,
-      }),
-    });
-    const parsed = await parseJsonSafely<{ site: BestFreeStreamingSite; streams: ExtractedStream[] }>(res);
-    if (!res.ok || !parsed.ok) {
-      return { site, streams: [] };
-    }
-    return parsed.data;
+    return nativeExtractSite(site, opts);
   },
 
   async extract(opts: {
@@ -882,35 +936,47 @@ export const ExtractorApi = {
     refresh?: boolean;
     siteIds?: string[];
   }): Promise<ScrapeResponse> {
-    if (!isBackendAvailable()) {
-      throw new Error('Site extraction needs an AniSere server URL configured in Settings.');
+    if (isBackendAvailable()) {
+      try {
+        const res = await fetch(apiUrl('/api/sources/extract'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(opts),
+        });
+        const parsed = await parseJsonSafely<ScrapeResponse>(res);
+        if (res.ok && parsed.ok) {
+          return parsed.data;
+        }
+        if (!parsed.ok && parsed.isHtml) {
+          markBackendOffline();
+        }
+      } catch {
+        // Fall through to built-in extractor
+      }
     }
-    const res = await fetch(apiUrl('/api/sources/extract'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(opts),
-    });
-    const parsed = await parseJsonSafely<ScrapeResponse>(res);
-    if (!res.ok || !parsed.ok) {
-      throw new Error('Could not extract streams for this title.');
-    }
-    return parsed.data;
+    return nativeExtractBatch(opts);
   },
 
   async unwrap(url: string): Promise<ExtractedStream[]> {
-    if (!isBackendAvailable()) {
-      throw new Error('Link extraction needs an AniSere server URL configured in Settings.');
+    if (isBackendAvailable()) {
+      try {
+        const res = await fetch(apiUrl('/api/sources/unwrap'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+        const parsed = await parseJsonSafely<{ streams?: ExtractedStream[]; error?: string }>(res);
+        if (res.ok && parsed.ok) {
+          return parsed.data.streams || [];
+        }
+        if (!parsed.ok && parsed.isHtml) {
+          markBackendOffline();
+        }
+      } catch {
+        // Fall through to built-in unwrapper
+      }
     }
-    const res = await fetch(apiUrl('/api/sources/unwrap'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
-    });
-    const parsed = await parseJsonSafely<{ streams?: ExtractedStream[]; error?: string }>(res);
-    if (!res.ok || !parsed.ok) {
-      throw new Error((parsed.ok ? parsed.data.error : undefined) || 'Could not extract media from that link.');
-    }
-    return parsed.data.streams || [];
+    return nativeUnwrapUrl(url);
   },
 
   liveProxyUrl(rawUrl: string, referer?: string): string {
@@ -930,64 +996,24 @@ export const TorrentApi = {
     episode?: number;
   }): Promise<TorrentSearchResult[]> {
     if (isBackendAvailable()) {
-      const res = await fetch(apiUrl('/api/torrent/search'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(opts),
-      });
-      const parsed = await parseJsonSafely<{ results?: TorrentSearchResult[] }>(res);
-      if (parsed.ok && res.ok) {
-        return parsed.data.results || [];
-      }
-      if (parsed.ok && !res.ok) {
-        throw new Error('Could not search torrent indexes.');
-      }
-      if (!parsed.ok && parsed.isHtml) {
-        markBackendOffline();
-      }
-    }
-
-    // Standalone fallback: query public CORS-friendly YTS API for movies
-    if (opts.type === 'movie') {
       try {
-        const res = await fetch(
-          `https://yts.mx/api/v2/list_movies.json?query_term=${encodeURIComponent(opts.title)}&limit=10`
-        );
-        const parsed = await parseJsonSafely<{
-          data?: {
-            movies?: Array<{
-              id: number;
-              title_long: string;
-              torrents?: Array<{ hash: string; quality: string; size: string; seeds: number; peers: number }>;
-            }>;
-          };
-        }>(res);
-        if (parsed.ok) {
-          const out: TorrentSearchResult[] = [];
-          for (const mv of parsed.data.data?.movies ?? []) {
-            for (const t of mv.torrents ?? []) {
-              const magnet = `magnet:?xt=urn:btih:${t.hash}&dn=${encodeURIComponent(mv.title_long)}`;
-              out.push({
-                id: `yts-${mv.id}-${t.hash}`,
-                source: 'YTS',
-                title: `${mv.title_long} [${t.quality}]`,
-                infoHash: t.hash.toLowerCase(),
-                magnet,
-                quality: t.quality,
-                sizeLabel: t.size,
-                seeds: t.seeds || 0,
-                peers: t.peers || 0,
-                score: t.seeds || 0,
-              });
-            }
-          }
-          if (out.length > 0) return out;
+        const res = await fetch(apiUrl('/api/torrent/search'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(opts),
+        });
+        const parsed = await parseJsonSafely<{ results?: TorrentSearchResult[] }>(res);
+        if (parsed.ok && res.ok) {
+          return parsed.data.results || [];
+        }
+        if (!parsed.ok && parsed.isHtml) {
+          markBackendOffline();
         }
       } catch {
-        // fall through
+        // Fall through to built-in multi-index search
       }
     }
-    throw new Error('Torrent streaming needs an AniSere server URL configured in Settings.');
+    return nativeTorrentSearch(opts);
   },
 
   streamUrl(magnet: string, opts?: { season?: number; episode?: number; fileIndex?: number }): string {

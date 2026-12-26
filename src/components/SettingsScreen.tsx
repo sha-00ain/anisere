@@ -10,7 +10,6 @@ import {
   Layers,
   LifeBuoy,
   MessageSquarePlus,
-  Server,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getCurrentAusLinks, openSafeExternalUrl } from '../services/ausLinks';
@@ -21,9 +20,6 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const {
     appVersion,
     tmdbConfigured,
-    backendAvailable,
-    serverUrl,
-    updateServerUrl,
     clearBdixCaches,
     logs,
     clearLogs,
@@ -32,28 +28,12 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
   } = useApp();
   const [showFeedback, setShowFeedback] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
-  const [serverDraft, setServerDraft] = useState(serverUrl);
-  const [savingServer, setSavingServer] = useState(false);
 
   const openAusLink = (which: 'get_in_touch_url' | 'support_url') => {
     const links = getCurrentAusLinks();
     const ok = openSafeExternalUrl(links[which]);
     if (!ok) {
       showToast('Could not open external link.');
-    }
-  };
-
-  const handleSaveServerUrl = async () => {
-    const trimmed = serverDraft.trim();
-    if (trimmed && !/^https?:\/\//i.test(trimmed)) {
-      showToast('Server URL must start with http:// or https://');
-      return;
-    }
-    setSavingServer(true);
-    try {
-      await updateServerUrl(trimmed);
-    } finally {
-      setSavingServer(false);
     }
   };
 
@@ -100,47 +80,14 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           </div>
         </div>
 
-        <div className="py-4">
-          <div className="flex items-start gap-4">
-            <Server className="mt-0.5 h-5 w-5 shrink-0 text-[#9AA4B2]" />
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-[#F4F5F7]">Backend server URL (optional)</div>
-              <div className="text-xs text-[#9AA4B2]">
-                {backendAvailable
-                  ? 'Connected — TMDB, BDIX proxy, site extraction & torrent streaming enabled.'
-                  : 'Standalone mode — Anime, TV series & Live TV work directly. Add a hosted AniSere server URL to enable Movies, BDIX proxy & extraction.'}
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                <input
-                  type="url"
-                  value={serverDraft}
-                  onChange={(e) => setServerDraft(e.target.value)}
-                  placeholder="https://your-anisere-server.example.com"
-                  className="min-w-[200px] flex-1 rounded-lg border border-[#2A3342] bg-[#141821] px-3 py-1.5 text-xs text-[#F4F5F7] placeholder:text-[#9AA4B2]/70 focus:border-[#E5484D] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  disabled={savingServer}
-                  onClick={() => void handleSaveServerUrl()}
-                  className="rounded-lg border border-[#2A3342] bg-[#1C2330] px-3 py-1.5 text-xs font-semibold text-[#F4F5F7] hover:bg-[#2A3342] disabled:opacity-50"
-                >
-                  {savingServer ? 'Checking…' : 'Save'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div className="flex items-center gap-4 py-4">
           <KeyRound className="h-5 w-5 shrink-0 text-[#9AA4B2]" />
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-[#F4F5F7]">TMDB API key</div>
+            <div className="text-sm font-semibold text-[#F4F5F7]">TMDB catalog</div>
             <div className="text-xs text-[#9AA4B2]">
               {tmdbConfigured
-                ? 'Configured via server environment variable (TMDB_API_KEY)'
-                : backendAvailable
-                  ? 'Not set on server — set TMDB_API_KEY in .env to enable movies and regional dramas'
-                  : 'Requires a connected AniSere server with TMDB_API_KEY configured'}
+                ? 'Active — movies, series episodes & regional dramas enabled'
+                : 'Not included in this preview build (bundled automatically from GitHub Secrets on release builds)'}
             </div>
           </div>
         </div>
@@ -270,4 +217,3 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
     </div>
   );
 }
-

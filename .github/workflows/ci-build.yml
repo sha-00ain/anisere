@@ -48,6 +48,9 @@ jobs:
         run: npm run lint
 
       - name: Build web app
+        env:
+          VITE_TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: npm run build
 
       - name: Upload web dist artifact
@@ -93,6 +96,9 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build web bundle
+        env:
+          VITE_TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: npm run build
 
       - name: Install Capacitor CLI & Android runtime
@@ -176,6 +182,9 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build web frontend & compact server bundle
+        env:
+          VITE_TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         shell: bash
         run: |
           npm run build
@@ -191,8 +200,71 @@ jobs:
           npx tauri icon src-tauri/icons/icon.png
 
       - name: Build lightweight Tauri v2 app (${{ matrix.label }})
+        env:
+          VITE_TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         shell: bash
         run: npx tauri build --bundles ${{ matrix.bundle }}
+
+      - name: Package Windows Portable build
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $portableDir = "AniSere-Windows-Portable"
+          if (Test-Path $portableDir) { Remove-Item -Recurse -Force $portableDir }
+          New-Item -ItemType Directory -Path $portableDir | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $portableDir "dist-server") | Out-Null
+
+          $exePath = "src-tauri/target/release/anisere.exe"
+          if (-not (Test-Path $exePath)) {
+            $found = Get-ChildItem -Path "src-tauri/target/release" -Filter "*.exe" -File | Select-Object -First 1
+            if ($null -eq $found) { throw "Could not find compiled Tauri executable in src-tauri/target/release" }
+            $exePath = $found.FullName
+          }
+          Copy-Item -Path $exePath -Destination (Join-Path $portableDir "AniSere.exe") -Force
+
+          Get-ChildItem -Path "src-tauri/target/release" -Filter "*.dll" -File -ErrorAction SilentlyContinue | ForEach-Object {
+            Copy-Item -Path $_.FullName -Destination $portableDir -Force
+          }
+
+          Copy-Item -Path "dist" -Destination (Join-Path $portableDir "dist") -Recurse -Force
+          Copy-Item -Path "dist-server/server.mjs" -Destination (Join-Path $portableDir "dist-server/server.mjs") -Force
+
+          @"
+          AniSere Portable (Windows)
+          ==========================
+          1. Extract this entire folder anywhere you like.
+          2. Double-click AniSere.exe to run (no installation needed).
+          3. Keep the dist and dist-server folders next to AniSere.exe.
+          "@ | Set-Content -Path (Join-Path $portableDir "README.txt") -Encoding UTF8
+
+          if (Test-Path "AniSere-Windows-Portable.zip") { Remove-Item -Force "AniSere-Windows-Portable.zip" }
+          Compress-Archive -Path $portableDir -DestinationPath "AniSere-Windows-Portable.zip" -CompressionLevel Optimal
+          Get-Item "AniSere-Windows-Portable.zip" | Select-Object Name, Length
+
+      - name: Upload Windows Portable Artifact
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: AniSere-Windows-Portable
+          path: AniSere-Windows-Portable.zip
+
+      - name: Package macOS Portable (.app.zip)
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: |
+          if [ -d "src-tauri/target/release/bundle/macos/AniSere.app" ]; then
+            cd src-tauri/target/release/bundle/macos
+            zip -r "$GITHUB_WORKSPACE/AniSere-macOS-Portable.zip" AniSere.app
+          fi
+
+      - name: Upload macOS Portable Artifact
+        if: matrix.os == 'macos-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: AniSere-macOS-Portable
+          path: AniSere-macOS-Portable.zip
+          if-no-files-found: ignore
 
       - name: Upload ${{ matrix.label }} Lightweight Desktop Artifact
         uses: actions/upload-artifact@v4

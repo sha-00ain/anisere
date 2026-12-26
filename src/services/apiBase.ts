@@ -1,5 +1,3 @@
-const SERVER_URL_KEY = 'anisere_server_url_v1';
-
 export type BackendState = 'unknown' | 'online' | 'offline';
 
 let backendState: BackendState = 'unknown';
@@ -10,39 +8,37 @@ export function isCapacitorNative(): boolean {
   return Boolean(cap?.isNativePlatform?.());
 }
 
-export function getCustomServerUrl(): string {
+export function isTauriNative(): boolean {
+  if (typeof window === 'undefined') return false;
+  const w = window as unknown as { __TAURI_INTERNALS__?: unknown; __TAURI__?: unknown };
+  return (
+    Boolean(w.__TAURI_INTERNALS__ || w.__TAURI__) ||
+    window.location.hostname === 'tauri.localhost' ||
+    window.location.protocol === 'tauri:'
+  );
+}
+
+/**
+ * Reads the TMDB API key injected at build time from GitHub Secrets (`VITE_TMDB_API_KEY`).
+ * Never hardcoded in source code.
+ */
+export function getEmbeddedTmdbKey(): string {
   try {
-    const raw = window.localStorage.getItem(SERVER_URL_KEY) || '';
-    return raw.trim().replace(/\/+$/, '');
+    const key = (import.meta.env.VITE_TMDB_API_KEY as string | undefined) || '';
+    return key.trim();
   } catch {
     return '';
   }
 }
 
-export function setCustomServerUrl(url: string): void {
-  const cleaned = url.trim().replace(/\/+$/, '');
-  try {
-    if (cleaned) {
-      window.localStorage.setItem(SERVER_URL_KEY, cleaned);
-    } else {
-      window.localStorage.removeItem(SERVER_URL_KEY);
-    }
-  } catch {
-    // ignore storage errors
-  }
-  backendState = 'unknown';
-}
-
 export function apiUrl(path: string): string {
-  const base = getCustomServerUrl();
-  if (!base) return path;
-  return `${base}${path.startsWith('/') ? path : `/${path}`}`;
+  return path.startsWith('/') ? path : `/${path}`;
 }
 
 export function getBackendState(): BackendState {
   if (backendState !== 'unknown') return backendState;
-  // On Capacitor APK without a custom server URL, there is no local Express backend.
-  if (isCapacitorNative() && !getCustomServerUrl()) {
+  // On Capacitor APK there is no local Express server; use built-in native engines directly.
+  if (isCapacitorNative()) {
     backendState = 'offline';
   }
   return backendState;
@@ -60,13 +56,9 @@ export function markBackendOffline(): void {
   backendState = 'offline';
 }
 
-export function resetBackendState(): void {
-  backendState = 'unknown';
-}
-
 /**
- * Resolves a proxy route if a backend server is reachable, otherwise returns
- * the raw direct stream URL so Android APK / static builds play natively.
+ * Resolves a proxy route if the local built-in server is running, otherwise returns
+ * the raw stream URL directly so Android/TV/Desktop plays natively.
  */
 export function resolveProxyUrl(proxyPath: string, rawUrl: string): string {
   if (!isBackendAvailable()) {
@@ -76,7 +68,7 @@ export function resolveProxyUrl(proxyPath: string, rawUrl: string): string {
 }
 
 /**
- * Checks whether a Response looks like JSON (and not an SPA HTML fallback page).
+ * Safely checks whether a Response is JSON (not an SPA HTML fallback page).
  */
 export async function parseJsonSafely<T>(res: Response): Promise<{ ok: true; data: T } | { ok: false; isHtml: boolean }> {
   const ct = (res.headers.get('content-type') || '').toLowerCase();
@@ -96,9 +88,4 @@ export async function parseJsonSafely<T>(res: Response): Promise<{ ok: true; dat
   } catch {
     return { ok: false, isHtml: false };
   }
-}
-
-export function isHtmlLikeResponse(res: Response): boolean {
-  const ct = (res.headers.get('content-type') || '').toLowerCase();
-  return ct.includes('text/html');
 }

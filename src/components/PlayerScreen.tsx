@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { TorrentApi } from '../services/api';
+import { setInAppPopupShield } from '../services/adGuard';
 import { apiUrl, isBackendAvailable, resolveProxyUrl } from '../services/apiBase';
 import type { MediaModel } from '../types/media';
 import type { PlaybackRequest, TorrentLiveInfo } from '../types/models';
@@ -69,6 +70,11 @@ export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
   const [playerLogs, setPlayerLogs] = useState<string[]>([]);
   const [adGuard, setAdGuard] = useState(true);
   const [torrentLive, setTorrentLive] = useState<TorrentLiveInfo | null>(null);
+
+  useEffect(() => {
+    setInAppPopupShield(adGuard);
+    return () => setInAppPopupShield(false);
+  }, [adGuard]);
 
   const [audioTracks, setAudioTracks] = useState<TrackItem[]>([]);
   const [activeAudio, setActiveAudio] = useState<number>(-1);
@@ -565,17 +571,12 @@ export function PlayerScreen({ source, onBack }: PlayerScreenProps) {
       <div className="relative flex flex-1 items-center justify-center bg-black">
         {source.isEmbed ? (
           <iframe
-            key={`${source.url}-${adGuard}`}
+            key={`${source.url}-${reloadNonce}`}
             src={source.url}
             title={source.title}
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
             allowFullScreen
-            referrerPolicy="no-referrer"
-            sandbox={
-              adGuard
-                ? 'allow-scripts allow-same-origin allow-presentation allow-forms'
-                : undefined
-            }
+            referrerPolicy="origin"
             className="h-full min-h-[70vh] w-full border-0"
           />
         ) : (

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, DownloadCloud, Pause, Play, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { TorrentApi } from '../services/api';
+import { isBackendAvailable } from '../services/apiBase';
 import { formatBytes, formatSpeed } from '../utils/format';
 import { AddTorrentModal } from './modals/AddTorrentModal';
 
@@ -75,6 +76,16 @@ export function TorrentsScreen() {
                     <button
                       type="button"
                       onClick={() => {
+                        if (!isBackendAvailable()) {
+                          const a = document.createElement('a');
+                          a.href = t.sourceInput;
+                          a.style.display = 'none';
+                          document.body.appendChild(a);
+                          a.click();
+                          document.body.removeChild(a);
+                          showToast('Opening magnet link in your torrent/player app...');
+                          return;
+                        }
                         openDirectPlayer({
                           url: TorrentApi.streamUrl(t.sourceInput),
                           title: t.name,

@@ -8,6 +8,8 @@ import { NetworkPoster } from './NetworkPoster';
 export function LiveTvScreen() {
   const {
     liveSelectedSource,
+    liveCategory,
+    setLiveCategory,
     liveStates,
     liveFavorites,
     liveRecents,
@@ -18,7 +20,6 @@ export function LiveTvScreen() {
     openDirectPlayer,
   } = useApp();
 
-  const [category, setCategory] = useState('All');
   const [query, setQuery] = useState('');
 
   const currentDef = useMemo(
@@ -57,7 +58,7 @@ export function LiveTvScreen() {
     ];
   }, [current.channels, currentDef, liveFavorites.length, liveRecents.length]);
 
-  const activeCategory = categories.includes(category) ? category : 'All';
+  const activeCategory = categories.includes(liveCategory) ? liveCategory : 'All';
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -117,7 +118,7 @@ export function LiveTvScreen() {
               key={src.id}
               type="button"
               onClick={() => {
-                setCategory('All');
+                setLiveCategory('All');
                 selectLiveSource(src.id);
               }}
               className={`inline-flex whitespace-nowrap shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold tabular-nums transition-colors ${
@@ -139,7 +140,7 @@ export function LiveTvScreen() {
           <button
             key={cat}
             type="button"
-            onClick={() => setCategory(cat)}
+            onClick={() => setLiveCategory(cat)}
             className={`whitespace-nowrap shrink-0 rounded-xl border px-3 py-1 text-xs font-semibold transition-colors ${
               activeCategory === cat
                 ? 'border-[#E5484D] bg-[#E5484D]/20 text-[#F4F5F7]'

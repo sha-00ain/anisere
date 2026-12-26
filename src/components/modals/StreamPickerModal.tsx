@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link2, Play, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { apiUrl, isBackendAvailable, parseJsonSafely, resolveProxyUrl } from '../../services/apiBase';
+import { BdixApi, ExtractorApi } from '../../services/api';
 import type { MediaModel } from '../../types/media';
 
 interface StreamPickerModalProps {
@@ -169,45 +169,27 @@ export function StreamPickerModal({ media, onClose }: StreamPickerModalProps) {
                 }
                 try {
                   setError(null);
-                  if (!isBackendAvailable()) {
-                    setError('Link extraction needs an AniSere server URL configured in Settings.');
+                  const streams = await ExtractorApi.unwrap(trimmed);
+                  if (streams.length === 0) {
+                    setError('No playable video found inside that page.');
                     return;
                   }
-                  const res = await fetch(apiUrl('/api/sources/unwrap'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ url: trimmed }),
-                  });
-                  const parsed = await parseJsonSafely<{
-                    streams?: Array<{ url: string; label: string; kind: 'hls' | 'mp4' | 'embed'; referer?: string }>;
-                    error?: string;
-                  }>(res);
-                  if (!res.ok || !parsed.ok || !parsed.data.streams || parsed.data.streams.length === 0) {
-                    setError((parsed.ok ? parsed.data.error : undefined) || 'No playable video found inside that page.');
-                    return;
-                  }
-                  const best = parsed.data.streams[0];
+                  const best = streams[0];
                   onClose();
                   openDirectPlayer({
                     url:
                       best.kind === 'hls'
-                        ? resolveProxyUrl(
-                            `/api/live/proxy?${new URLSearchParams({ url: best.url, ...(best.referer ? { referer: best.referer } : {}) }).toString()}`,
-                            best.url
-                          )
+                        ? ExtractorApi.liveProxyUrl(best.url, best.referer)
                         : best.kind === 'mp4'
-                          ? resolveProxyUrl(
-                              `/api/bdix/stream?${new URLSearchParams({ url: best.url, ...(best.referer ? { referer: best.referer } : {}) }).toString()}`,
-                              best.url
-                            )
+                          ? BdixApi.streamProxyUrl(best.url, best.referer)
                           : best.url,
                     title: best.label || title.trim() || media.title,
                     isEmbed: best.kind === 'embed',
                     media,
                   });
                   showToast(`Extracted ${best.kind.toUpperCase()} stream!`);
-                } catch {
-                  setError('Could not scrape media from that link.');
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Could not scrape media from that link.');
                 }
               }}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFB547]/50 bg-[#FFB547]/15 px-3.5 py-2 text-xs font-bold text-[#FFB547] hover:bg-[#FFB547]/25"

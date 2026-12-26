@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { apiUrl, isBackendAvailable, parseJsonSafely } from '../../services/apiBase';
+import { nativeBdixInspect, nativeBdixProbe } from '../../services/nativeEngines';
 import type { BdixCatalogEntry, BdixProbeResult, BdixServer } from '../../types/models';
 import { expandCidr, normalizeBaseUrl } from '../../utils/format';
 
@@ -256,7 +257,9 @@ export function CatalogScanModal({ onClose }: { onClose: () => void }) {
     setProbing((prev) => ({ ...prev, [norm]: true }));
     try {
       if (!isBackendAvailable()) {
-        throw new Error('Server URL not configured');
+        const res = await nativeBdixProbe(norm);
+        setProbeMap((prev) => ({ ...prev, [norm]: res }));
+        return;
       }
       const res = await fetch(apiUrl('/api/bdix/probe'), {
         method: 'POST',
@@ -490,7 +493,8 @@ export function ScanRangeModal({ onClose }: { onClose: () => void }) {
           batch.map(async (url) => {
             try {
               if (!isBackendAvailable()) {
-                throw new Error('Server URL not configured');
+                const probe = await nativeBdixProbe(url);
+                return { url, result: probe };
               }
               const res = await fetch(apiUrl('/api/bdix/probe'), {
                 method: 'POST',
@@ -766,7 +770,26 @@ export function InspectServerModal({
     setResult(null);
     try {
       if (!isBackendAvailable()) {
-        setError('Server inspection needs an AniSere server URL configured in Settings.');
+        const started = Date.now();
+        const info = await nativeBdixInspect(normalized);
+        const linksFound = info.sampleEntries.length;
+        const summary = info.reachable
+          ? info.kind === 'mediaServer'
+            ? `Detected ${info.title || 'Jellyfin/Emby media server'} directly from this device.`
+            : linksFound > 0
+              ? `Found ${linksFound} entries${info.title ? ` (${info.title})` : ''}${info.serverHeader ? ` · ${info.serverHeader}` : ''}.`
+              : `Server responded${info.title ? ` with "${info.title}"` : ''}.`
+          : info.error || 'Server did not respond with a reachable status.';
+        setResult({
+          url: normalized,
+          reachable: info.reachable,
+          latencyMs: Date.now() - started,
+          kind: info.kind,
+          summary,
+          statusCode: info.statusCode,
+          linksFound,
+          error: info.error,
+        });
         return;
       }
       const res = await fetch(apiUrl('/api/bdix/inspect'), {

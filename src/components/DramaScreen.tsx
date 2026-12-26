@@ -43,7 +43,7 @@ export function DramaScreen() {
     } catch (err) {
       const msg =
         err instanceof MissingApiKeyError
-          ? 'Set TMDB_API_KEY on the server to load regional dramas.'
+          ? 'TMDB key not included in this build. Rebuild via GitHub Actions with TMDB_API_KEY secret.'
           : err instanceof Error
             ? err.message
             : 'Failed to load dramas.';

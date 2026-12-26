@@ -1,14 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { fetchServerConfig, clearApiCache } from '../services/api';
+import { fetchServerConfig } from '../services/api';
 import {
   apiUrl,
-  getCustomServerUrl,
   isBackendAvailable,
   markBackendOffline,
   parseJsonSafely,
   resolveProxyUrl,
-  setCustomServerUrl,
 } from '../services/apiBase';
+import { nativeBdixProbe } from '../services/nativeEngines';
 import { deduplicateChannels, parseLiveJson, parseM3u } from '../services/liveTvParser';
 import { OfflineStore } from '../services/offlineStore';
 import { Storage } from '../services/storage';
@@ -45,12 +44,13 @@ interface AppContextValue {
   appVersion: string;
   tmdbConfigured: boolean;
   backendAvailable: boolean;
-  serverUrl: string;
-  updateServerUrl: (url: string) => Promise<void>;
 
   // Navigation
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
+  navigateBack: () => boolean;
+  quickSearchOpen: boolean;
+  setQuickSearchOpen: (open: boolean) => void;
   overlayStack: OverlayRoute[];
   pushOverlay: (route: OverlayRoute) => void;
   popOverlay: () => void;
@@ -91,6 +91,8 @@ interface AppContextValue {
 
   // Live TV
   liveSelectedSource: string;
+  liveCategory: string;
+  setLiveCategory: (cat: string) => void;
   liveStates: Record<string, LiveSourceState>;
   liveFavorites: string[];
   liveRecents: string[];
@@ -137,9 +139,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [appVersion, setAppVersion] = useState('0.7.0+8');
   const [tmdbConfigured, setTmdbConfigured] = useState(false);
   const [backendAvailable, setBackendAvailable] = useState<boolean>(() => isBackendAvailable());
-  const [serverUrl, setServerUrlState] = useState<string>(() => getCustomServerUrl());
 
   const [activeTab, setActiveTabState] = useState<ActiveTab>('home');
+  const [tabHistory, setTabHistory] = useState<ActiveTab[]>([]);
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [overlayStack, setOverlayStack] = useState<OverlayRoute[]>([]);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -154,6 +157,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [bdixLastChecked, setBdixLastChecked] = useState<number | null>(null);
 
   const [liveSelectedSource, setLiveSelectedSource] = useState<string>(() => Storage.loadLiveSource());
+  const [liveCategory, setLiveCategory] = useState<string>('All');
   const [liveStates, setLiveStates] = useState<Record<string, LiveSourceState>>({});
   const [liveFavorites, setLiveFavorites] = useState<string[]>(() => Storage.loadLiveFavorites());
   const [liveRecents, setLiveRecents] = useState<string[]>(() => Storage.loadLiveRecents());
@@ -196,27 +200,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }, 2800);
   }, []);
 
-  const updateServerUrl = useCallback(
-    async (nextUrl: string) => {
-      const cleaned = nextUrl.trim().replace(/\/+$/, '');
-      setCustomServerUrl(cleaned);
-      setServerUrlState(cleaned);
-      clearApiCache();
-      const cfg = await fetchServerConfig();
-      setAppVersion(cfg.appVersion);
-      setTmdbConfigured(cfg.tmdbConfigured);
-      setBackendAvailable(cfg.backendAvailable);
-      if (cleaned && cfg.backendAvailable) {
-        showToast('Connected to AniSere server.');
-      } else if (cleaned) {
-        showToast('Could not reach that server URL.');
-      } else {
-        showToast('Using standalone mode.');
-      }
-    },
-    [showToast]
-  );
-
   useEffect(() => {
     fetchServerConfig().then((cfg) => {
       setAppVersion(cfg.appVersion);
@@ -225,10 +208,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const setActiveTab = useCallback((tab: ActiveTab) => {
-    setOverlayStack([]);
-    setActiveTabState(tab);
-  }, []);
+  const setActiveTab = useCallback(
+    (tab: ActiveTab) => {
+      setOverlayStack([]);
+      setQuickSearchOpen(false);
+      setActiveTabState((current) => {
+        if (current !== tab) {
+          setTabHistory((prev) => [...prev.slice(-14), current]);
+        }
+        return tab;
+      });
+    },
+    []
+  );
 
   const pushOverlay = useCallback((route: OverlayRoute) => {
     setOverlayStack((prev) => [...prev, route]);
@@ -240,6 +232,43 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const clearOverlays = useCallback(() => {
     setOverlayStack([]);
+  }, []);
+
+  const navigateBack = useCallback((): boolean => {
+    if (quickSearchOpen) {
+      setQuickSearchOpen(false);
+      return true;
+    }
+    if (overlayStack.length > 0) {
+      setOverlayStack((prev) => prev.slice(0, -1));
+      return true;
+    }
+    if (activeTab === 'live_tv' && liveCategory !== 'All') {
+      setLiveCategory('All');
+      return true;
+    }
+    if (tabHistory.length > 0) {
+      const prevTab = tabHistory[tabHistory.length - 1];
+      setTabHistory((prev) => prev.slice(0, -1));
+      setActiveTabState(prevTab);
+      return true;
+    }
+    if (activeTab !== 'home') {
+      setActiveTabState('home');
+      return true;
+    }
+    return false;
+  }, [activeTab, liveCategory, overlayStack.length, quickSearchOpen, tabHistory]);
+
+  const navigateBackRef = useRef(navigateBack);
+  navigateBackRef.current = navigateBack;
+
+  useEffect(() => {
+    const win = window as unknown as { __anisereHandleBack?: () => boolean };
+    win.__anisereHandleBack = () => navigateBackRef.current();
+    return () => {
+      delete win.__anisereHandleBack;
+    };
   }, []);
 
   const openDetails = useCallback(
@@ -439,26 +468,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       await Promise.all(
         enabled.slice(0, 20).map(async (server) => {
           try {
-            if (!isBackendAvailable()) {
-              throw new Error('Server URL not configured');
+            if (isBackendAvailable()) {
+              const res = await fetch(apiUrl('/api/bdix/probe'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: server.baseUrl }),
+              });
+              const parsed = await parseJsonSafely<BdixProbeResult>(res);
+              if (res.ok && parsed.ok) {
+                results[server.baseUrl] = parsed.data;
+                return;
+              }
+              if (!parsed.ok && parsed.isHtml) {
+                markBackendOffline();
+              }
             }
-            const res = await fetch(apiUrl('/api/bdix/probe'), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url: server.baseUrl }),
-            });
-            const parsed = await parseJsonSafely<BdixProbeResult>(res);
-            if (!parsed.ok) {
-              throw new Error('Probe failed');
-            }
-            results[server.baseUrl] = parsed.data;
+            results[server.baseUrl] = await nativeBdixProbe(server.baseUrl);
           } catch {
-            results[server.baseUrl] = {
-              reachable: false,
-              score: 0,
-              error: 'Probe failed',
-              kind: server.kind,
-            };
+            results[server.baseUrl] = await nativeBdixProbe(server.baseUrl);
           }
         })
       );
@@ -1163,10 +1190,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       appVersion,
       tmdbConfigured,
       backendAvailable,
-      serverUrl,
-      updateServerUrl,
       activeTab,
       setActiveTab,
+      navigateBack,
+      quickSearchOpen,
+      setQuickSearchOpen,
       overlayStack,
       pushOverlay,
       popOverlay,
@@ -1197,6 +1225,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       refreshBdixHealth,
       clearBdixCaches,
       liveSelectedSource,
+      liveCategory,
+      setLiveCategory,
       liveStates,
       liveFavorites,
       liveRecents,
@@ -1227,10 +1257,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       appVersion,
       tmdbConfigured,
       backendAvailable,
-      serverUrl,
-      updateServerUrl,
       activeTab,
       setActiveTab,
+      navigateBack,
+      quickSearchOpen,
+      setQuickSearchOpen,
       overlayStack,
       pushOverlay,
       popOverlay,
@@ -1261,6 +1292,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       refreshBdixHealth,
       clearBdixCaches,
       liveSelectedSource,
+      liveCategory,
+      setLiveCategory,
       liveStates,
       liveFavorites,
       liveRecents,

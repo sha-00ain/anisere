@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download, HardDrive, PlayCircle, Settings, DownloadCloud } from 'lucide-react';
+import { Download, HardDrive, Search, Settings, DownloadCloud } from 'lucide-react';
+import anisereIcon from '../assets/anisere-icon.png';
 import { useApp } from '../context/AppContext';
 import { MediaApi, MissingApiKeyError } from '../services/api';
 import type { MediaModel } from '../types/media';
@@ -40,7 +41,7 @@ interface RowState {
 }
 
 export function HomeScreen() {
-  const { tmdbConfigured, openDetails, setActiveTab, pushOverlay, addLog } = useApp();
+  const { tmdbConfigured, openDetails, setActiveTab, pushOverlay, setQuickSearchOpen, addLog } = useApp();
   const [rows, setRows] = useState<Record<string, RowState>>({});
 
   const loadRow = useCallback(
@@ -58,7 +59,7 @@ export function HomeScreen() {
       } catch (err) {
         const msg =
           err instanceof MissingApiKeyError
-            ? 'Requires TMDB_API_KEY on server.'
+            ? 'TMDB key missing in this build.'
             : err instanceof Error
               ? err.message
               : 'Failed to load.';
@@ -95,8 +96,12 @@ export function HomeScreen() {
     <div className="relative min-h-full pb-12">
       {/* Solid sticky top header for mobile/tablet actions (never overlaps content) */}
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[#2A3342]/60 bg-[#090B10]/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-md sm:px-6 lg:hidden">
-        <div className="flex items-center gap-2">
-          <PlayCircle className="h-6 w-6 fill-[#E5484D] text-[#090B10]" />
+        <div className="flex items-center gap-2.5">
+          <img
+            src={anisereIcon}
+            alt="AniSere"
+            className="h-7 w-7 shrink-0 rounded-lg object-cover shadow-sm"
+          />
           <span className="text-lg font-extrabold tracking-tight text-[#F4F5F7]">AniSere</span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -139,12 +144,32 @@ export function HomeScreen() {
         </div>
       </header>
 
-      <HeroCarousel
-        items={heroItems}
-        loading={heroLoading}
-        onWatch={openDetails}
-        onDetails={openDetails}
-      />
+      <div className="relative">
+        {/* Glassy highlighted search bar floating over Hero section */}
+        <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-4 sm:top-4 sm:justify-end sm:px-6 lg:justify-center">
+          <button
+            type="button"
+            onClick={() => setQuickSearchOpen(true)}
+            aria-label="Open live search"
+            className="pointer-events-auto flex w-full max-w-md items-center gap-2.5 rounded-2xl border border-white/25 bg-[#090B10]/55 px-4 py-2.5 text-left text-sm text-[#E4E7EC] shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all hover:border-[#FFB547]/75 hover:bg-[#090B10]/72 focus:border-[#FFB547] focus:outline-none focus:ring-2 focus:ring-[#FFB547]/40"
+          >
+            <Search className="h-4 w-4 shrink-0 text-[#FFB547]" />
+            <span className="flex-1 truncate font-medium text-white/85">
+              Search anime, movies, series, drama...
+            </span>
+            <kbd className="hidden rounded-md border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white/75 sm:inline">
+              Live
+            </kbd>
+          </button>
+        </div>
+
+        <HeroCarousel
+          items={heroItems}
+          loading={heroLoading}
+          onWatch={openDetails}
+          onDetails={openDetails}
+        />
+      </div>
 
       <TmdbNotice />
       <ContinueWatchingRow />

@@ -18,6 +18,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { setInAppPopupShield } from '../services/adGuard';
 import { ExtractorApi, BdixApi, MediaApi, TorrentApi } from '../services/api';
 import { getExtractSitesForType } from '../services/extractSites';
 import { getProvidersForMedia } from '../services/sources';
@@ -76,9 +77,14 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
   const [audioByProvider, setAudioByProvider] = useState<Record<string, string>>({});
   const [subByProvider, setSubByProvider] = useState<Record<string, string>>({});
 
-  // Ad-guard sandbox toggle for embeds
+  // Ad-guard toggle (blocks popups & ad domains natively without breaking sandbox checks)
   const [adGuard, setAdGuard] = useState(true);
   const [reloadNonce, setReloadNonce] = useState(0);
+
+  useEffect(() => {
+    setInAppPopupShield(adGuard);
+    return () => setInAppPopupShield(false);
+  }, [adGuard]);
 
   // Active BDIX stream override (when user clicks a BDIX match to play directly inside the player)
   const [activeBdixMatch, setActiveBdixMatch] = useState<BdixMatch | null>(null);
@@ -692,8 +698,6 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
   const totalAnimeEps = Math.min(200, Math.max(1, fullMeta.episodeCount ?? animeEpisodeInfos.length ?? 12));
   const currentEpisodeNum = activeMedia.episodeNumber ?? 1;
 
-  const sandboxEnabled = adGuard && (selectedProvider?.sandboxSafe ?? true);
-
   return (
     <div className="flex min-h-screen flex-col bg-[#090B10] text-[#F4F5F7]">
       {/* Header */}
@@ -804,32 +808,22 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
           />
         ) : activeExtracted?.kind === 'embed' ? (
           <iframe
-            key={`${activeExtracted.url}-${adGuard}-${reloadNonce}`}
+            key={`${activeExtracted.url}-${reloadNonce}`}
             src={activeExtracted.url}
             title={activeExtracted.label}
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
             allowFullScreen
-            referrerPolicy="no-referrer"
-            sandbox={
-              adGuard
-                ? 'allow-scripts allow-same-origin allow-presentation allow-forms'
-                : undefined
-            }
+            referrerPolicy="origin"
             className="h-full w-full border-0"
           />
         ) : activeStream ? (
           <iframe
-            key={`${activeStream.url}-${sandboxEnabled}-${reloadNonce}`}
+            key={`${activeStream.url}-${reloadNonce}`}
             src={activeStream.url}
             title={activeStream.label}
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
             allowFullScreen
-            referrerPolicy="no-referrer"
-            sandbox={
-              sandboxEnabled
-                ? 'allow-scripts allow-same-origin allow-presentation allow-forms'
-                : undefined
-            }
+            referrerPolicy="origin"
             className="h-full w-full border-0"
           />
         ) : (
@@ -889,7 +883,7 @@ export function SourcePlayerScreen({ media: initialMedia, onBack }: SourcePlayer
               ? `Torrent stream · ${torrentLive?.fileName || 'Selecting best video...'}`
               : activeBdixMatch
                 ? 'Tracks from BDIX stream'
-                : `Server: ${selectedProvider?.name ?? 'None'}${sandboxEnabled ? ' · Popup guard on' : ''}`}
+                : `Server: ${selectedProvider?.name ?? 'None'}${adGuard ? ' · Ad-Guard on' : ''}`}
           </span>
         </div>
       </div>

@@ -94,6 +94,7 @@ export function MediaSection({
         <div
           ref={scrollerRef}
           onScroll={updateScroll}
+          data-no-tab-swipe="true"
           className="no-scrollbar flex gap-3 overflow-x-auto pb-1"
         >
           {items.map((media) => (

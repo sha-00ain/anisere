@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { TorrentApi } from '../../services/api';
+import { isBackendAvailable } from '../../services/apiBase';
 import { baseTitle, type MediaModel } from '../../types/media';
 import type { TorrentSearchResult } from '../../types/models';
 import { AddTorrentModal } from './AddTorrentModal';
@@ -61,6 +62,17 @@ export function TorrentSearchModal({ media, onClose }: TorrentSearchModalProps) 
   }
 
   const streamResult = (r: TorrentSearchResult) => {
+    if (!isBackendAvailable()) {
+      const a = document.createElement('a');
+      a.href = r.magnet;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Opening magnet link in your torrent/player app (VLC/TorrServe/Flud)...');
+      onClose();
+      return;
+    }
     onClose();
     openDirectPlayer({
       url: TorrentApi.streamUrl(r.magnet, {

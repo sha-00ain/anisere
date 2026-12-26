@@ -10,5 +10,10 @@
     "allowMixedContent": true,
     "captureInput": true,
     "backgroundColor": "#090B10"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
   }
 }
